@@ -303,6 +303,71 @@ body.admin-bar #site-header {
 }
 .tabpanel-anim { animation: tabpanel-in 0.4s ease both; }
 
+/* Learning path — mellow content swap inside a stable card */
+@keyframes path-content-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes path-content-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(-8px); }
+}
+@keyframes path-sheen {
+  from { background-position: 130% 0; opacity: 0; }
+  20% { opacity: 1; }
+  to { background-position: -30% 0; opacity: 0; }
+}
+[data-path-stage].is-layered {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  box-shadow: var(--shadow-soft);
+  transition: height 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-path-stage].is-layered > [data-path-panel] {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  width: 100%;
+  border-width: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+[data-path-stage].is-layered > [data-path-panel] .path-body > * {
+  opacity: 0;
+}
+[data-path-stage].is-layered > [data-path-panel].is-path-out {
+  pointer-events: none;
+}
+[data-path-stage].is-layered > [data-path-panel].is-path-in .path-body > * {
+  animation: path-content-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+[data-path-stage].is-layered > [data-path-panel].is-path-in .path-body > :nth-child(2) {
+  animation-delay: 0.07s;
+}
+[data-path-stage].is-layered > [data-path-panel].is-path-settled .path-body > * {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+[data-path-stage].is-layered > [data-path-panel].is-path-out .path-body > * {
+  animation: path-content-out 0.16s ease both;
+}
+[data-path-stage].is-switching::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background-image: linear-gradient(105deg, transparent 34%, rgb(185 181 247 / 0.38) 50%, transparent 66%);
+  background-size: 220% 100%;
+  background-repeat: no-repeat;
+  animation: path-sheen 0.68s ease both;
+}
+
 /* Accordion */
 .acc-body {
   display: grid;

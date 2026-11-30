@@ -453,10 +453,90 @@
   d.querySelectorAll("[data-learning-path]").forEach(function (section) {
     var tabs = Array.prototype.slice.call(section.querySelectorAll("[data-path-tab]"));
     var panels = Array.prototype.slice.call(section.querySelectorAll("[data-path-panel]"));
+    var stage = section.querySelector("[data-path-stage]");
     if (!tabs.length || !panels.length) return;
 
     var activeBadgeClasses = ["bg-ink-900", "text-violet-300", "border-ink-900", "shadow-lift", "scale-105"];
     var idleBadgeClasses = ["bg-card", "text-ink-500", "border-border", "group-hover:border-violet-400"];
+    var activeId = null;
+    var switchToken = 0;
+    var layered = false;
+
+    panels.forEach(function (panel) {
+      if (!panel.hidden) activeId = panel.getAttribute("data-path-panel");
+    });
+
+    function panelById(id) {
+      for (var i = 0; i < panels.length; i++) {
+        if (panels[i].getAttribute("data-path-panel") === id) return panels[i];
+      }
+      return null;
+    }
+
+    function heightFor(panel) {
+      if (!stage || !panel) return 0;
+      var cs = window.getComputedStyle(stage);
+      var borderY = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+      return Math.ceil(panel.offsetHeight + borderY);
+    }
+
+    function lockStage(panel, animate) {
+      if (!stage || !panel || !layered) return;
+      if (!animate) stage.style.transition = "none";
+      stage.style.height = heightFor(panel) + "px";
+      if (!animate) {
+        void stage.offsetHeight;
+        stage.style.transition = "";
+      }
+    }
+
+    var sheenToken = 0;
+    function playSheen() {
+      if (!stage || reduceMotion) return;
+      var token = ++sheenToken;
+      stage.classList.remove("is-switching");
+      void stage.offsetWidth;
+      stage.classList.add("is-switching");
+      window.setTimeout(function () {
+        if (token !== sheenToken) return;
+        stage.classList.remove("is-switching");
+      }, 700);
+    }
+
+    function layerStage() {
+      if (reduceMotion || !stage || layered || !activeId) return;
+      var active = panelById(activeId);
+      if (!active) return;
+      active.classList.add("is-path-in", "is-path-settled");
+      stage.classList.add("is-layered");
+      layered = true;
+      lockStage(active, false);
+      if ("ResizeObserver" in window) {
+        var ro = new ResizeObserver(function () {
+          var current = panelById(activeId);
+          if (!current || current.hidden) return;
+          lockStage(current, true);
+        });
+        panels.forEach(function (panel) { ro.observe(panel); });
+      }
+    }
+
+    function revealPanel(stepId) {
+      var next = panelById(stepId);
+      if (!next) return;
+      panels.forEach(function (panel) {
+        var on = panel === next;
+        panel.hidden = !on;
+        panel.classList.remove("is-path-in", "is-path-out", "is-path-settled");
+        if (on) panel.removeAttribute("aria-hidden");
+        else panel.setAttribute("aria-hidden", "true");
+      });
+      if (!reduceMotion && layered) {
+        lockStage(next, true);
+        void next.offsetWidth;
+        next.classList.add("is-path-in");
+      }
+    }
 
     function activateStep(stepId, focusTab) {
       tabs.forEach(function (tab) {
@@ -484,10 +564,29 @@
         }
       });
 
-      panels.forEach(function (panel) {
-        panel.hidden = panel.getAttribute("data-path-panel") !== stepId;
-      });
+      if (stepId === activeId) return;
+      var prev = panelById(activeId);
+      activeId = stepId;
+      var token = ++switchToken;
+
+      if (reduceMotion || !layered) {
+        revealPanel(stepId);
+        return;
+      }
+
+      if (prev) {
+        prev.classList.remove("is-path-in", "is-path-settled");
+        prev.classList.add("is-path-out");
+      }
+      playSheen();
+
+      window.setTimeout(function () {
+        if (token !== switchToken) return;
+        revealPanel(stepId);
+      }, prev ? 150 : 0);
     }
+
+    layerStage();
 
     tabs.forEach(function (tab, idx) {
       tab.addEventListener("click", function () {
