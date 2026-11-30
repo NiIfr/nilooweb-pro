@@ -39,6 +39,10 @@ function nasim_settings_defaults()
         'zibal_sandbox'                => false,
         'zarinpal_merchant'            => '',
         'zarinpal_sandbox'             => false,
+        'color_primary'                => '#515071',
+        'color_primary_soft'           => '#7a7996',
+        'color_primary_dark'           => '#3a3952',
+        'color_accent'                 => '#f58d70',
     ];
 }
 

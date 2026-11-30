@@ -45,14 +45,57 @@ class Nasim_Elementor_Widget_Bundles extends Nasim_Elementor_Widget_Base
         ]);
 
         $this->add_control('limit', [
-            'label'   => __('تعداد کارت', 'niloo-web'),
-            'type'    => Controls_Manager::NUMBER,
-            'min'     => 1,
-            'max'     => 12,
-            'default' => 2,
+            'label'       => __('تعداد کارت', 'niloo-web'),
+            'description' => __('وقتی کارت راست و چپ را خودت انتخاب نکنی، همین تعداد از پکیج‌ها نشان داده می‌شود.', 'niloo-web'),
+            'type'        => Controls_Manager::NUMBER,
+            'min'         => 1,
+            'max'         => 12,
+            'default'     => 2,
+        ]);
+
+        $choices = $this->bundle_choices();
+
+        $this->add_control('card_right', [
+            'label'   => __('کارت سمت راست', 'niloo-web'),
+            'type'    => Controls_Manager::SELECT,
+            'options' => $choices,
+            'default' => '',
+        ]);
+
+        $this->add_control('card_left', [
+            'label'   => __('کارت سمت چپ', 'niloo-web'),
+            'type'    => Controls_Manager::SELECT,
+            'options' => $choices,
+            'default' => '',
+        ]);
+
+        $this->add_control('lilac_side', [
+            'label'   => __('کارت بنفش روشن', 'niloo-web'),
+            'type'    => Controls_Manager::SELECT,
+            'options' => [
+                'right' => __('سمت راست', 'niloo-web'),
+                'left'  => __('سمت چپ', 'niloo-web'),
+            ],
+            'default' => 'right',
         ]);
 
         $this->end_controls_section();
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function bundle_choices(): array
+    {
+        $out = ['' => __('خودکار', 'niloo-web')];
+        if (!function_exists('nasim_get_bundles')) {
+            return $out;
+        }
+        foreach (nasim_get_bundles(-1) as $bundle) {
+            $out[(string) $bundle->ID] = $bundle->post_title;
+        }
+
+        return $out;
     }
 
     protected function render(): void
@@ -65,7 +108,13 @@ class Nasim_Elementor_Widget_Bundles extends Nasim_Elementor_Widget_Base
             'bundles_home_title_highlight' => $s['bundles_home_title_highlight'] ?? '',
             'bundles_home_description'     => $s['bundles_home_description'] ?? '',
         ], static function () use ($s) {
-            get_template_part('template-parts/front-page/bundles', null, ['limit' => max(1, (int) ($s['limit'] ?? 2))]);
+            $right = absint($s['card_right'] ?? 0);
+            $left  = absint($s['card_left'] ?? 0);
+            get_template_part('template-parts/front-page/bundles', null, [
+                'limit'      => max(1, (int) ($s['limit'] ?? 2)),
+                'bundle_ids' => array_values(array_filter([$right, $left])),
+                'lilac_side' => 'left' === ($s['lilac_side'] ?? 'right') ? 'left' : 'right',
+            ]);
         });
     }
 }

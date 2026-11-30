@@ -77,7 +77,11 @@ if ($capsule_post instanceof WP_Post && 'nasim_course' === $capsule_post->post_t
     ];
 }
 
-if ((!$show_radio || !$has_radio) && (!$show_articles || !$articles) && (!$show_course || !$capsule)) {
+$preview = function_exists('nasim_elementor_editing') && nasim_elementor_editing();
+$radio_column = $show_radio && ($has_radio || $preview);
+$articles_column = $show_articles && ($articles || $preview);
+$course_column = $show_course && ($capsule || $preview);
+if (!$radio_column && !$articles_column && !$course_column) {
     return;
 }
 ?>
@@ -101,8 +105,9 @@ if ((!$show_radio || !$has_radio) && (!$show_articles || !$articles) && (!$show_
 
   <div class="free-trio">
 
-    <?php if ($show_radio && $has_radio) : ?>
+    <?php if ($radio_column) : ?>
     <div>
+      <?php if ($has_radio) : ?>
       <?php get_template_part('template-parts/front-page/radio-nil', null, [
           'count'      => (int) ($args['radio_count'] ?? 3),
           'title'      => $args['radio_title'] ?? 'رادیو نیل',
@@ -110,11 +115,14 @@ if ((!$show_radio || !$has_radio) && (!$show_articles || !$articles) && (!$show_
           'more_label' => $args['radio_more_label'] ?? 'همه قسمت‌ها',
           'more_url'   => $args['radio_more_url'] ?? '',
       ]); ?>
+      <?php else : ?>
+      <?php echo nasim_elementor_placeholder('رادیو: هنوز قسمتی منتشر نشده.'); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+      <?php endif; ?>
     </div>
     <?php endif; ?>
 
     <!-- مجله آموزشی (کارت سفید) -->
-    <?php if ($show_articles && $articles) : ?>
+    <?php if ($articles_column) : ?>
     <div>
       <div class="niloo-el-card h-full rounded-3xl border border-border bg-card p-6 md:p-7 flex flex-col">
         <div class="flex items-center justify-between gap-3">
@@ -129,7 +137,10 @@ if ((!$show_radio || !$has_radio) && (!$show_articles || !$articles) && (!$show_
         </div>
 
         <ul class="mt-5 space-y-4 flex-1">
-          <?php foreach ($articles as $art) :
+          <?php if (!$articles) : ?>
+          <li><?php echo nasim_elementor_placeholder('مقاله‌ای برای این ستون نیست.'); // phpcs:ignore WordPress.Security.EscapeOutput ?></li>
+          <?php endif; ?>
+          <?php foreach ($articles as $art) : ?>
               $cats = get_the_category($art->ID);
               $cat  = !empty($cats) ? $cats[0]->name : 'آموزش';
               $raw  = get_post_field('post_content', $art->ID) . ' ' . $art->post_title;
@@ -156,8 +167,11 @@ if ((!$show_radio || !$has_radio) && (!$show_articles || !$articles) && (!$show_
     <?php endif; ?>
 
     <!-- کپسول اولترا (رایگان) -->
-    <?php if ($show_course && $capsule) : ?>
+    <?php if ($course_column) : ?>
     <div>
+      <?php if (!$capsule) : ?>
+      <?php echo nasim_elementor_placeholder('دوره‌ای برای این ستون انتخاب نشده.'); // phpcs:ignore WordPress.Security.EscapeOutput ?>
+      <?php else : ?>
       <a href="<?php echo esc_url($capsule['url']); ?>" class="niloo-el-card group h-full rounded-3xl overflow-hidden border border-violet-300 bg-violet-100/60 flex flex-col hover:shadow-lift transition-all">
         <div class="relative aspect-[16/10] overflow-hidden">
           <img src="<?php echo esc_url($capsule['thumb']); ?>" alt="<?php echo esc_attr($capsule['title']); ?>" loading="lazy" decoding="async" class="size-full object-cover object-top transition-transform duration-500 group-hover:scale-105" />
@@ -174,6 +188,7 @@ if ((!$show_radio || !$has_radio) && (!$show_articles || !$articles) && (!$show_
           </span>
         </div>
       </a>
+      <?php endif; ?>
     </div>
     <?php endif; ?>
 

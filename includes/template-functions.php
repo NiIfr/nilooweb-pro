@@ -476,3 +476,31 @@ function nasim_nav_menu($location) {
         echo Nasim_Nav_Walker::render_link($location, $item['title'], nasim_url($item['url']), $is_active, $item['icon'] ?? ''); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in render_link().
     }
 }
+
+/**
+ * True inside the Elementor editor and its preview iframe.
+ */
+function nasim_elementor_editing(): bool
+{
+    if (!class_exists('\Elementor\Plugin') || !isset(\Elementor\Plugin::$instance)) {
+        return false;
+    }
+
+    $plugin = \Elementor\Plugin::$instance;
+    if (!empty($plugin->editor) && method_exists($plugin->editor, 'is_edit_mode') && $plugin->editor->is_edit_mode()) {
+        return true;
+    }
+    if (!empty($plugin->preview) && method_exists($plugin->preview, 'is_preview_mode') && $plugin->preview->is_preview_mode()) {
+        return true;
+    }
+
+    return false;
+}
+
+/**
+ * Dashed stand-in so an empty widget stays visible while editing.
+ */
+function nasim_elementor_placeholder(string $message): string
+{
+    return '<div class="niloo-el-placeholder" role="status">' . esc_html($message) . '</div>';
+}

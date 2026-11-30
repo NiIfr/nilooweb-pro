@@ -261,7 +261,7 @@ function nasim_spot_enqueue_assets(): void
     $plugin_css = WP_PLUGIN_DIR . '/spotplayer/shop.css';
     if (is_readable($plugin_css)) {
         wp_enqueue_style('nasim-spot-shop', plugins_url('spotplayer/shop.css'), [], '1');
-        $c = nasim_spot_option()['color'] ?? '#7466f0';
+        $c = nasim_spot_option()['color'] ?? (function_exists('nasim_opt') ? (string) nasim_opt('color_primary', '#515071') : '#515071');
         wp_add_inline_style('nasim-spot-shop', "#sp_license > BUTTON {background: {$c}}");
     }
 }

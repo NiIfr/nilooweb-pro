@@ -28,6 +28,9 @@ $episodes = get_posts([
 ]);
 
 if (!$episodes) {
+    if (function_exists('nasim_elementor_editing') && nasim_elementor_editing()) {
+        echo nasim_elementor_placeholder('رادیو: هنوز قسمتی در این دسته منتشر نشده.');
+    }
     return;
 }
 ?>

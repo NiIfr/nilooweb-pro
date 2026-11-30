@@ -8,9 +8,29 @@ if (!function_exists('nasim_get_bundles')) {
     return;
 }
 
+$args = isset($args) && is_array($args) ? $args : [];
 $limit = isset($args['limit']) ? max(1, (int) $args['limit']) : 2;
-$bundles = nasim_get_bundles($limit);
+$picked = isset($args['bundle_ids']) && is_array($args['bundle_ids'])
+    ? array_values(array_filter(array_map('absint', $args['bundle_ids'])))
+    : [];
+$lilac_side = (isset($args['lilac_side']) && 'left' === $args['lilac_side']) ? 'left' : 'right';
+
+if ($picked) {
+    $bundles = [];
+    foreach ($picked as $bundle_id) {
+        $bundle_post = get_post($bundle_id);
+        if ($bundle_post instanceof WP_Post && 'nasim_bundle' === $bundle_post->post_type && 'publish' === $bundle_post->post_status) {
+            $bundles[] = $bundle_post;
+        }
+    }
+} else {
+    $bundles = nasim_get_bundles($limit);
+}
+
 if (!$bundles) {
+    if (function_exists('nasim_elementor_editing') && nasim_elementor_editing()) {
+        echo nasim_elementor_placeholder('پکیجی برای نمایش نیست. از تنظیم ویجت، کارت راست و چپ را انتخاب کن.');
+    }
     return;
 }
 
@@ -50,7 +70,7 @@ if ('' === $description) {
       <?php
         get_template_part('template-parts/bundle/card', null, [
             'bundle' => $bundle,
-            'tone'   => 0 === ($index % 2) ? 'lilac' : 'paper',
+            'tone'   => ((0 === ($index % 2)) === ('right' === $lilac_side)) ? 'lilac' : 'paper',
         ]);
       ?>
     <?php endforeach; ?>

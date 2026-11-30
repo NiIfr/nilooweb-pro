@@ -118,7 +118,7 @@ class Nasim_Elementor_Widget_Courses extends Nasim_Elementor_Widget_Base
 
         if (!$posts) {
             if ($this->is_preview_mode()) {
-                echo '<p style="padding:16px;border:1px dashed #ccc;text-align:center">' . esc_html__('دوره‌ای برای نمایش پیدا نشد.', 'niloo-web') . '</p>';
+                echo nasim_elementor_placeholder(__('دوره‌ای برای نمایش پیدا نشد.', 'niloo-web'));
             }
             return;
         }
@@ -159,6 +159,6 @@ class Nasim_Elementor_Widget_Courses extends Nasim_Elementor_Widget_Base
 
     private function is_preview_mode(): bool
     {
-        return class_exists('\Elementor\Plugin') && \Elementor\Plugin::$instance->editor->is_edit_mode();
+        return function_exists('nasim_elementor_editing') && nasim_elementor_editing();
     }
 }

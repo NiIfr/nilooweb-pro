@@ -19,6 +19,9 @@ if ($radio_cat && !is_wp_error($radio_cat)) {
 
 $posts = get_posts($query_args);
 if (!$posts) {
+    if (function_exists('nasim_elementor_editing') && nasim_elementor_editing()) {
+        echo nasim_elementor_placeholder('مقاله‌ای برای نمایش پیدا نشد.');
+    }
     return;
 }
 ?>

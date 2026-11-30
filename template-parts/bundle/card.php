@@ -96,7 +96,7 @@ $tone      = (isset($args['tone']) && in_array($args['tone'], ['lilac', 'paper']
       <?php endif; ?>
     </div>
     <a class="btn <?php echo $owned ? 'btn-outline' : 'btn-violet'; ?> btn-sm rounded-full font-bold" href="<?php echo esc_url($url); ?>">
-      <?php echo $owned ? 'دیدن اطلاعات' : 'جزئیات و خرید'; ?>
+      <?php echo $owned ? 'دیدن اطلاعات' : 'مشاهده اطلاعات و ثبت نام'; ?>
     </a>
   </div>
 </article>
