@@ -734,53 +734,164 @@
     return best;
   }
 
-  function scrollCardIntoTrack(track, card) {
+  function syncSliderState(slider) {
+    var track = slider ? slider.querySelector("[data-course-track]") : null;
+    if (!track) return false;
+    var canScroll = track.scrollWidth > track.clientWidth + 4;
+    slider.classList.toggle("is-static", !canScroll);
+    track.classList.toggle("is-draggable", canScroll);
+    return canScroll;
+  }
+
+  function scrollCardIntoTrack(track, card, targetIndex) {
     var rtl = window.getComputedStyle(track).direction === "rtl";
     var trackRect = track.getBoundingClientRect();
     var cardRect = card.getBoundingClientRect();
     var delta = rtl ? cardRect.right - trackRect.right : cardRect.left - trackRect.left;
-    var target = track.scrollLeft + delta;
+    var maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    var start = track.scrollLeft;
+    var target = start + delta;
+
+    if (rtl) {
+      if (start <= 0 && target <= 0) {
+        target = Math.max(-maxScroll, Math.min(0, target));
+      } else if (start >= 0 && target >= 0) {
+        target = Math.max(0, Math.min(maxScroll, target));
+      }
+    } else {
+      target = Math.max(0, Math.min(maxScroll, target));
+    }
+
     track._slideToken = (track._slideToken || 0) + 1;
-    if (reduceMotion || Math.abs(delta) < 2) {
+    track._slideTargetIndex = typeof targetIndex === "number" ? targetIndex : null;
+    track.classList.add("is-sliding");
+
+    if (reduceMotion || Math.abs(target - start) < 2) {
       track.scrollLeft = target;
+      track._slideTargetIndex = null;
+      track.classList.remove("is-sliding");
       return;
     }
+
     var token = track._slideToken;
-    var start = track.scrollLeft;
     var change = target - start;
     var started = performance.now();
     function frame(now) {
       if (track._slideToken !== token) return;
-      var progress = Math.min(1, (now - started) / 320);
+      var progress = Math.min(1, (now - started) / 340);
       var eased = 1 - Math.pow(1 - progress, 3);
       track.scrollLeft = start + change * eased;
-      if (progress < 1) window.requestAnimationFrame(frame);
+      if (progress < 1) {
+        window.requestAnimationFrame(frame);
+      } else {
+        track.scrollLeft = target;
+        track._slideTargetIndex = null;
+        track.classList.remove("is-sliding");
+      }
     }
     window.requestAnimationFrame(frame);
+  }
+
+  function stepSlider(slider, direction) {
+    var track = slider ? slider.querySelector("[data-course-track]") : null;
+    if (!track) return;
+    if (!syncSliderState(slider)) return;
+    var list = sliderCards(track);
+    if (!list.length) return;
+    var max = Math.max(0, list.length - sliderVisible(track, list));
+    if (max <= 0) return;
+    var current = typeof track._slideTargetIndex === "number"
+      ? track._slideTargetIndex
+      : sliderIndex(track, list);
+    var index = current + direction;
+    if (index > max) index = 0;
+    else if (index < 0) index = max;
+    scrollCardIntoTrack(track, list[index], index);
   }
 
   function bindSliders(root) {
     if (!root || !root.querySelectorAll) return;
     root.querySelectorAll("[data-course-slider]").forEach(function (slider) {
-      if (slider.getAttribute("data-slider-ready") === "1") return;
       var track = slider.querySelector("[data-course-track]");
-      var prev = slider.querySelector("[data-course-prev]");
-      var next = slider.querySelector("[data-course-next]");
       if (!track) return;
+      syncSliderState(slider);
+      if (slider.getAttribute("data-slider-ready") === "1") return;
       slider.setAttribute("data-slider-ready", "1");
-      function step(direction) {
-        var list = sliderCards(track);
-        if (!list.length) return;
-        var max = Math.max(0, list.length - sliderVisible(track, list));
-        var index = Math.max(0, Math.min(max, sliderIndex(track, list) + direction));
-        scrollCardIntoTrack(track, list[index]);
+
+      if ("ResizeObserver" in window) {
+        var ro = new ResizeObserver(function () { syncSliderState(slider); });
+        ro.observe(track);
       }
-      if (prev) prev.addEventListener("click", function () { step(-1); });
-      if (next) next.addEventListener("click", function () { step(1); });
+
+      track.addEventListener("dragstart", function (e) {
+        if (track.scrollWidth > track.clientWidth + 4) e.preventDefault();
+      });
+
+      track.addEventListener("click", function (e) {
+        if (track._suppressClickUntil && performance.now() < track._suppressClickUntil) {
+          e.preventDefault();
+          e.stopPropagation();
+          track._suppressClickUntil = 0;
+        }
+      }, true);
+
+      track.addEventListener("mousedown", function (e) {
+        if (e.button !== 0) return;
+        if (e.target && e.target.closest && e.target.closest("button, input, textarea, select, video, iframe")) return;
+        if (track.scrollWidth <= track.clientWidth + 4) return;
+
+        var startX = e.clientX;
+        var startScroll = track.scrollLeft;
+        var dragged = false;
+
+        function onMove(ev) {
+          var dx = ev.clientX - startX;
+          if (!dragged && Math.abs(dx) > 6) {
+            dragged = true;
+            track._slideToken = (track._slideToken || 0) + 1;
+            track._slideTargetIndex = null;
+            track.classList.remove("is-sliding");
+            track.classList.add("is-dragging");
+          }
+          if (dragged) {
+            track.scrollLeft = startScroll - dx;
+          }
+        }
+
+        function onUp() {
+          window.removeEventListener("mousemove", onMove);
+          window.removeEventListener("mouseup", onUp);
+          track.classList.remove("is-dragging");
+          if (dragged) {
+            track._suppressClickUntil = performance.now() + 250;
+          }
+        }
+
+        window.addEventListener("mousemove", onMove);
+        window.addEventListener("mouseup", onUp);
+      });
     });
   }
 
+  d.addEventListener("click", function (event) {
+    var target = event.target;
+    if (!target || !target.closest) return;
+    var btn = target.closest("[data-course-prev], [data-course-next]");
+    if (!btn) return;
+    var slider = btn.closest("[data-course-slider]");
+    if (!slider) return;
+    event.preventDefault();
+    stepSlider(slider, btn.hasAttribute("data-course-next") ? 1 : -1);
+  });
+
   bindSliders(d);
+  if (d.readyState === "loading") {
+    d.addEventListener("DOMContentLoaded", function () { bindSliders(d); });
+  }
+  window.addEventListener("load", function () { bindSliders(d); });
+  window.addEventListener("resize", function () {
+    d.querySelectorAll("[data-course-slider]").forEach(syncSliderState);
+  });
 
   function hookElementorSliders() {
     if (!window.elementorFrontend || !window.elementorFrontend.hooks) return;
