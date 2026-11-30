@@ -41,9 +41,17 @@ if (!$courses) {
     </a>
   </div>
 
-  <div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5 md:gap-6">
-    <?php foreach ($courses as $idx => $course) : ?>
-      <?php get_template_part('template-parts/course/card-minimal', null, ['course' => $course, 'delay' => ($idx % 3) * 60]); ?>
-    <?php endforeach; ?>
+  <div class="course-slider" data-course-slider>
+    <button type="button" class="course-slider__nav course-slider__prev" data-course-prev aria-label="دوره‌های قبلی">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+    </button>
+    <div class="course-slider__track" data-course-track>
+      <?php foreach ($courses as $course) : ?>
+        <?php get_template_part('template-parts/course/card-minimal', null, ['course' => $course, 'compact' => true]); ?>
+      <?php endforeach; ?>
+    </div>
+    <button type="button" class="course-slider__nav course-slider__next" data-course-next aria-label="دوره‌های بعدی">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+    </button>
   </div>
 </section>

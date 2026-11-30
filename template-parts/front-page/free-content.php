@@ -80,10 +80,6 @@ if ($capsule_post instanceof WP_Post && 'nasim_course' === $capsule_post->post_t
 if ((!$show_radio || !$has_radio) && (!$show_articles || !$articles) && (!$show_course || !$capsule)) {
     return;
 }
-if (!empty($GLOBALS['nasim_free_band_shown'])) {
-    return;
-}
-$GLOBALS['nasim_free_band_shown'] = true;
 ?>
 
 <section id="free-content" class="bg-sand/70 border-y border-border" aria-label="محتوای رایگان">

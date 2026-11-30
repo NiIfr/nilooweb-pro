@@ -313,6 +313,15 @@ abstract class Nasim_Elementor_Widget_Base extends Widget_Base
             ],
         ]);
 
+        $this->add_control('violet_surface', [
+            'label'       => __('پس‌زمینه بنفش', 'niloo-web'),
+            'type'        => Controls_Manager::COLOR,
+            'description' => __('سطح‌های بنفش همین ویجت، مثل کارت‌ها و نوارها.', 'niloo-web'),
+            'selectors'   => [
+                '{{WRAPPER}}' => '--niloo-violet: {{VALUE}};',
+            ],
+        ]);
+
         $this->add_control('link_color', [
             'label'     => __('رنگ لینک', 'niloo-web'),
             'type'      => Controls_Manager::COLOR,

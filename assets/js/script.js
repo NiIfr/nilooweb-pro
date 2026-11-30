@@ -697,6 +697,22 @@
     });
   }
 
+  /* ---------- Course card slider ---------- */
+  d.querySelectorAll("[data-course-slider]").forEach(function (slider) {
+    var track = slider.querySelector("[data-course-track]");
+    var prev = slider.querySelector("[data-course-prev]");
+    var next = slider.querySelector("[data-course-next]");
+    if (!track) return;
+    function step(direction) {
+      var card = track.querySelector("[data-course-card]");
+      var amount = card ? card.getBoundingClientRect().width + 16 : track.clientWidth * 0.8;
+      var rtl = d.documentElement.getAttribute("dir") === "rtl";
+      track.scrollBy({ left: (rtl ? -1 : 1) * direction * amount, behavior: reduceMotion ? "auto" : "smooth" });
+    }
+    if (prev) prev.addEventListener("click", function () { step(-1); });
+    if (next) next.addEventListener("click", function () { step(1); });
+  });
+
   /* ---------- Flash URL Toast (newsletter / contact) ---------- */
   var params = new URLSearchParams(window.location.search);
   var nl = params.get("newsletter");

@@ -15,6 +15,7 @@ if (!$course) {
 
 $cid       = (int) $course->ID;
 $delay     = isset($args['delay']) ? (int) $args['delay'] : 0;
+$compact   = !empty($args['compact']);
 $url       = get_permalink($cid);
 $thumb     = function_exists('nasim_niloo_course_image_url')
     ? nasim_niloo_course_image_url($cid, 'large')
@@ -58,7 +59,7 @@ $cat_slugs = is_array($terms) ? implode(',', $terms) : '';
    data-cats="<?php echo esc_attr($cat_slugs); ?>"
    data-level="<?php echo esc_attr($level); ?>"
    data-free="<?php echo $is_free ? '1' : '0'; ?>"
-   class="reveal group card-hover flex h-full flex-col rounded-3xl border border-border bg-card overflow-hidden"
+   class="reveal group card-hover flex h-full flex-col rounded-3xl border border-border bg-card overflow-hidden<?php echo $compact ? ' course-card--compact' : ''; ?>"
    <?php echo $delay ? 'style="--reveal-delay:' . esc_attr($delay) . 'ms"' : ''; ?>>
 
   <div class="relative aspect-video overflow-hidden bg-ink-900">

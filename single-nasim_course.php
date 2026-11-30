@@ -540,19 +540,19 @@ while (have_posts()) :
               <ul class="mt-5 space-y-3.5">
                 <li class="flex items-start gap-3 text-[13.5px] font-semibold fa-line leading-6">
                   <svg class="size-4.5 text-violet-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                  <span>دسترسی دائم به آموزش‌ها با سرفصل‌بندی منظم و بالاترین کیفیت</span>
+                  <span><?php echo esc_html(nasim_course_copy('course_access_line', 'دسترسی دائم به آموزش‌ها با سرفصل‌بندی منظم و بالاترین کیفیت')); ?></span>
                 </li>
                 <li class="flex items-start gap-3 text-[13.5px] font-semibold fa-line leading-6">
                   <svg class="size-4.5 text-violet-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                  <span>پشتیبانی مستقیم توسط مدرس دوره و تیم آکادمی</span>
+                  <span><?php echo esc_html(nasim_course_copy('course_support_line', 'پشتیبانی مستقیم توسط مدرس دوره و تیم آکادمی')); ?></span>
                 </li>
                 <li class="flex items-start gap-3 text-[13.5px] font-semibold fa-line leading-6">
                   <svg class="size-4.5 text-violet-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                  <span>عضویت در جامعه دانشجویان و دسترسی به پنل اختصاصی تیکت</span>
+                  <span><?php echo esc_html(nasim_course_copy('course_community_line', 'عضویت در جامعه دانشجویان و دسترسی به پنل اختصاصی تیکت')); ?></span>
                 </li>
                 <li class="flex items-start gap-3 text-[13.5px] font-semibold fa-line leading-6">
                   <svg class="size-4.5 text-violet-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                  <span>دریافت خودکار آپدیت‌های دوره بدون پرداخت مجدد</span>
+                  <span><?php echo esc_html(nasim_course_copy('course_updates_line', 'دریافت خودکار آپدیت‌های دوره بدون پرداخت مجدد')); ?></span>
                 </li>
               </ul>
             </div>
@@ -585,6 +585,13 @@ while (have_posts()) :
               </figure>
               <?php endforeach; ?>
             </div>
+          </section>
+
+          <section aria-label="ثبت نظر دوره" class="reveal">
+            <?php
+            // Same comment form as articles. A later WooCommerce bridge can merge product reviews through `nasim_course_comments_query`.
+            comments_template();
+            ?>
           </section>
 
           <!-- ۱۲) سوالات متداول -->
@@ -682,7 +689,7 @@ while (have_posts()) :
                 <?php endif; ?>
 
                 <a href="<?php echo esc_url($contact_url); ?>" class="mt-3 block text-center text-[13px] font-bold text-ink-600 hover:text-ink-900 underline underline-offset-4 decoration-dotted transition-colors">
-                  قبل از خرید مشاوره می‌خواهم
+                  <?php echo esc_html(nasim_course_copy('course_consult_line', 'قبل از خرید مشاوره می‌خواهم')); ?>
                 </a>
 
                 <ul class="mt-6 space-y-3 border-t border-dashed border-border pt-5">
@@ -692,7 +699,7 @@ while (have_posts()) :
                   </li>
                   <li class="flex items-start gap-2.5 text-[13px] font-semibold text-foreground/80 fa-line">
                     <svg class="size-4 text-violet-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
-                    <span>پشتیبانی مستقیم توسط مدرس دوره</span>
+                    <span><?php echo esc_html(nasim_course_copy('course_support_line', 'پشتیبانی مستقیم توسط مدرس دوره')); ?></span>
                   </li>
                   <li class="flex items-start gap-2.5 text-[13px] font-semibold text-foreground/80 fa-line">
                     <svg class="size-4 text-violet-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="10"/></svg>
@@ -712,7 +719,7 @@ while (have_posts()) :
               </div>
               <div class="bg-ink-900 text-cream px-6 py-4 flex items-center gap-2.5 text-[12.5px] font-bold">
                 <svg class="size-4.5 text-mint-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-                <span>پشتیبانی واقعی توسط مدرس دوره</span>
+                <span><?php echo esc_html(nasim_course_copy('course_support_bar', 'پشتیبانی واقعی توسط مدرس دوره')); ?></span>
               </div>
             </div>
 

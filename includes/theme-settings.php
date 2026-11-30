@@ -112,8 +112,8 @@ function nasim_register_mino_theme_settings()
 
     Settings::register_page([
         'id'          => NILOO_SETTINGS_PAGE,
-        'title'       => __('تنظیمات نیلو', 'niloo-web'),
-        'menu_title'  => __('تنظیمات نیلو', 'niloo-web'),
+        'title'       => __('تنظیمات قالب اولترا لرن', 'niloo-web'),
+        'menu_title'  => __('تنظیمات قالب اولترا لرن', 'niloo-web'),
         'menu_type'   => 'menu',
         'capability'  => 'manage_options',
         'icon'        => 'dashicons-admin-customizer',
@@ -123,6 +123,7 @@ function nasim_register_mino_theme_settings()
     ]);
 
     nasim_register_mino_tab_general();
+    nasim_register_mino_tab_course_copy();
     nasim_register_mino_tab_colors();
     nasim_register_mino_tab_auth();
     nasim_register_mino_tab_sms();
@@ -204,6 +205,61 @@ function nasim_register_mino_tab_general()
     ]);
 }
 
+
+function nasim_course_copy(string $key, string $default): string
+{
+    $value = function_exists('nasim_opt') ? nasim_opt($key, $default) : $default;
+
+    return is_string($value) && '' !== trim($value) ? $value : $default;
+}
+
+function nasim_register_mino_tab_course_copy()
+{
+    Settings::register_tab(NILOO_SETTINGS_PAGE, [
+        'id'          => 'course_copy',
+        'title'       => __('متن دوره‌ها', 'niloo-web'),
+        'description' => __('متن‌های سایدبار و بخش پشتیبانی صفحه دوره', 'niloo-web'),
+        'icon'        => 'dashicons-welcome-learn-more',
+        'fields'      => [
+            [
+                'id'      => 'course_support_line',
+                'type'    => 'text',
+                'title'   => __('سایدبار · پشتیبانی', 'niloo-web'),
+                'default' => 'پشتیبانی مستقیم توسط مدرس دوره',
+            ],
+            [
+                'id'      => 'course_support_bar',
+                'type'    => 'text',
+                'title'   => __('نوار پایین سایدبار', 'niloo-web'),
+                'default' => 'پشتیبانی واقعی توسط مدرس دوره',
+            ],
+            [
+                'id'      => 'course_access_line',
+                'type'    => 'text',
+                'title'   => __('دسترسی به آموزش‌ها', 'niloo-web'),
+                'default' => 'دسترسی دائم به آموزش‌ها با سرفصل‌بندی منظم و بالاترین کیفیت',
+            ],
+            [
+                'id'      => 'course_community_line',
+                'type'    => 'text',
+                'title'   => __('جامعه دانشجویان', 'niloo-web'),
+                'default' => 'عضویت در جامعه دانشجویان و دسترسی به پنل اختصاصی تیکت',
+            ],
+            [
+                'id'      => 'course_updates_line',
+                'type'    => 'text',
+                'title'   => __('آپدیت دوره', 'niloo-web'),
+                'default' => 'دریافت خودکار آپدیت‌های دوره بدون پرداخت مجدد',
+            ],
+            [
+                'id'      => 'course_consult_line',
+                'type'    => 'text',
+                'title'   => __('لینک مشاوره', 'niloo-web'),
+                'default' => 'قبل از خرید مشاوره می‌خواهم',
+            ],
+        ],
+    ]);
+}
 
 function nasim_register_mino_tab_colors()
 {
