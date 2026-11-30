@@ -122,7 +122,7 @@ $has_bundles    = !empty(get_posts(['post_type' => 'nasim_bundle', 'post_status'
             <svg class="size-4 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </button>
 
-          <div id="courses-mega" class="absolute top-full start-0 pt-3 w-[560px]">
+          <div id="courses-mega" class="absolute top-full start-0 pt-3 w-[680px]">
             <div class="rounded-3xl border border-border bg-card shadow-lift p-6 grid grid-cols-3 gap-6">
               <div>
                 <p class="text-[13px] font-bold text-muted-foreground mb-3 flex items-center gap-2">
@@ -187,7 +187,10 @@ $has_bundles    = !empty(get_posts(['post_type' => 'nasim_bundle', 'post_status'
                     <li class="text-xs text-ink-300 px-2 py-2 leading-6">مسیر یادگیری طراحی سایت از صفر تا پروژه واقعی.</li>
                   <?php endif; ?>
                 </ul>
-                <a href="<?php echo esc_url($courses_url); ?>" class="btn btn-violet w-full mt-3 rounded-xl">مشاهده همه دوره‌ها</a>
+                <a href="<?php echo esc_url($courses_url); ?>" class="mega-all-courses">
+                  همه دوره‌ها
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+                </a>
               </div>
             </div>
           </div>

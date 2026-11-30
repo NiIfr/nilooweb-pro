@@ -28,7 +28,7 @@ class Nasim_Elementor_Widget_Radio_Nil extends Nasim_Elementor_Widget_Base
         return ['radio', 'رادیو', 'پادکست', 'podcast', 'niloo'];
     }
 
-    protected function register_controls(): void
+    protected function register_content_controls(): void
     {
         $this->start_controls_section('section_content', ['label' => __('محتوا', 'niloo-web')]);
 
@@ -77,7 +77,7 @@ class Nasim_Elementor_Widget_Radio_Nil extends Nasim_Elementor_Widget_Base
         $this->with_theme_mods([
             'radio_cat'      => $cat,
             'radio_more_url' => $more,
-        ], static function () use ($count, $eyebrow, $title, $highlight) {
+        ], static function () use ($count, $eyebrow, $title, $highlight, $more) {
             echo '<section class="container-site py-14 md:py-18" aria-label="پادکست رادیو نیل">';
             if ($eyebrow || $title) {
                 echo '<div class="mb-8">';
@@ -89,7 +89,10 @@ class Nasim_Elementor_Widget_Radio_Nil extends Nasim_Elementor_Widget_Base
                 }
                 echo '</div>';
             }
-            get_template_part('template-parts/front-page/radio-nil', null, ['count' => $count]);
+            get_template_part('template-parts/front-page/radio-nil', null, [
+                'count'    => $count,
+                'more_url' => $more,
+            ]);
             echo '</section>';
         });
     }

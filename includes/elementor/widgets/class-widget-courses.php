@@ -31,7 +31,7 @@ class Nasim_Elementor_Widget_Courses extends Nasim_Elementor_Widget_Base
         return ['course', 'دوره', 'niloo', 'lms', 'آموزش'];
     }
 
-    protected function register_controls(): void
+    protected function register_content_controls(): void
     {
         $this->start_controls_section('section_content', [
             'label' => __('محتوا', 'niloo-web'),

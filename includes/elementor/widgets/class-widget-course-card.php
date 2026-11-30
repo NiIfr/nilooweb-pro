@@ -31,7 +31,7 @@ class Nasim_Elementor_Widget_Course_Card extends Nasim_Elementor_Widget_Base
         return ['course', 'card', 'دوره', 'niloo'];
     }
 
-    protected function register_controls(): void
+    protected function register_content_controls(): void
     {
         $this->start_controls_section('section_content', ['label' => __('دوره', 'niloo-web')]);
 

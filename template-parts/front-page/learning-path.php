@@ -4,6 +4,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+$args = isset($args) && is_array($args) ? $args : [];
+
 /**
  * سکشن تعاملی مسیر یادگیری ۵ مرحله‌ای صفحه اصلی (#learning-path)
  * هر مرحله به دوره‌های واقعی WordPress (nasim_course) متصل است.
@@ -85,13 +87,13 @@ $courses_archive_url = function_exists('nasim_courses_archive_url')
     <div class="max-w-2xl">
       <span class="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-semibold mb-4 bg-accent text-accent-foreground">
         <span class="size-1.5 rounded-full bg-violet-400 inline-block"></span>
-        مسیر یادگیری
+        <?php echo esc_html($args['eyebrow'] ?? 'مسیر یادگیری'); ?>
       </span>
       <h2 class="text-2xl md:text-[2rem] leading-[1.4] font-extrabold text-balance text-foreground">
-        طبق سطح فعلی‌ات مسیر را انتخاب کن؛<span class="text-ink-500"> نه طبق حرف همه</span>
+        <?php echo esc_html($args['title'] ?? 'طبق سطح فعلی‌ات مسیر را انتخاب کن؛'); ?><span class="text-ink-500"> <?php echo esc_html($args['title_muted'] ?? 'نه طبق حرف همه'); ?></span>
       </h2>
       <p class="mt-3 fa-line text-[15px] md:text-base text-muted-foreground">
-        به‌جای لیست طولانی دوره‌ها، مسیر از صفر تا ورود به بازار کار را طی کن. هر مرحله به دوره مرتبط خودش وصل است.
+        <?php echo esc_html($args['lead'] ?? 'به‌جای لیست طولانی دوره‌ها، مسیر از صفر تا ورود به بازار کار را طی کن. هر مرحله به دوره مرتبط خودش وصل است.'); ?>
       </p>
     </div>
   </div>
