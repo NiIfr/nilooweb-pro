@@ -256,12 +256,12 @@ $has_bundles    = !empty(get_posts(['post_type' => 'nasim_bundle', 'post_status'
         <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
       </button>
     </div>
-    <div class="px-4 pb-8 flex flex-col gap-1">
-        <form role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>" class="mb-2 flex gap-2">
+    <div class="mobile-drawer-body">
+        <form role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>" class="mobile-search">
           <label class="sr-only" for="mobile-menu-search">جستجو</label>
-          <input id="mobile-menu-search" type="search" name="s" value="<?php echo esc_attr(get_search_query()); ?>" placeholder="جستجو در دوره‌ها، مقالات و رادیو…" aria-label="جستجو" class="field flex-1" />
-          <button type="submit" class="btn btn-violet btn-icon shrink-0" aria-label="جستجو">
-            <svg class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="mobile-menu-search" type="search" name="s" value="<?php echo esc_attr(get_search_query()); ?>" placeholder="جستجو در دوره‌ها، مقالات و رادیو…" aria-label="جستجو" class="field" />
+          <button type="submit" class="btn btn-violet mobile-search-btn" aria-label="جستجو">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.2-4.2"/></svg>
           </button>
         </form>
 
@@ -292,7 +292,7 @@ $has_bundles    = !empty(get_posts(['post_type' => 'nasim_bundle', 'post_status'
         <a href="<?php echo esc_url($about_url); ?>" class="<?php echo esc_attr($mob_cls($is_about_nav)); ?>">درباره نیلوفر</a>
         <a href="<?php echo esc_url($contact_url); ?>" class="<?php echo esc_attr($mob_cls($is_contact_nav)); ?>">تماس</a>
 
-        <div class="flex gap-2 px-2 pt-3 pb-2">
+        <div class="mobile-drawer-actions">
           <a href="<?php echo esc_url($courses_url); ?>" class="btn btn-violet flex-1 rounded-full">مشاهده دوره‌ها</a>
           <a href="<?php echo esc_url($logged_in ? $account_url : $auth_url); ?>" class="btn btn-outline rounded-full font-semibold">
             <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
