@@ -65,11 +65,9 @@ class Nasim_Elementor_Widget_Articles extends Nasim_Elementor_Widget_Base
     protected function render(): void
     {
         $s = $this->get_settings_for_display();
-        $this->render_template('articles', [
-            'articles_eyebrow'         => $s['articles_eyebrow'] ?? '',
-            'articles_title'           => $s['articles_title'] ?? '',
-            'articles_title_highlight' => $s['articles_title_highlight'] ?? '',
-            'articles_count'           => max(1, (int) ($s['count'] ?? 3)),
+        get_template_part('template-parts/front-page/free-content', null, [
+            'articles_count'      => max(1, (int) ($s['count'] ?? 3)),
+            'articles_more_url'   => function_exists('nasim_blog_url') ? nasim_blog_url() : home_url('/blog/'),
         ]);
     }
 }

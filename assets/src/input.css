@@ -322,6 +322,45 @@ body.admin-bar #site-chrome {
   transform: translateX(0);
   visibility: visible;
 }
+/* سکشن «قبل از خرید»: رادیو، مجله، دوره — راست به چپ مثل طرح. */
+.free-trio {
+  display: grid;
+  gap: 1.5rem;
+  align-items: stretch;
+}
+.free-trio > * {
+  min-width: 0;
+  display: flex;
+}
+.free-trio > * > * {
+  width: 100%;
+}
+@media (min-width: 1024px) {
+  .free-trio {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.86fr);
+  }
+}
+.free-episode {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.free-episode__play {
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+}
+.free-course-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: auto;
+  padding-top: 1rem;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
 .mega-all-courses {
   display: flex;
   align-items: center;

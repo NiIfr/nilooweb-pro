@@ -50,8 +50,8 @@ if (!$episodes) {
   <ul class="mt-5 space-y-2.5 flex-1">
     <?php foreach ($episodes as $ep) : ?>
     <li>
-      <a href="<?php echo esc_url(get_permalink($ep->ID)); ?>" class="flex items-center gap-3 rounded-2xl bg-ink-800/70 border border-ink-800 px-4 py-3 hover:bg-ink-800 transition-colors">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-7 text-violet-300 shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+      <a href="<?php echo esc_url(get_permalink($ep->ID)); ?>" class="free-episode rounded-2xl bg-ink-800/70 border border-ink-800 px-4 py-3 hover:bg-ink-800 transition-colors">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="free-episode__play text-violet-300" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
         <span class="min-w-0">
           <span class="block text-[13.5px] font-bold truncate"><?php echo esc_html($ep->post_title); ?></span>
           <span class="block text-xs font-semibold text-ink-300 mt-0.5"><?php echo esc_html(get_the_date('', $ep->ID)); ?></span>

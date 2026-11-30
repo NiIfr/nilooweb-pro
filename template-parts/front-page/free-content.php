@@ -45,6 +45,25 @@ $articles = get_posts($blog_args);
 /* ── کپسول اولترا: دوره رایگان ── */
 $picked_course = absint($args['course_id'] ?? 0);
 $capsule_post  = $picked_course ? get_post($picked_course) : get_page_by_path('capsule-ultra', OBJECT, 'nasim_course');
+if (!$capsule_post instanceof WP_Post) {
+    $course_pool = get_posts([
+        'post_type'      => 'nasim_course',
+        'post_status'    => 'publish',
+        'posts_per_page' => 12,
+        'orderby'        => ['menu_order' => 'ASC', 'date' => 'ASC'],
+        'no_found_rows'  => true,
+    ]);
+    foreach ($course_pool as $candidate) {
+        $mode = function_exists('nasim_course_access_mode') ? nasim_course_access_mode($candidate->ID) : '';
+        if ('free' === $mode) {
+            $capsule_post = $candidate;
+            break;
+        }
+    }
+    if (!$capsule_post instanceof WP_Post && $course_pool) {
+        $capsule_post = $course_pool[0];
+    }
+}
 $capsule      = null;
 if ($capsule_post instanceof WP_Post && 'nasim_course' === $capsule_post->post_type && 'publish' === $capsule_post->post_status) {
     $cid   = (int) $capsule_post->ID;
@@ -61,6 +80,10 @@ if ($capsule_post instanceof WP_Post && 'nasim_course' === $capsule_post->post_t
 if ((!$show_radio || !$has_radio) && (!$show_articles || !$articles) && (!$show_course || !$capsule)) {
     return;
 }
+if (!empty($GLOBALS['nasim_free_band_shown'])) {
+    return;
+}
+$GLOBALS['nasim_free_band_shown'] = true;
 ?>
 
 <section id="free-content" class="bg-sand/70 border-y border-border" aria-label="محتوای رایگان">
@@ -80,10 +103,10 @@ if ((!$show_radio || !$has_radio) && (!$show_articles || !$articles) && (!$show_
     </div>
   </div>
 
-  <div class="grid lg:grid-cols-12 gap-6">
+  <div class="free-trio">
 
     <?php if ($show_radio && $has_radio) : ?>
-    <div class="lg:col-span-5 min-w-0">
+    <div>
       <?php get_template_part('template-parts/front-page/radio-nil', null, [
           'count'      => (int) ($args['radio_count'] ?? 3),
           'title'      => $args['radio_title'] ?? 'رادیو نیل',
@@ -96,7 +119,7 @@ if ((!$show_radio || !$has_radio) && (!$show_articles || !$articles) && (!$show_
 
     <!-- مجله آموزشی (کارت سفید) -->
     <?php if ($show_articles && $articles) : ?>
-    <div class="lg:col-span-4 min-w-0">
+    <div>
       <div class="niloo-el-card h-full rounded-3xl border border-border bg-card p-6 md:p-7 flex flex-col">
         <div class="flex items-center justify-between gap-3">
           <h3 class="text-xl font-extrabold flex items-center gap-2.5">
@@ -113,11 +136,19 @@ if ((!$show_radio || !$has_radio) && (!$show_articles || !$articles) && (!$show_
           <?php foreach ($articles as $art) :
               $cats = get_the_category($art->ID);
               $cat  = !empty($cats) ? $cats[0]->name : 'آموزش';
+              $raw  = get_post_field('post_content', $art->ID) . ' ' . $art->post_title;
+              $has_video = (bool) preg_match('/ویدیو|video|youtube|aparat|iframe/iu', (string) $raw);
           ?>
           <li>
             <a href="<?php echo esc_url(get_permalink($art->ID)); ?>" class="group block">
               <span class="flex items-center gap-2 text-xs font-bold text-violet-700">
                 <span class="rounded-full bg-violet-100 px-2.5 py-1"><?php echo esc_html($cat); ?></span>
+                <?php if ($has_video) : ?>
+                <span class="inline-flex items-center gap-1 rounded-full bg-violet-100 px-2.5 py-1">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-3" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>
+                  ویدیو
+                </span>
+                <?php endif; ?>
               </span>
               <span class="block mt-2 text-[14.5px] font-bold leading-6 group-hover:text-ink-600 transition-colors"><?php echo esc_html($art->post_title); ?></span>
             </a>
@@ -130,7 +161,7 @@ if ((!$show_radio || !$has_radio) && (!$show_articles || !$articles) && (!$show_
 
     <!-- کپسول اولترا (رایگان) -->
     <?php if ($show_course && $capsule) : ?>
-    <div class="lg:col-span-3 min-w-0">
+    <div>
       <a href="<?php echo esc_url($capsule['url']); ?>" class="niloo-el-card group h-full rounded-3xl overflow-hidden border border-violet-300 bg-violet-100/60 flex flex-col hover:shadow-lift transition-all">
         <div class="relative aspect-[16/10] overflow-hidden">
           <img src="<?php echo esc_url($capsule['thumb']); ?>" alt="<?php echo esc_attr($capsule['title']); ?>" loading="lazy" decoding="async" class="size-full object-cover object-top transition-transform duration-500 group-hover:scale-105" />
@@ -140,8 +171,8 @@ if ((!$show_radio || !$has_radio) && (!$show_articles || !$articles) && (!$show_
           <span class="self-start rounded-full bg-mint-600 text-white text-xs font-black px-2.5 py-1"><?php echo esc_html($course_badge); ?></span>
           <?php endif; ?>
           <h3 class="mt-3 text-lg font-extrabold leading-7"><?php echo esc_html($capsule['title']); ?></h3>
-          <p class="mt-2 fa-line text-[13px] text-muted-foreground flex-1"><?php echo esc_html($capsule['excerpt']); ?></p>
-          <span class="mt-4 inline-flex items-center gap-1.5 text-sm font-bold text-violet-800 group-hover:gap-2.5 transition-all">
+          <p class="mt-2 fa-line text-[13px] leading-6 text-muted-foreground flex-1"><?php echo esc_html(wp_trim_words($capsule['excerpt'], 28, '…')); ?></p>
+          <span class="free-course-cta text-violet-800 group-hover:gap-2.5 transition-all">
             <?php echo esc_html($course_cta); ?>
             <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="size-4" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
           </span>
