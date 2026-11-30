@@ -125,6 +125,7 @@
     const mobile = qs('input[name="mobile"]')?.value?.trim() || '';
     const code = qs('input[name="code"]')?.value?.trim() || '';
     const gateway = qs('input[name="gateway"]:checked')?.value || qs('input[name="gateway"][type="hidden"]')?.value || '';
+    const useWallet = qs('input[name="use_wallet"]')?.checked ? '1' : '';
     const loggedIn = form.dataset.loggedIn === '1';
 
     if (step === 'identity') {
@@ -144,6 +145,7 @@
           course_id: form.dataset.courseId || '',
           return_url: form.dataset.returnUrl || '',
           gateway,
+          use_wallet: useWallet,
           name,
           mobile,
         });
@@ -185,6 +187,7 @@
       course_id: form.dataset.courseId || '',
       return_url: form.dataset.returnUrl || '',
       gateway,
+      use_wallet: useWallet,
       name,
       mobile,
       code,

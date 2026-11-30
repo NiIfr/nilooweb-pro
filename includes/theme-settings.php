@@ -128,6 +128,7 @@ function nasim_register_mino_theme_settings()
     nasim_register_mino_tab_auth();
     nasim_register_mino_tab_sms();
     nasim_register_mino_tab_payment();
+    nasim_register_mino_tab_wallet();
     nasim_register_mino_tab_spot();
     nasim_register_mino_tab_social();
     nasim_register_mino_tab_tools();
@@ -445,6 +446,14 @@ function nasim_register_mino_tab_sms()
                 'require' => [['sms_provider', '==', 'smsir']],
             ],
             [
+                'id'          => 'smsir_cashback_template',
+                'type'        => 'text',
+                'title'       => __('کد قالب هدیه کیف پول', 'niloo-web'),
+                'description' => __('متغیرها: NAME، AMOUNT، COURSE. نمونه: کاربر عزیز، #AMOUNT# تومان جهت هدیه خرید #COURSE# به کیف پول شما اضافه شد.', 'niloo-web'),
+                'default'     => '',
+                'require'     => [['sms_provider', '==', 'smsir']],
+            ],
+            [
                 'id'      => 'msgway_heading',
                 'type'    => 'heading',
                 'title'   => __('تنظیمات راه پیام', 'niloo-web'),
@@ -479,6 +488,14 @@ function nasim_register_mino_tab_sms()
                 'require' => [['sms_provider', '==', 'msgway']],
             ],
             [
+                'id'          => 'msgway_cashback_template',
+                'type'        => 'text',
+                'title'       => __('templateID هدیه کیف پول', 'niloo-web'),
+                'description' => __('به ترتیب NAME، AMOUNT، COURSE. نمونه: کاربر عزیز، {AMOUNT} تومان جهت هدیه خرید {COURSE} به کیف پول شما اضافه شد.', 'niloo-web'),
+                'default'     => '',
+                'require'     => [['sms_provider', '==', 'msgway']],
+            ],
+            [
                 'id'      => 'msgway_line',
                 'type'    => 'select',
                 'title'   => __('خط ارسال', 'niloo-web'),
@@ -499,6 +516,40 @@ function nasim_register_mino_tab_sms()
                 'description' => __('مثلاً NAME,PLAN,EXPIRE', 'niloo-web'),
                 'default'     => 'NAME,PLAN,EXPIRE',
                 'require'     => [['sms_subscription', '==', true]],
+            ],
+            [
+                'id'          => 'sms_cashback_params',
+                'type'        => 'text',
+                'title'       => __('متغیرهای قالب هدیه کیف پول (با کاما)', 'niloo-web'),
+                'description' => __('NAME نام، AMOUNT مبلغ، COURSE نام دوره', 'niloo-web'),
+                'default'     => 'NAME,AMOUNT,COURSE',
+            ],
+        ],
+    ]);
+}
+
+
+function nasim_register_mino_tab_wallet()
+{
+    Settings::register_tab(NILOO_SETTINGS_PAGE, [
+        'id'          => 'wallet',
+        'title'       => __('کیف پول و دعوت', 'niloo-web'),
+        'description' => __('پاداش ثبت‌نام با کد دعوت. صفر یعنی بدون واریز.', 'niloo-web'),
+        'icon'        => 'dashicons-money',
+        'fields'      => [
+            [
+                'id'          => 'referral_inviter_amount',
+                'type'        => 'number',
+                'title'       => __('پاداش دعوت‌کننده (تومان)', 'niloo-web'),
+                'description' => __('وقتی کسی با لینک این کاربر ثبت‌نام کند.', 'niloo-web'),
+                'default'     => 0,
+            ],
+            [
+                'id'          => 'referral_new_amount',
+                'type'        => 'number',
+                'title'       => __('هدیه کاربر جدید (تومان)', 'niloo-web'),
+                'description' => __('به کسی که با کد دعوت ثبت‌نام کرده واریز می‌شود.', 'niloo-web'),
+                'default'     => 0,
             ],
         ],
     ]);

@@ -50,8 +50,8 @@ function nasim_sms_template($purpose) {
 
     $prefix = nasim_sms_provider() . '_';
 
-    if ('subscription' === $purpose) {
-        return absint(nasim_setting($prefix . 'subscription_template'));
+    if ('subscription' === $purpose || 'cashback' === $purpose) {
+        return absint(nasim_setting($prefix . $purpose . '_template'));
     }
 
     $login    = absint(nasim_setting($prefix . 'login_template'));

@@ -495,6 +495,11 @@ function nasim_render_bundle_meta_box($post)
           <p class="description"><?php esc_html_e('مبلغی که کاربر برای کل پکیج پرداخت می‌کند.', 'niloo-web'); ?></p></td>
       </tr>
       <tr>
+        <th><label for="nasim_bundle_cashback"><?php esc_html_e('درصد کش‌بک کیف پول', 'niloo-web'); ?></label></th>
+        <td><input type="number" min="0" max="100" step="1" id="nasim_bundle_cashback" name="nasim_bundle_cashback" value="<?php echo esc_attr((string) get_post_meta($post->ID, '_nasim_bundle_cashback', true)); ?>" class="small-text" dir="ltr">
+          <p class="description"><?php esc_html_e('بعد از خرید پکیج، این درصد از مبلغ درگاه به کیف پول خریدار برمی‌گردد.', 'niloo-web'); ?></p></td>
+      </tr>
+      <tr>
         <th><label for="nasim_bundle_regular_price"><?php esc_html_e('قیمت قبل از تخفیف (اختیاری)', 'niloo-web'); ?></label></th>
         <td><input type="number" min="0" step="1000" id="nasim_bundle_regular_price" name="nasim_bundle_regular_price" value="<?php echo esc_attr($regular ?: ''); ?>" class="regular-text" dir="ltr">
           <p class="description"><?php esc_html_e('خالی بماند تا جمع قیمت تکی دوره‌ها و اقلام سفارشی به‌عنوان قیمت خط‌خورده و میزان صرفه‌جویی نمایش داده شود.', 'niloo-web'); ?></p></td>
@@ -589,6 +594,7 @@ function nasim_save_bundle_meta($post_id)
     update_post_meta($post_id, '_nasim_bundle_courses', $courses);
     update_post_meta($post_id, '_nasim_bundle_extras', $extras);
     update_post_meta($post_id, '_nasim_bundle_price', absint(nasim_latin_digits(wp_unslash($_POST['nasim_bundle_price'] ?? 0))));
+    update_post_meta($post_id, '_nasim_bundle_cashback', min(100, absint(nasim_latin_digits(wp_unslash($_POST['nasim_bundle_cashback'] ?? 0)))));
     update_post_meta($post_id, '_nasim_bundle_regular_price', absint(nasim_latin_digits(wp_unslash($_POST['nasim_bundle_regular_price'] ?? 0))));
     update_post_meta($post_id, '_nasim_bundle_badge', sanitize_text_field(wp_unslash($_POST['nasim_bundle_badge'] ?? '')));
     update_post_meta($post_id, '_nasim_bundle_features', sanitize_textarea_field(wp_unslash($_POST['nasim_bundle_features'] ?? '')));

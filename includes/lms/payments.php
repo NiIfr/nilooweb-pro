@@ -45,6 +45,10 @@ function nasim_install_payments_table() {
         KEY status (status)
     ) {$charset};");
 
+    if (function_exists('nasim_install_wallet_table')) {
+        nasim_install_wallet_table();
+    }
+
     update_option('nasim_db_version', NASIM_LMS_DB_VERSION);
 }
 
@@ -55,6 +59,7 @@ function nasim_maybe_install_payments_table() {
         nasim_install_payments_table();
     }
 }
+add_action('init', 'nasim_maybe_install_payments_table', 5);
 add_action('admin_init', 'nasim_maybe_install_payments_table');
 
 
@@ -176,6 +181,10 @@ function nasim_mark_payment_failed($payment_id, $note = '') {
         ['%s', '%s'],
         ['%d', '%s']
     );
+
+    if (function_exists('nasim_wallet_void_payment')) {
+        nasim_wallet_void_payment($payment_id);
+    }
 }
 
 
