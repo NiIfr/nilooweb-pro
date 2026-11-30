@@ -140,7 +140,7 @@ if (!$radio_column && !$articles_column && !$course_column) {
           <?php if (!$articles) : ?>
           <li><?php echo nasim_elementor_placeholder('مقاله‌ای برای این ستون نیست.'); // phpcs:ignore WordPress.Security.EscapeOutput ?></li>
           <?php endif; ?>
-          <?php foreach ($articles as $art) : ?>
+          <?php foreach ($articles as $art) :
               $cats = get_the_category($art->ID);
               $cat  = !empty($cats) ? $cats[0]->name : 'آموزش';
               $raw  = get_post_field('post_content', $art->ID) . ' ' . $art->post_title;
