@@ -20,7 +20,28 @@ $wp_testimonials = get_posts([
 ]);
 
 $cards = [];
-if ($wp_testimonials) {
+$elementor_items = isset($args['items']) && is_array($args['items']) ? $args['items'] : [];
+foreach ($elementor_items as $item) {
+    if (!is_array($item)) {
+        continue;
+    }
+    $name  = trim((string) ($item['name'] ?? ''));
+    $quote = trim(wp_strip_all_tags((string) ($item['quote'] ?? '')));
+    if ('' === $name && '' === $quote) {
+        continue;
+    }
+    $cards[] = [
+        'name'       => $name,
+        'role'       => trim((string) ($item['role'] ?? '')) ?: 'دانشجوی دوره‌های آکادمی',
+        'quote'      => $quote,
+        'course_url' => '',
+        'source'     => '',
+        'instagram'  => function_exists('nasim_instagram_url') ? nasim_instagram_url($item['instagram'] ?? '') : '',
+        'video'      => function_exists('nasim_review_video') ? nasim_review_video($item['video_file'] ?? '', $item['video_url'] ?? '') : null,
+    ];
+}
+
+if (!$cards && $wp_testimonials) {
     foreach ($wp_testimonials as $item) {
         $name        = trim((string) $item->post_title);
         $quote       = trim(wp_strip_all_tags((string) $item->post_content));
@@ -40,9 +61,11 @@ if ($wp_testimonials) {
             'quote'      => $quote,
             'course_url' => $course_url,
             'source'     => $source,
+            'instagram'  => '',
+            'video'      => null,
         ];
     }
-} else {
+} elseif (!$cards) {
     $cards = [
         [
             'name'       => 'نیما رحیمی',
@@ -50,6 +73,8 @@ if ($wp_testimonials) {
             'quote'      => 'دوره خیلی عالیه، هم کامله برای کسی که هیچی نمیدونه، هم خیلی خوب توضیح میدن و راحت میفهمین با هر سطح یادگیری. نکته خیلی خوب دوره بنظرم پشتیبانی این دوره هست؛ واقعاً تو پشتیبانی خوبن، تو هر شرایطی پشتیبانی رو داریم.',
             'course_url' => '',
             'source'     => 'ثبت‌شده روی صفحات دوره‌های آکادمی',
+            'instagram'  => '',
+            'video'      => null,
         ],
         [
             'name'       => 'مبینا جسری',
@@ -57,6 +82,8 @@ if ($wp_testimonials) {
             'quote'      => 'من از دانشجوهای دوره اولترا وب هستم و دوره فتوشاپ رو هم شروع کردم به دیدن؛ خیلی خوب بود، اصلاً مباحث رو پیچیده نکرده بودند و روان و کامل توضیح میدادن که اصلاً سر درگم نمیشدید. و چون داخل دوره وب هم ثبت‌نام کردم، بهم پشتیبانی دادن و کمک کردن.',
             'course_url' => $ultra_web_url,
             'source'     => 'ثبت‌شده روی صفحه رسمی دوره اولترا وب',
+            'instagram'  => '',
+            'video'      => null,
         ],
         [
             'name'       => 'سمیه ترابی',
@@ -64,6 +91,8 @@ if ($wp_testimonials) {
             'quote'      => 'سلام، دوره عالی هست؛ مخصوصاً پشتیبانی فوق‌العاده‌ای که حتی در این شرایط دارید. ازتون سپاسگزارم.',
             'course_url' => '',
             'source'     => 'ثبت‌شده روی صفحات دوره‌های آکادمی',
+            'instagram'  => '',
+            'video'      => null,
         ],
     ];
 }
@@ -88,7 +117,7 @@ $projects = [
 ];
 ?>
 
-<section id="testimonials" class="relative bg-ink-950 text-cream overflow-hidden" aria-label="نتایج دانشجویان">
+<section id="testimonials" class="relative bg-ink-950 text-cream overflow-hidden" data-reviews aria-label="نتایج دانشجویان">
   <div class="absolute inset-0 dot-grid-light opacity-50" aria-hidden="true"></div>
   <div class="absolute -bottom-40 -start-40 size-[30rem] rounded-full bg-violet-400/10 blur-3xl" aria-hidden="true"></div>
 
@@ -109,15 +138,27 @@ $projects = [
     </div>
 
     <!-- کارت‌های نظرات دانشجویان -->
-    <div class="grid md:grid-cols-3 gap-5 md:gap-6">
-      <?php foreach ($cards as $card) :
-          $initial = mb_substr($card['name'], 0, 1);
-      ?>
-      <div class="h-full">
+    <div class="course-slider review-slider" data-course-slider>
+      <button type="button" class="course-slider__nav course-slider__prev" data-course-prev aria-label="نظرات قبلی">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+      <div class="course-slider__track" data-course-track>
+        <?php foreach ($cards as $card) :
+            $initial = mb_substr((string) $card['name'], 0, 1);
+            $video   = !empty($card['video']['src']) ? $card['video'] : null;
+            $handle  = (string) ($card['instagram'] ?? '');
+        ?>
         <figure class="flex h-full flex-col rounded-3xl border border-ink-800 bg-ink-900 p-6">
-          <svg width="34" height="34" viewBox="0 0 24 24" class="text-violet-400 mb-4 shrink-0" fill="currentColor" aria-hidden="true">
-            <path d="M10 8c-3.3 0-6 2.7-6 6v2h4v-2c0-1.1.9-2 2-2v-2c0-.7-.1-1.3-.3-1.9.7-.1 1.1-.1 1.3-.1zM20 8c-3.3 0-6 2.7-6 6v2h4v-2c0-1.1.9-2 2-2v-2c0-.7-.1-1.3-.3-1.9.7-.1 1.1-.1 1.3-.1z"/>
-          </svg>
+          <div class="flex items-start justify-between gap-3 mb-4">
+            <svg width="34" height="34" viewBox="0 0 24 24" class="text-violet-400 shrink-0" fill="currentColor" aria-hidden="true">
+              <path d="M10 8c-3.3 0-6 2.7-6 6v2h4v-2c0-1.1.9-2 2-2v-2c0-.7-.1-1.3-.3-1.9.7-.1 1.1-.1 1.3-.1zM20 8c-3.3 0-6 2.7-6 6v2h4v-2c0-1.1.9-2 2-2v-2c0-.7-.1-1.3-.3-1.9.7-.1 1.1-.1 1.3-.1z"/>
+            </svg>
+            <?php if ($video) : ?>
+            <button type="button" class="review-play" data-review-open data-video-src="<?php echo esc_url($video['src']); ?>" data-video-kind="<?php echo esc_attr($video['kind']); ?>" aria-label="پخش ویدیو رضایت <?php echo esc_attr($card['name']); ?>">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5z"/></svg>
+            </button>
+            <?php endif; ?>
+          </div>
 
           <blockquote class="flex-1 fa-line text-[15px] leading-8 text-cream/90">
             <?php echo esc_html($card['quote']); ?>
@@ -131,6 +172,9 @@ $projects = [
               <span class="flex flex-col min-w-0 flex-1">
                 <span class="font-bold text-sm text-cream truncate"><?php echo esc_html($card['name']); ?></span>
                 <span class="text-xs text-ink-300 mt-0.5 truncate"><?php echo esc_html($card['role']); ?></span>
+                <?php if ($handle) : ?>
+                <a class="text-xs font-bold text-violet-300 mt-1 truncate" href="<?php echo esc_url($handle); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html('@' . basename(wp_parse_url($handle, PHP_URL_PATH) ?: '')); ?></a>
+                <?php endif; ?>
               </span>
               <?php if (!empty($card['course_url'])) : ?>
               <a href="<?php echo esc_url($card['course_url']); ?>" class="shrink-0 inline-flex items-center gap-1 rounded-full bg-ink-800 px-3 py-2 text-xs font-bold text-violet-200 hover:bg-ink-700 hover:text-cream transition-colors">
@@ -139,14 +183,24 @@ $projects = [
               </a>
               <?php endif; ?>
             </div>
+            <?php if (!empty($card['source'])) : ?>
             <p class="mt-2.5 text-xs font-medium text-ink-300">
               <?php echo esc_html($card['source']); ?>
             </p>
+            <?php endif; ?>
           </figcaption>
         </figure>
+        <?php endforeach; ?>
       </div>
-      <?php endforeach; ?>
+      <button type="button" class="course-slider__nav course-slider__next" data-course-next aria-label="نظرات بعدی">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
     </div>
+
+    <dialog class="review-lightbox" data-review-lightbox>
+      <button type="button" class="review-lightbox__close" data-review-close aria-label="بستن">×</button>
+      <div class="review-lightbox__stage" data-review-stage></div>
+    </dialog>
 
     <!-- باکس بررسی نمونه‌کار دانشجویان و ۴ پروژه عملی -->
     <div class="mt-10 rounded-3xl border border-ink-800 bg-ink-900/70 p-6 md:p-8">

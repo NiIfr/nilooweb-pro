@@ -31,6 +31,11 @@ class Nasim_Elementor_Widget_Courses extends Nasim_Elementor_Widget_Base
         return ['course', 'دوره', 'niloo', 'lms', 'آموزش'];
     }
 
+    public function get_script_depends(): array
+    {
+        return ['nasim-main'];
+    }
+
     protected function register_content_controls(): void
     {
         $this->start_controls_section('section_content', [

@@ -5,6 +5,7 @@ if (!defined('ABSPATH')) {
 }
 
 use Elementor\Controls_Manager;
+use Elementor\Repeater;
 
 class Nasim_Elementor_Widget_Testimonials extends Nasim_Elementor_Widget_Base
 {
@@ -44,11 +45,49 @@ class Nasim_Elementor_Widget_Testimonials extends Nasim_Elementor_Widget_Base
         ]);
 
         $this->add_control('count', [
-            'label'   => __('تعداد', 'niloo-web'),
-            'type'    => Controls_Manager::NUMBER,
-            'default' => (int) nasim_mod('testimonials_count') ?: 6,
-            'min'     => 1,
-            'max'     => 20,
+            'label'       => __('تعداد نظرات پیشخوان', 'niloo-web'),
+            'description' => __('وقتی فهرست پایین خالی باشد، همین تعداد از نظرات پیشخوان نشان داده می‌شود.', 'niloo-web'),
+            'type'        => Controls_Manager::NUMBER,
+            'default'     => (int) nasim_mod('testimonials_count') ?: 6,
+            'min'         => 1,
+            'max'         => 20,
+        ]);
+
+        $review = new Repeater();
+        $review->add_control('name', [
+            'label' => __('نام دانشجو', 'niloo-web'),
+            'type'  => Controls_Manager::TEXT,
+        ]);
+        $review->add_control('role', [
+            'label' => __('توضیح کوتاه', 'niloo-web'),
+            'type'  => Controls_Manager::TEXT,
+        ]);
+        $review->add_control('quote', [
+            'label' => __('متن نظر', 'niloo-web'),
+            'type'  => Controls_Manager::TEXTAREA,
+        ]);
+        $review->add_control('instagram', [
+            'label'       => __('آیدی اینستاگرام', 'niloo-web'),
+            'type'        => Controls_Manager::TEXT,
+            'placeholder' => 'student.name',
+        ]);
+        $review->add_control('video_file', [
+            'label'       => __('ویدیو از کتابخانه', 'niloo-web'),
+            'type'        => Controls_Manager::MEDIA,
+            'media_types' => ['video'],
+        ]);
+        $review->add_control('video_url', [
+            'label'       => __('لینک خارجی ویدیو', 'niloo-web'),
+            'type'        => Controls_Manager::URL,
+            'placeholder' => 'https://',
+        ]);
+
+        $this->add_control('reviews', [
+            'label'       => __('نظرات', 'niloo-web'),
+            'type'        => Controls_Manager::REPEATER,
+            'fields'      => $review->get_controls(),
+            'title_field' => '{{{ name }}}',
+            'default'     => [],
         ]);
 
         $this->end_controls_section();
@@ -57,11 +96,31 @@ class Nasim_Elementor_Widget_Testimonials extends Nasim_Elementor_Widget_Base
     protected function render(): void
     {
         $s = $this->get_settings_for_display();
-        $this->render_template('testimonials', [
+        $items = [];
+
+        foreach ((array) ($s['reviews'] ?? []) as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $file = $row['video_file']['url'] ?? '';
+            $link = $row['video_url']['url'] ?? '';
+            $items[] = [
+                'name'       => (string) ($row['name'] ?? ''),
+                'role'       => (string) ($row['role'] ?? ''),
+                'quote'      => (string) ($row['quote'] ?? ''),
+                'instagram'  => (string) ($row['instagram'] ?? ''),
+                'video_file' => is_string($file) ? $file : '',
+                'video_url'  => is_string($link) ? $link : '',
+            ];
+        }
+
+        $this->with_theme_mods([
             'testimonials_eyebrow'         => $s['testimonials_eyebrow'] ?? '',
             'testimonials_title'           => $s['testimonials_title'] ?? '',
             'testimonials_title_highlight' => $s['testimonials_title_highlight'] ?? '',
             'testimonials_count'           => max(1, (int) ($s['count'] ?? 6)),
-        ]);
+        ], static function () use ($items) {
+            get_template_part('template-parts/front-page/testimonials', null, ['items' => $items]);
+        });
     }
 }

@@ -244,24 +244,26 @@ function nasim_plan_course_ids($plan_id)
 
 
 /**
- * Whether a user can already watch every course of the bundle
+ * Whether the user bought this bundle itself.
+ *
+ * Owning one of its courses does not count: the bundle is a separate purchase.
  */
 function nasim_user_owns_bundle($bundle_id, $user_id = null)
 {
-    $user_id = $user_id ?? get_current_user_id();
-    $courses = nasim_bundle_course_ids($bundle_id);
+    $user_id   = (int) ($user_id ?? get_current_user_id());
+    $bundle_id = (int) $bundle_id;
 
-    if (!$user_id || !$courses) {
+    if (!$user_id || !$bundle_id) {
         return false;
     }
 
-    foreach ($courses as $course_id) {
-        if (!nasim_user_has_course_access($course_id, $user_id)) {
-            return false;
-        }
+    $owned = get_user_meta($user_id, '_nasim_bundles', true);
+
+    if (!is_array($owned)) {
+        return false;
     }
 
-    return true;
+    return in_array($bundle_id, array_map('absint', $owned), true);
 }
 
 

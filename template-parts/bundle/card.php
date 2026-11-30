@@ -29,8 +29,9 @@ $badge     = (string) get_post_meta($bundle_id, '_nasim_bundle_badge', true);
 $owned     = nasim_user_owns_bundle($bundle_id);
 $url       = get_permalink($bundle_id);
 $thumb     = get_the_post_thumbnail_url($bundle_id, 'medium_large');
+$tone      = (isset($args['tone']) && in_array($args['tone'], ['lilac', 'paper'], true)) ? $args['tone'] : '';
 ?>
-<article class="reveal card-hover flex h-full flex-col rounded-3xl border <?php echo $badge ? 'border-violet-400 ring-1 ring-violet-300/60' : 'border-border'; ?> bg-card p-6 shadow-soft">
+<article class="reveal bundle-card<?php echo $tone ? ' bundle-card--' . esc_attr($tone) : ' bg-card'; ?> card-hover flex h-full flex-col rounded-3xl border <?php echo $badge ? 'border-violet-400 ring-1 ring-violet-300/60' : 'border-border'; ?> p-6 shadow-soft">
   <div class="flex items-center justify-between gap-3">
     <div class="flex items-center -space-x-2 space-x-reverse" aria-hidden="true">
       <?php if ($thumb) : ?>
@@ -95,7 +96,7 @@ $thumb     = get_the_post_thumbnail_url($bundle_id, 'medium_large');
       <?php endif; ?>
     </div>
     <a class="btn <?php echo $owned ? 'btn-outline' : 'btn-violet'; ?> btn-sm rounded-full font-bold" href="<?php echo esc_url($url); ?>">
-      <?php echo $owned ? 'مشاهده' : 'جزئیات و خرید'; ?>
+      <?php echo $owned ? 'دیدن اطلاعات' : 'جزئیات و خرید'; ?>
     </a>
   </div>
 </article>

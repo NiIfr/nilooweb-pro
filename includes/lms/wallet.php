@@ -495,7 +495,13 @@ function nasim_render_wallet_panel($user_id)
 
     <div class="rounded-3xl border border-border bg-card p-6 shadow-soft space-y-3">
       <h3 class="text-base font-extrabold">لینک دعوت</h3>
-      <p class="text-xs font-semibold text-muted-foreground">اگر کسی با این لینک ثبت‌نام کند، طبق تنظیمات قالب کیف پول تو و کیف پول او شارژ می‌شود.</p>
+      <?php
+        $referral_text = function_exists('nasim_setting') ? trim((string) nasim_setting('referral_panel_text')) : '';
+        if ('' === $referral_text) {
+            $referral_text = 'با این لینک دوستت را دعوت کن. بعد از ثبت‌نام، هدیه طبق تنظیمات بالا به کیف پول هر دوی شما واریز می‌شود.';
+        }
+      ?>
+      <p class="text-xs font-semibold text-muted-foreground"><?php echo esc_html($referral_text); ?></p>
       <input class="field" type="text" readonly dir="ltr" value="<?php echo esc_attr($link); ?>" onclick="this.select()" />
     </div>
 

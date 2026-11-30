@@ -697,21 +697,160 @@
     });
   }
 
-  /* ---------- Course card slider ---------- */
-  d.querySelectorAll("[data-course-slider]").forEach(function (slider) {
-    var track = slider.querySelector("[data-course-track]");
-    var prev = slider.querySelector("[data-course-prev]");
-    var next = slider.querySelector("[data-course-next]");
-    if (!track) return;
-    function step(direction) {
-      var card = track.querySelector("[data-course-card]");
-      var amount = card ? card.getBoundingClientRect().width + 16 : track.clientWidth * 0.8;
-      var rtl = d.documentElement.getAttribute("dir") === "rtl";
-      track.scrollBy({ left: (rtl ? -1 : 1) * direction * amount, behavior: reduceMotion ? "auto" : "smooth" });
+  /* ---------- Card sliders (courses and reviews) ---------- */
+  function sliderCards(track) {
+    return Array.prototype.filter.call(track.children, function (node) {
+      return node.nodeType === 1;
+    });
+  }
+
+  function sliderGap(track) {
+    var style = window.getComputedStyle(track);
+    var gap = parseFloat(style.columnGap || style.gap);
+    return isNaN(gap) ? 16 : gap;
+  }
+
+  function sliderVisible(track, list) {
+    if (!list.length) return 1;
+    var width = list[0].getBoundingClientRect().width + sliderGap(track);
+    if (width < 2) return 1;
+    return Math.max(1, Math.round(track.clientWidth / width));
+  }
+
+  function sliderIndex(track, list) {
+    var rtl = window.getComputedStyle(track).direction === "rtl";
+    var edge = rtl ? track.getBoundingClientRect().right : track.getBoundingClientRect().left;
+    var best = 0;
+    var bestDist = Infinity;
+    list.forEach(function (card, index) {
+      var rect = card.getBoundingClientRect();
+      var pos = rtl ? rect.right : rect.left;
+      var dist = Math.abs(pos - edge);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = index;
+      }
+    });
+    return best;
+  }
+
+  function scrollCardIntoTrack(track, card) {
+    var rtl = window.getComputedStyle(track).direction === "rtl";
+    var trackRect = track.getBoundingClientRect();
+    var cardRect = card.getBoundingClientRect();
+    var delta = rtl ? cardRect.right - trackRect.right : cardRect.left - trackRect.left;
+    var target = track.scrollLeft + delta;
+    track._slideToken = (track._slideToken || 0) + 1;
+    if (reduceMotion || Math.abs(delta) < 2) {
+      track.scrollLeft = target;
+      return;
     }
-    if (prev) prev.addEventListener("click", function () { step(-1); });
-    if (next) next.addEventListener("click", function () { step(1); });
+    var token = track._slideToken;
+    var start = track.scrollLeft;
+    var change = target - start;
+    var started = performance.now();
+    function frame(now) {
+      if (track._slideToken !== token) return;
+      var progress = Math.min(1, (now - started) / 320);
+      var eased = 1 - Math.pow(1 - progress, 3);
+      track.scrollLeft = start + change * eased;
+      if (progress < 1) window.requestAnimationFrame(frame);
+    }
+    window.requestAnimationFrame(frame);
+  }
+
+  function bindSliders(root) {
+    if (!root || !root.querySelectorAll) return;
+    root.querySelectorAll("[data-course-slider]").forEach(function (slider) {
+      if (slider.getAttribute("data-slider-ready") === "1") return;
+      var track = slider.querySelector("[data-course-track]");
+      var prev = slider.querySelector("[data-course-prev]");
+      var next = slider.querySelector("[data-course-next]");
+      if (!track) return;
+      slider.setAttribute("data-slider-ready", "1");
+      function step(direction) {
+        var list = sliderCards(track);
+        if (!list.length) return;
+        var max = Math.max(0, list.length - sliderVisible(track, list));
+        var index = Math.max(0, Math.min(max, sliderIndex(track, list) + direction));
+        scrollCardIntoTrack(track, list[index]);
+      }
+      if (prev) prev.addEventListener("click", function () { step(-1); });
+      if (next) next.addEventListener("click", function () { step(1); });
+    });
+  }
+
+  bindSliders(d);
+
+  function hookElementorSliders() {
+    if (!window.elementorFrontend || !window.elementorFrontend.hooks) return;
+    window.elementorFrontend.hooks.addAction("frontend/element_ready/global", function ($scope) {
+      bindSliders(($scope && $scope[0]) || d);
+    });
+  }
+
+  if (window.elementorFrontend && window.elementorFrontend.hooks) hookElementorSliders();
+  else window.addEventListener("elementor/frontend/init", hookElementorSliders);
+
+  /* ---------- Review video lightbox ---------- */
+  function reviewBoxFrom(node) {
+    var root = node && node.closest ? node.closest("[data-reviews]") : null;
+    return root ? root.querySelector("[data-review-lightbox]") : null;
+  }
+
+  function closeReview(box) {
+    if (!box) return;
+    var stage = box.querySelector("[data-review-stage]");
+    if (stage) stage.replaceChildren();
+    if (typeof box.close === "function" && box.open) box.close();
+  }
+
+  d.addEventListener("click", function (event) {
+    var target = event.target;
+    if (!target || !target.closest) return;
+    var open = target.closest("[data-review-open]");
+    if (open) {
+      event.preventDefault();
+      var box = reviewBoxFrom(open);
+      var stage = box ? box.querySelector("[data-review-stage]") : null;
+      var src = open.getAttribute("data-video-src") || "";
+      var kind = open.getAttribute("data-video-kind") || "file";
+      if (!box || !stage || !/^https?:\/\//i.test(src)) return;
+      stage.replaceChildren();
+      if (kind === "file") {
+        var video = d.createElement("video");
+        video.controls = true;
+        video.autoplay = true;
+        video.playsInline = true;
+        video.src = src;
+        stage.appendChild(video);
+      } else {
+        var frame = d.createElement("iframe");
+        frame.src = src;
+        frame.title = "ویدیو رضایت دانشجو";
+        frame.allow = "autoplay; fullscreen; picture-in-picture";
+        frame.allowFullscreen = true;
+        stage.appendChild(frame);
+      }
+      if (typeof box.showModal === "function") {
+        if (!box.open) box.showModal();
+      } else {
+        box.setAttribute("open", "open");
+      }
+      return;
+    }
+
+    if (target.closest("[data-review-close]") || (target.matches && target.matches("[data-review-lightbox]"))) {
+      closeReview(target.closest("[data-review-lightbox]"));
+    }
   });
+
+  d.addEventListener("close", function (event) {
+    if (event.target && event.target.matches && event.target.matches("[data-review-lightbox]")) {
+      var stage = event.target.querySelector("[data-review-stage]");
+      if (stage) stage.replaceChildren();
+    }
+  }, true);
 
   /* ---------- Flash URL Toast (newsletter / contact) ---------- */
   var params = new URLSearchParams(window.location.search);
