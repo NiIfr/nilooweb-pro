@@ -99,6 +99,16 @@ function nasim_render_course_details_meta_box($post) {
         <span class="description"><?php esc_html_e('فقط برای دوره‌های پولی. پلن خرید این دوره خودکار ساخته/به‌روز می‌شود.', 'niloo-web'); ?></span>
     </p>
     <p>
+        <label for="nasim_course_support_line"><strong><?php esc_html_e('متن پشتیبانی این دوره', 'niloo-web'); ?></strong></label>
+        <input type="text" class="widefat" id="nasim_course_support_line" name="nasim_course_support_line" value="<?php echo esc_attr((string) get_post_meta($post->ID, '_nasim_course_support_line', true)); ?>" placeholder="<?php esc_attr_e('پشتیبانی مستقیم توسط مدرس دوره', 'niloo-web'); ?>">
+        <span class="description"><?php esc_html_e('اگر خالی باشد، متن «سایدبار · پشتیبانی» از تنظیمات قالب نشان داده می‌شود.', 'niloo-web'); ?></span>
+    </p>
+    <p>
+        <label for="nasim_course_support_bar"><strong><?php esc_html_e('نوار پایین سایدبار', 'niloo-web'); ?></strong></label>
+        <input type="text" class="widefat" id="nasim_course_support_bar" name="nasim_course_support_bar" value="<?php echo esc_attr((string) get_post_meta($post->ID, '_nasim_course_support_bar', true)); ?>" placeholder="<?php esc_attr_e('پشتیبانی واقعی توسط مدرس دوره', 'niloo-web'); ?>">
+        <span class="description"><?php esc_html_e('اگر خالی باشد، نوار پایین سایدبار از تنظیمات قالب نشان داده می‌شود.', 'niloo-web'); ?></span>
+    </p>
+    <p>
         <label for="nasim_course_cashback"><strong><?php esc_html_e('درصد کش‌بک کیف پول', 'niloo-web'); ?></strong></label>
         <input type="number" min="0" max="100" step="1" class="small-text" dir="ltr" id="nasim_course_cashback" name="nasim_course_cashback" value="<?php echo esc_attr((string) get_post_meta($post->ID, '_nasim_course_cashback', true)); ?>" />
         <span class="description"><?php esc_html_e('بعد از خرید، این درصد از مبلغ پرداخت‌شده در درگاه به کیف پول خریدار برمی‌گردد. صفر یعنی بدون هدیه.', 'niloo-web'); ?></span>
@@ -322,6 +332,8 @@ function nasim_save_course_meta($post_id) {
         'nasim_course_duration_label' => '_nasim_course_duration_label',
         'nasim_course_status_label'   => '_nasim_course_status_label',
         'nasim_course_prereq'         => '_nasim_course_prereq',
+        'nasim_course_support_line'   => '_nasim_course_support_line',
+        'nasim_course_support_bar'    => '_nasim_course_support_bar',
     ];
     foreach ($text_meta_map as $field => $meta_key) {
         if (isset($_POST[$field])) {

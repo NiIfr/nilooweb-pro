@@ -15,7 +15,7 @@ class Nasim_Elementor_Widget_Bundles extends Nasim_Elementor_Widget_Base
 
     public function get_title(): string
     {
-        return __('نیلو · پکیج‌ها', 'niloo-web');
+        return __('نیلو · منتورینگ مود', 'niloo-web');
     }
 
     public function get_icon(): string
@@ -25,7 +25,7 @@ class Nasim_Elementor_Widget_Bundles extends Nasim_Elementor_Widget_Base
 
     public function get_keywords(): array
     {
-        return ['bundle', 'package', 'پکیج', 'niloo'];
+        return ['bundle', 'package', 'پکیج', 'منتورینگ', 'niloo'];
     }
 
     protected function register_content_controls(): void
@@ -39,17 +39,17 @@ class Nasim_Elementor_Widget_Bundles extends Nasim_Elementor_Widget_Base
         ]);
 
         $this->add_control('bundles_home_description', [
-            'label'   => __('توضیح', 'niloo-web'),
+            'label'   => __('یک خط توضیح زیر عنوان', 'niloo-web'),
             'type'    => Controls_Manager::TEXTAREA,
             'default' => (string) nasim_mod('bundles_home_description'),
         ]);
 
         $this->add_control('limit', [
-            'label'   => __('تعداد پکیج', 'niloo-web'),
+            'label'   => __('تعداد کارت', 'niloo-web'),
             'type'    => Controls_Manager::NUMBER,
             'min'     => 1,
             'max'     => 12,
-            'default' => 3,
+            'default' => 2,
         ]);
 
         $this->end_controls_section();
@@ -65,7 +65,7 @@ class Nasim_Elementor_Widget_Bundles extends Nasim_Elementor_Widget_Base
             'bundles_home_title_highlight' => $s['bundles_home_title_highlight'] ?? '',
             'bundles_home_description'     => $s['bundles_home_description'] ?? '',
         ], static function () use ($s) {
-            get_template_part('template-parts/front-page/bundles', null, ['limit' => max(1, (int) ($s['limit'] ?? 3))]);
+            get_template_part('template-parts/front-page/bundles', null, ['limit' => max(1, (int) ($s['limit'] ?? 2))]);
         });
     }
 }

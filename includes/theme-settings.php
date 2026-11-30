@@ -214,6 +214,20 @@ function nasim_course_copy(string $key, string $default): string
     return is_string($value) && '' !== trim($value) ? $value : $default;
 }
 
+/**
+ * Course-specific copy, falling back to the theme-wide course text.
+ */
+function nasim_course_line(int $course_id, string $key, string $default): string
+{
+    $custom = trim((string) get_post_meta($course_id, '_nasim_' . $key, true));
+
+    if ('' !== $custom) {
+        return $custom;
+    }
+
+    return nasim_course_copy($key, $default);
+}
+
 function nasim_register_mino_tab_course_copy()
 {
     Settings::register_tab(NILOO_SETTINGS_PAGE, [
@@ -550,6 +564,13 @@ function nasim_register_mino_tab_wallet()
                 'title'       => __('هدیه کاربر جدید (تومان)', 'niloo-web'),
                 'description' => __('به کسی که با کد دعوت ثبت‌نام کرده واریز می‌شود.', 'niloo-web'),
                 'default'     => 0,
+            ],
+            [
+                'id'          => 'referral_panel_text',
+                'type'        => 'textarea',
+                'title'       => __('متن لینک دعوت در پنل', 'niloo-web'),
+                'description' => __('این متن زیر لینک دعوت در کیف پول کاربر نمایش داده می‌شود.', 'niloo-web'),
+                'default'     => 'با این لینک دوستت را دعوت کن. بعد از ثبت‌نام، هدیه طبق تنظیمات بالا به کیف پول هر دوی شما واریز می‌شود.',
             ],
         ],
     ]);

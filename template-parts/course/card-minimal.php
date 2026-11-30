@@ -105,9 +105,12 @@ $cat_slugs = is_array($terms) ? implode(',', $terms) : '';
 
     <div class="course-card__foot">
       <p class="course-card__projects"><?php echo esc_html($projects); ?></p>
-      <div class="course-card__bar">
-        <span class="course-card__cta<?php echo $owned ? ' is-enrolled' : ''; ?>">
-          <?php echo $owned ? 'دانشجوی این دوره هستید' : 'اطلاعات دوره'; ?>
+      <div class="course-card__bar<?php echo $owned ? ' is-enrolled' : ''; ?>">
+        <?php if ($owned) : ?>
+        <span class="course-card__cta is-enrolled">دانشجوی این دوره هستین</span>
+        <?php else : ?>
+        <span class="course-card__cta">
+          اطلاعات دوره
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m0 0 6 6m-6-6 6-6"/></svg>
         </span>
         <?php if ($is_free) : ?>
@@ -116,6 +119,7 @@ $cat_slugs = is_array($terms) ? implode(',', $terms) : '';
         <span class="course-card__price"><?php echo esc_html(nasim_format_price_million($price)); ?></span>
         <?php else : ?>
         <span class="course-card__price is-muted">مشاهده شرایط</span>
+        <?php endif; ?>
         <?php endif; ?>
       </div>
     </div>

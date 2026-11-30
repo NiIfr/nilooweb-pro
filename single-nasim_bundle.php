@@ -152,7 +152,6 @@ while (have_posts()) :
                 $cthumb  = function_exists('nasim_niloo_course_image_url') ? nasim_niloo_course_image_url($cid, 'medium') : get_the_post_thumbnail_url($cid, 'medium');
                 $clesson = count(nasim_get_course_lessons($cid));
                 $cdur    = nasim_format_total_duration(nasim_course_total_seconds($cid));
-                $cowned  = is_user_logged_in() && nasim_user_has_course_access($cid);
             ?>
             <a href="<?php echo esc_url(get_permalink($cid)); ?>" class="group flex flex-col sm:flex-row gap-4 rounded-3xl border border-border bg-card p-4 hover:shadow-lift transition-all">
               <div class="w-full sm:w-44 aspect-video rounded-2xl overflow-hidden bg-ink-900 shrink-0">
@@ -161,10 +160,7 @@ while (have_posts()) :
                 <?php endif; ?>
               </div>
               <div class="flex-1 min-w-0 flex flex-col justify-center">
-                <div class="flex items-center gap-2">
-                  <h3 class="text-base font-extrabold group-hover:text-violet-700 transition-colors"><?php echo esc_html($course->post_title); ?></h3>
-                  <?php if ($cowned) : ?><span class="rounded-full bg-mint-100 text-mint-700 text-xs font-bold px-2.5 py-0.5">دارید</span><?php endif; ?>
-                </div>
+                <h3 class="text-base font-extrabold group-hover:text-violet-700 transition-colors"><?php echo esc_html($course->post_title); ?></h3>
                 <p class="mt-1.5 text-xs font-semibold text-muted-foreground">
                   <?php echo esc_html(implode(' · ', array_filter([$clesson ? nasim_fa_digits($clesson) . ' جلسه' : '', $cdur]))); ?>
                 </p>

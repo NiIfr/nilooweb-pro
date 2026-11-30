@@ -371,14 +371,24 @@ body.admin-bar #site-chrome {
   background-color: var(--niloo-violet, revert-layer);
 }
 
+.course-slider,
+:is(.e-con, .elementor-column, .elementor-widget, .elementor-widget-wrap, .elementor-widget-container):has(.course-slider) {
+  min-width: 0;
+  max-width: 100%;
+}
 .course-slider {
   position: relative;
+  width: 100%;
 }
 .course-slider__track {
   display: flex;
   align-items: stretch;
   gap: 1rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
   padding-bottom: 0.25rem;
@@ -485,6 +495,9 @@ body.admin-bar #site-chrome {
   padding-top: 0.7rem;
   border-top: 1px dashed var(--border);
 }
+.course-card__bar.is-enrolled {
+  justify-content: center;
+}
 .course-card__cta {
   display: inline-flex;
   align-items: center;
@@ -540,6 +553,82 @@ body.admin-bar #site-chrome {
 .course-slider__next { inset-inline-end: -0.7rem; }
 @media (max-width: 699px) {
   .course-slider__nav { display: none; }
+}
+
+.bundle-card--lilac {
+  background: #f3efff;
+  border-color: #ddd6ff;
+}
+.bundle-card--paper {
+  background: #fff;
+}
+
+.review-slider .course-slider__track > * {
+  flex-basis: 86%;
+}
+@media (min-width: 700px) {
+  .review-slider .course-slider__track > * { flex-basis: calc((100% - 1rem) / 2); }
+}
+@media (min-width: 1024px) {
+  .review-slider .course-slider__track > * { flex-basis: calc((100% - 2rem) / 3); }
+}
+.review-play {
+  display: inline-grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  flex: none;
+  border: 0;
+  border-radius: 999px;
+  background: #c4b5fd;
+  color: #24183f;
+  cursor: pointer;
+}
+.review-play svg { width: 1rem; height: 1rem; margin-inline-start: 1px; }
+.review-lightbox {
+  position: relative;
+  width: min(920px, calc(100vw - 2rem));
+  max-width: calc(100vw - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 1.25rem;
+  background: #120c22;
+  color: #fff;
+  overflow: hidden;
+}
+.review-lightbox::backdrop {
+  background: rgb(16 10 32 / 0.72);
+}
+.review-lightbox__close {
+  position: absolute;
+  top: 0.7rem;
+  inset-inline-end: 0.7rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.92);
+  color: #24183f;
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.review-lightbox__stage video,
+.review-lightbox__stage iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 78vh;
+  height: auto;
+  border: 0;
+  background: #000;
+}
+.review-lightbox__stage iframe {
+  height: min(78vh, calc((min(920px, 100vw - 2rem)) * 9 / 16));
 }
 
 .mega-all-courses {

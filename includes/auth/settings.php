@@ -28,6 +28,7 @@ function nasim_settings_defaults()
         'sms_cashback_params'          => 'NAME,AMOUNT,COURSE',
         'referral_inviter_amount'      => 0,
         'referral_new_amount'          => 0,
+        'referral_panel_text'          => 'با این لینک دوستت را دعوت کن. بعد از ثبت‌نام، هدیه طبق تنظیمات بالا به کیف پول هر دوی شما واریز می‌شود.',
         'otp_length'                   => 5,
         'otp_ttl'                      => 120,
         'otp_resend'                   => 90,

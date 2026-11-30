@@ -544,7 +544,7 @@ while (have_posts()) :
                 </li>
                 <li class="flex items-start gap-3 text-[13.5px] font-semibold fa-line leading-6">
                   <svg class="size-4.5 text-violet-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-                  <span><?php echo esc_html(nasim_course_copy('course_support_line', 'پشتیبانی مستقیم توسط مدرس دوره و تیم آکادمی')); ?></span>
+                  <span><?php echo esc_html(nasim_course_line($course_id, 'course_support_line', 'پشتیبانی مستقیم توسط مدرس دوره و تیم آکادمی')); ?></span>
                 </li>
                 <li class="flex items-start gap-3 text-[13.5px] font-semibold fa-line leading-6">
                   <svg class="size-4.5 text-violet-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
@@ -699,7 +699,7 @@ while (have_posts()) :
                   </li>
                   <li class="flex items-start gap-2.5 text-[13px] font-semibold text-foreground/80 fa-line">
                     <svg class="size-4 text-violet-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>
-                    <span><?php echo esc_html(nasim_course_copy('course_support_line', 'پشتیبانی مستقیم توسط مدرس دوره')); ?></span>
+                    <span><?php echo esc_html(nasim_course_line($course_id, 'course_support_line', 'پشتیبانی مستقیم توسط مدرس دوره')); ?></span>
                   </li>
                   <li class="flex items-start gap-2.5 text-[13px] font-semibold text-foreground/80 fa-line">
                     <svg class="size-4 text-violet-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="10"/></svg>
@@ -719,7 +719,7 @@ while (have_posts()) :
               </div>
               <div class="bg-ink-900 text-cream px-6 py-4 flex items-center gap-2.5 text-[12.5px] font-bold">
                 <svg class="size-4.5 text-mint-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-                <span><?php echo esc_html(nasim_course_copy('course_support_bar', 'پشتیبانی واقعی توسط مدرس دوره')); ?></span>
+                <span><?php echo esc_html(nasim_course_line($course_id, 'course_support_bar', 'پشتیبانی واقعی توسط مدرس دوره')); ?></span>
               </div>
             </div>
 

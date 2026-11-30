@@ -8,34 +8,51 @@ if (!function_exists('nasim_get_bundles')) {
     return;
 }
 
-$bundles = nasim_get_bundles(3);
+$limit = isset($args['limit']) ? max(1, (int) $args['limit']) : 2;
+$bundles = nasim_get_bundles($limit);
 if (!$bundles) {
     return;
 }
 
-$archive_url = function_exists('nasim_bundles_archive_url') ? nasim_bundles_archive_url() : home_url('/bundles/');
+$eyebrow = trim((string) nasim_mod('bundles_home_eyebrow'));
+if (in_array($eyebrow, ['', 'پکیج‌های آموزشی', 'پکیج‌های اقتصادی'], true)) {
+    $eyebrow = 'منتورینگ مود';
+}
+
+$title = trim((string) nasim_mod('bundles_home_title'));
+if (in_array($title, ['', 'مسیر کامل،'], true)) {
+    $title = 'چند دوره مکمل،';
+}
+
+$highlight = trim((string) nasim_mod('bundles_home_title_highlight'));
+$description = trim((string) nasim_mod('bundles_home_description'));
+if ('' === $description) {
+    $description = 'یک‌بار ثبت‌نام کن و به تمام دوره‌های این مسیر دسترسی دائمی بگیر.';
+}
 ?>
 
-<section id="bundles" class="container-site py-16 md:py-20" aria-label="پکیج‌های آموزشی">
-  <div class="reveal flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-    <div>
-      <span class="inline-flex items-center gap-2 rounded-full border border-violet-300 bg-violet-100 px-3.5 py-1.5 text-[13px] font-bold text-violet-800">
-        پکیج‌های اقتصادی
-      </span>
-      <h2 class="mt-4 text-2xl md:text-3xl font-black">چند دوره مکمل، <span class="mark-violet">با قیمت کمتر</span></h2>
-      <p class="mt-2.5 fa-line text-sm md:text-[15px] text-muted-foreground max-w-xl">
-        یک‌بار ثبت‌نام کن و به تمام دوره‌های پکیج دسترسی دائمی و لایسنس مشترک اسپات‌پلیر بگیر.
-      </p>
-    </div>
-    <a href="<?php echo esc_url($archive_url); ?>" class="btn btn-outline rounded-full font-bold self-start md:self-auto">
-      همه پکیج‌ها
-      <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
-    </a>
+<section id="bundles" class="container-site py-16 md:py-20" aria-label="منتورینگ مود">
+  <div class="reveal mb-10 max-w-2xl">
+    <span class="inline-flex items-center gap-2 rounded-full border border-violet-300 bg-violet-100 px-3.5 py-1.5 text-[13px] font-bold text-violet-800">
+      <?php echo esc_html($eyebrow); ?>
+    </span>
+    <h2 class="mt-4 text-2xl md:text-3xl font-black">
+      <?php echo esc_html($title); ?>
+      <?php if ($highlight) : ?> <span class="mark-violet"><?php echo esc_html($highlight); ?></span><?php endif; ?>
+    </h2>
+    <p class="mt-2.5 fa-line text-sm md:text-[15px] text-muted-foreground max-w-xl">
+      <?php echo esc_html($description); ?>
+    </p>
   </div>
 
-  <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-    <?php foreach ($bundles as $bundle) : ?>
-      <?php get_template_part('template-parts/bundle/card', null, ['bundle' => $bundle]); ?>
+  <div class="grid md:grid-cols-2 gap-6">
+    <?php foreach ($bundles as $index => $bundle) : ?>
+      <?php
+        get_template_part('template-parts/bundle/card', null, [
+            'bundle' => $bundle,
+            'tone'   => 0 === ($index % 2) ? 'lilac' : 'paper',
+        ]);
+      ?>
     <?php endforeach; ?>
   </div>
 </section>

@@ -177,3 +177,55 @@ function nasim_lock_icon() {
 
     return '<svg class="lock-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>';
 }
+
+
+/**
+ * Instagram profile URL from a handle or a full profile link.
+ */
+function nasim_instagram_url($handle) {
+
+    $handle = trim((string) $handle);
+    $handle = preg_replace('~^https?://(?:www\.)?instagram\.com/~i', '', $handle);
+    $handle = ltrim($handle, '@');
+    $handle = trim((string) $handle, "/ \t");
+
+    if (!preg_match('/^[A-Za-z0-9._]{1,30}$/', $handle)) {
+        return '';
+    }
+
+    return 'https://instagram.com/' . $handle;
+}
+
+
+/**
+ * Student-review video: a media-library file plays inline, other links open as an embed.
+ *
+ * @return array{kind:string,src:string}|null
+ */
+function nasim_review_video($file_url, $page_url) {
+
+    $file_url = esc_url_raw((string) $file_url);
+    $page_url = esc_url_raw((string) $page_url);
+    $url      = '' !== $file_url ? $file_url : $page_url;
+
+    if ('' === $url) {
+        return null;
+    }
+
+    $path = (string) (wp_parse_url($url, PHP_URL_PATH) ?: '');
+    $ext  = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+
+    if (in_array($ext, ['mp4', 'webm', 'ogg', 'm4v'], true)) {
+        return ['kind' => 'file', 'src' => $url];
+    }
+
+    if (preg_match('~(?:youtube\.com/(?:watch\?v=|embed/|shorts/)|youtu\.be/)([\w-]{6,})~', $url, $matches)) {
+        return ['kind' => 'embed', 'src' => 'https://www.youtube.com/embed/' . rawurlencode($matches[1])];
+    }
+
+    if (preg_match('~aparat\.com/(?:v/|video/video/embed/videohash/)([A-Za-z0-9]+)~', $url, $matches)) {
+        return ['kind' => 'embed', 'src' => 'https://www.aparat.com/video/video/embed/videohash/' . rawurlencode($matches[1]) . '/vt/frame'];
+    }
+
+    return ['kind' => 'embed', 'src' => $url];
+}
