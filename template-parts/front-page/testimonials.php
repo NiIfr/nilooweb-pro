@@ -148,8 +148,8 @@ $projects = [
             $video   = !empty($card['video']['src']) ? $card['video'] : null;
             $handle  = (string) ($card['instagram'] ?? '');
         ?>
-        <figure class="flex h-full flex-col rounded-3xl border border-ink-800 bg-ink-900 p-6">
-          <div class="flex items-start justify-between gap-3 mb-4">
+        <figure class="review-card flex flex-col rounded-3xl border border-ink-800 bg-ink-900 p-6">
+          <div class="review-card__head items-start justify-between gap-3 mb-4">
             <svg width="34" height="34" viewBox="0 0 24 24" class="text-violet-400 shrink-0" fill="currentColor" aria-hidden="true">
               <path d="M10 8c-3.3 0-6 2.7-6 6v2h4v-2c0-1.1.9-2 2-2v-2c0-.7-.1-1.3-.3-1.9.7-.1 1.1-.1 1.3-.1zM20 8c-3.3 0-6 2.7-6 6v2h4v-2c0-1.1.9-2 2-2v-2c0-.7-.1-1.3-.3-1.9.7-.1 1.1-.1 1.3-.1z"/>
             </svg>
@@ -160,7 +160,7 @@ $projects = [
             <?php endif; ?>
           </div>
 
-          <blockquote class="flex-1 fa-line text-[15px] leading-8 text-cream/90">
+          <blockquote class="review-card__quote fa-line text-[15px] leading-8 text-cream/90">
             <?php echo esc_html($card['quote']); ?>
           </blockquote>
 
@@ -172,9 +172,11 @@ $projects = [
               <span class="flex flex-col min-w-0 flex-1">
                 <span class="font-bold text-sm text-cream truncate"><?php echo esc_html($card['name']); ?></span>
                 <span class="text-xs text-ink-300 mt-0.5 truncate"><?php echo esc_html($card['role']); ?></span>
+                <span class="review-card__ig">
                 <?php if ($handle) : ?>
-                <a class="text-xs font-bold text-violet-300 mt-1 truncate" href="<?php echo esc_url($handle); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html('@' . basename(wp_parse_url($handle, PHP_URL_PATH) ?: '')); ?></a>
+                <a class="text-xs font-bold text-violet-300 truncate" href="<?php echo esc_url($handle); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html('@' . basename(wp_parse_url($handle, PHP_URL_PATH) ?: '')); ?></a>
                 <?php endif; ?>
+                </span>
               </span>
               <?php if (!empty($card['course_url'])) : ?>
               <a href="<?php echo esc_url($card['course_url']); ?>" class="shrink-0 inline-flex items-center gap-1 rounded-full bg-ink-800 px-3 py-2 text-xs font-bold text-violet-200 hover:bg-ink-700 hover:text-cream transition-colors">
@@ -183,11 +185,9 @@ $projects = [
               </a>
               <?php endif; ?>
             </div>
-            <?php if (!empty($card['source'])) : ?>
-            <p class="mt-2.5 text-xs font-medium text-ink-300">
-              <?php echo esc_html($card['source']); ?>
+            <p class="review-card__source text-xs font-medium text-ink-300">
+              <?php echo !empty($card['source']) ? esc_html($card['source']) : '&nbsp;'; ?>
             </p>
-            <?php endif; ?>
           </figcaption>
         </figure>
         <?php endforeach; ?>

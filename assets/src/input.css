@@ -61,25 +61,25 @@
   --color-ink-900: #281e45;
   --color-ink-950: #1a122e;
 
-  --color-violet-50: #f3f3fe;
-  --color-violet-100: #ececfd;
-  --color-violet-200: #dbd9fb;
-  --color-violet-300: #b9b5f7;
-  --color-violet-400: #9391ff;
-  --color-violet-500: #7672e6;
-  --color-violet-600: #5d59c9;
-  --color-violet-700: #4a46a8;
-  --color-violet-800: #3a3685;
-  --color-violet-900: #2d2a6e;
-  --color-violet-950: #222052;
+  --color-violet-50: color-mix(in oklab, var(--purple, #515071) 6%, #fff);
+  --color-violet-100: color-mix(in oklab, var(--purple, #515071) 12%, #fff);
+  --color-violet-200: color-mix(in oklab, var(--purple, #515071) 22%, #fff);
+  --color-violet-300: color-mix(in oklab, var(--purple, #515071) 40%, #fff);
+  --color-violet-400: var(--purple, #515071);
+  --color-violet-500: color-mix(in oklab, var(--purple, #515071) 88%, #000);
+  --color-violet-600: color-mix(in oklab, var(--purple, #515071) 76%, #000);
+  --color-violet-700: var(--purple-dark, #3a3952);
+  --color-violet-800: color-mix(in oklab, var(--purple, #515071) 62%, #120c22);
+  --color-violet-900: color-mix(in oklab, var(--purple, #515071) 46%, #120c22);
+  --color-violet-950: color-mix(in oklab, var(--purple, #515071) 30%, #120c22);
 
-  --color-mint-100: #e4f4f1;
-  --color-mint-200: #cbe9e3;
-  --color-mint-300: #a9dbd2;
-  --color-mint-400: #7fc5b9;
-  --color-mint-500: #55a89a;
-  --color-mint-600: #3d8a7c;
-  --color-mint-700: #2f6c60;
+  --color-mint-100: color-mix(in oklab, var(--orange, #f58d70) 16%, #fff);
+  --color-mint-200: color-mix(in oklab, var(--orange, #f58d70) 28%, #fff);
+  --color-mint-300: color-mix(in oklab, var(--orange, #f58d70) 42%, #fff);
+  --color-mint-400: color-mix(in oklab, var(--orange, #f58d70) 68%, #fff);
+  --color-mint-500: var(--orange, #f58d70);
+  --color-mint-600: color-mix(in oklab, var(--orange, #f58d70) 78%, #5a2a00);
+  --color-mint-700: color-mix(in oklab, var(--orange, #f58d70) 62%, #3a1a00);
 
   --color-paper: #f9f8fd;
   --color-cream: #f4f2fb;
@@ -109,14 +109,18 @@
   --secondary-foreground: #332b52;
   --muted: #f1effa;
   --muted-foreground: #5d5a72;
-  --accent: #ececfd;
-  --accent-foreground: #4a46a8;
+  --purple: #515071;
+  --purple-2: #7a7996;
+  --purple-dark: #3a3952;
+  --orange: #f58d70;
+  --accent: #f58d70;
+  --accent-foreground: #3a241c;
   --destructive: #b9442f;
   --destructive-foreground: #fdf6f4;
   --border: #e4e0f0;
   --input: #e4e0f0;
-  --ring: #9391ff;
-  --plyr-color-main: #9391ff;
+  --ring: var(--purple, #515071);
+  --plyr-color-main: var(--purple, #515071);
 }
 
 /* ---------- Floating Animations ---------- */
@@ -155,7 +159,7 @@
     -webkit-tap-highlight-color: transparent;
   }
   :focus-visible {
-    outline: 2px solid #7672e6;
+    outline: 2px solid var(--purple, #515071);
     outline-offset: 2px;
   }
   audio { color-scheme: light; }
@@ -556,15 +560,80 @@ body.admin-bar #site-chrome {
 }
 
 .bundle-card--lilac {
-  background: #f3efff;
-  border-color: #ddd6ff;
+  background: color-mix(in oklab, var(--purple, #515071) 10%, #fff);
+  border-color: color-mix(in oklab, var(--purple, #515071) 22%, #fff);
 }
 .bundle-card--paper {
   background: #fff;
 }
 
+.review-slider .course-slider__track {
+  align-items: stretch;
+}
 .review-slider .course-slider__track > * {
   flex-basis: 86%;
+  display: flex;
+  align-self: stretch;
+}
+.review-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+.review-card__head {
+  display: flex;
+  height: 2.4rem;
+  overflow: hidden;
+}
+.review-card__quote {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+  min-height: 10rem;
+  max-height: 10rem;
+}
+.review-card__ig {
+  display: block;
+  height: 1.15rem;
+  margin-top: 0.25rem;
+  overflow: hidden;
+  line-height: 1.15rem;
+}
+.review-card__ig a {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.15rem;
+}
+.review-card__source {
+  height: 1.15rem;
+  margin-top: 0.625rem;
+  overflow: hidden;
+  line-height: 1.15rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.review-card figcaption > .flex {
+  height: 2.75rem;
+  overflow: hidden;
+  align-items: center;
+}
+.niloo-el-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 11rem;
+  padding: 1.25rem;
+  border: 1.5px dashed color-mix(in oklab, var(--purple, #515071) 45%, #fff);
+  border-radius: 1.25rem;
+  background: color-mix(in oklab, var(--purple, #515071) 6%, #fff);
+  color: var(--purple-dark, #3a3952);
+  font-weight: 700;
+  text-align: center;
 }
 @media (min-width: 700px) {
   .review-slider .course-slider__track > * { flex-basis: calc((100% - 1rem) / 2); }
@@ -580,7 +649,7 @@ body.admin-bar #site-chrome {
   flex: none;
   border: 0;
   border-radius: 999px;
-  background: #c4b5fd;
+  background: color-mix(in oklab, var(--purple, #515071) 40%, #fff);
   color: #24183f;
   cursor: pointer;
 }
@@ -640,7 +709,7 @@ body.admin-bar #site-chrome {
   margin-top: 0.85rem;
   padding: 0.7rem 1rem;
   border-radius: 0.9rem;
-  background: #9391ff;
+  background: var(--purple, #515071);
   color: #1a122e;
   font-size: 13.5px;
   font-weight: 800;
@@ -791,10 +860,10 @@ body.admin-bar #site-chrome {
   line-height: 1.2;
 }
 .mobile-bottom-nav a.is-active {
-  color: var(--color-violet-700, #4a46a8);
+  color: var(--color-violet-700, var(--purple-dark, #3a3952));
 }
 .mobile-bottom-nav a.is-active .nav-icon {
-  background: #ececfd;
+  background: color-mix(in oklab, var(--purple, #515071) 12%, #fff);
 }
 .mobile-bottom-nav a.is-center {
   color: #f4f2fb;
@@ -975,7 +1044,7 @@ body.admin-bar #site-chrome {
   display: block;
   height: 100%;
   width: 0;
-  background: linear-gradient(to left, #9391ff, #55a89a);
+  background: linear-gradient(to left, var(--purple, #515071), var(--orange, #f58d70));
   transition: width 0.1s linear;
 }
 
@@ -1003,8 +1072,8 @@ body.admin-bar #site-chrome {
   .field::placeholder { color: #8b86b0; }
   .field:focus {
     outline: none;
-    border-color: #9391ff;
-    box-shadow: 0 0 0 3px rgb(147 145 255 / 0.35);
+    border-color: var(--purple, #515071);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--purple, #515071) 35%, transparent);
   }
   .field[aria-invalid="true"] {
     border-color: var(--destructive);
@@ -1035,8 +1104,8 @@ body.admin-bar #site-chrome {
   }
   .field-dark::placeholder { color: #8b86b0; }
   .field-dark:focus {
-    border-color: #9391ff;
-    box-shadow: 0 0 0 3px rgb(147 145 255 / 0.35);
+    border-color: var(--purple, #515071);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--purple, #515071) 35%, transparent);
   }
 
   /* Loading state */
@@ -1064,7 +1133,7 @@ body.admin-bar #site-chrome {
     display: block;
     height: 100%;
     border-radius: 999px;
-    background: linear-gradient(to left, #9391ff, #a9dbd2);
+    background: linear-gradient(to left, var(--purple, #515071), var(--orange, #f58d70));
   }
 
   /* Buttons */
@@ -1088,14 +1157,14 @@ body.admin-bar #site-chrome {
   .btn:disabled { pointer-events: none; opacity: 0.5; }
   .btn-default { background: var(--primary); color: var(--primary-foreground); }
   .btn-default:hover { background: rgb(40 30 69 / 0.9); }
-  .btn-violet { background: #9391ff; color: #1a122e; font-weight: 700; box-shadow: 0 8px 20px -8px rgb(147 145 255 / 0.6); }
+  .btn-violet { background: var(--purple, #515071); color: #1a122e; font-weight: 700; box-shadow: 0 8px 20px -8px color-mix(in oklab, var(--purple, #515071) 60%, transparent); }
   .btn-violet:hover { background: #b9b5f7; }
   .btn-cream { background: #f4f2fb; color: #281e45; font-weight: 700; }
-  .btn-cream:hover { background: #ececfd; }
+  .btn-cream:hover { background: color-mix(in oklab, var(--purple, #515071) 12%, #fff); }
   .btn-outline { background: #f9f8fd; border: 1px solid var(--input); color: var(--foreground); box-shadow: 0 1px 2px rgb(40 30 69 / 0.05); }
-  .btn-outline:hover { background: #ececfd; color: #4a46a8; }
+  .btn-outline:hover { background: color-mix(in oklab, var(--purple, #515071) 12%, #fff); color: var(--purple-dark, #3a3952); }
   .btn-ghost { background: transparent; color: var(--foreground); }
-  .btn-ghost:hover { background: #ececfd; color: #4a46a8; }
+  .btn-ghost:hover { background: color-mix(in oklab, var(--purple, #515071) 12%, #fff); color: var(--purple-dark, #3a3952); }
   .btn-lg { height: 3rem; padding-inline: 1.5rem; }
   .btn-sm { height: 2.25rem; padding-inline: 0.9rem; font-size: 13px; border-radius: 0.625rem; gap: 0.375rem; }
   .btn-icon { width: 2.75rem; height: 2.75rem; padding: 0; border-radius: 0.75rem; }
@@ -1145,7 +1214,7 @@ body.admin-bar #site-chrome {
   .article-prose ul { list-style-type: disc; }
   .article-prose ol { list-style-type: decimal; }
   .article-prose blockquote {
-    border-inline-start: 4px solid #9391ff;
+    border-inline-start: 4px solid var(--purple, #515071);
     background: #f1effa;
     padding: 1rem 1.25rem;
     border-radius: 1rem;
@@ -1172,7 +1241,7 @@ body.admin-bar #site-chrome {
   .article-prose code:not(pre code) {
     direction: ltr;
     display: inline-block;
-    background: #ececfd;
+    background: color-mix(in oklab, var(--purple, #515071) 12%, #fff);
     color: #3a3685;
     padding: 0.1rem 0.45rem;
     border-radius: 0.45rem;
@@ -1231,7 +1300,7 @@ body.admin-bar #site-chrome {
     cursor: pointer;
   }
   .express-modal-close:hover {
-    background: #ececfd;
+    background: color-mix(in oklab, var(--purple, #515071) 12%, #fff);
   }
   .express-modal-head {
     padding-inline-end: 2.5rem;
@@ -1280,8 +1349,8 @@ body.admin-bar #site-chrome {
   }
   .express-field input:focus {
     outline: none;
-    border-color: #9391ff;
-    box-shadow: 0 0 0 3px rgb(147 145 255 / 0.35);
+    border-color: var(--purple, #515071);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--purple, #515071) 35%, transparent);
   }
   .express-modal-error {
     font-size: 13px;
@@ -1344,8 +1413,8 @@ body.admin-bar #site-chrome {
   }
   .auth-input:focus {
     outline: none;
-    border-color: #7672e6;
-    box-shadow: 0 0 0 4px rgb(147 145 255 / 0.22);
+    border-color: var(--purple, #515071);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--purple, #515071) 22%, transparent);
   }
   .auth-input[aria-invalid="true"] {
     border-color: #b9442f;
@@ -1372,7 +1441,7 @@ body.admin-bar #site-chrome {
     transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
   }
   .auth-submit-btn:hover:not(:disabled) {
-    background: #4a46a8;
+    background: var(--purple-dark, #3a3952);
     box-shadow: 0 14px 28px -10px rgb(74 70 168 / 0.7);
   }
   .auth-submit-btn:active:not(:disabled) {
@@ -1459,12 +1528,12 @@ body.admin-bar #site-chrome {
     transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
   }
   .auth-otp-cells > span.is-filled {
-    border-color: #7672e6;
+    border-color: var(--purple, #515071);
     background: #f3f3fe;
   }
   .auth-otp-cells > span.is-active {
     border-color: #5d59c9;
-    box-shadow: 0 0 0 4px rgb(147 145 255 / 0.28);
+    box-shadow: 0 0 0 4px color-mix(in oklab, var(--purple, #515071) 28%, transparent);
   }
   @keyframes auth-shake {
     0%, 100% { transform: translateX(0); }
@@ -1495,7 +1564,7 @@ body.admin-bar #site-chrome {
   .auth-message.is-info {
     background: #f3f3fe;
     border: 1px solid #dbd9fb;
-    color: #4a46a8;
+    color: var(--purple-dark, #3a3952);
   }
   .auth-message.is-success {
     background: #e4f4f1;
@@ -1549,8 +1618,8 @@ body.admin-bar #site-chrome {
     transition: all 0.15s ease;
   }
   .nav-links .page-numbers:hover {
-    background: #ececfd;
-    color: #4a46a8;
+    background: color-mix(in oklab, var(--purple, #515071) 12%, #fff);
+    color: var(--purple-dark, #3a3952);
     border-color: #b9b5f7;
   }
   .nav-links .page-numbers.current {
@@ -1576,7 +1645,7 @@ body.admin-bar #site-chrome {
     text-decoration: none;
   }
   .button-primary {
-    background: #9391ff;
+    background: var(--purple, #515071);
     color: #1a122e;
   }
   .button-primary:hover { background: #b9b5f7; }
@@ -1585,7 +1654,7 @@ body.admin-bar #site-chrome {
     border-color: var(--input);
     color: var(--foreground);
   }
-  .button-outline:hover { background: #ececfd; color: #4a46a8; }
+  .button-outline:hover { background: color-mix(in oklab, var(--purple, #515071) 12%, #fff); color: var(--purple-dark, #3a3952); }
   .button-small { height: 2.15rem; padding-inline: 0.85rem; font-size: 12.5px; }
 
   .account-section-intro {
@@ -1629,12 +1698,12 @@ body.admin-bar #site-chrome {
     background: #f9f8fd;
     transition: border-color 0.15s ease;
   }
-  .ticket-row:hover { border-color: #9391ff; }
+  .ticket-row:hover { border-color: var(--purple, #515071); }
   .ticket-row-main { flex: 1; min-width: 0; }
   .ticket-row-main strong { display: block; font-size: 14px; font-weight: 800; }
   .ticket-row-main small { display: block; font-size: 12px; color: var(--muted-foreground); margin-top: 0.2rem; }
   .ticket-row-side { text-align: end; shrink: 0; }
-  .ticket-status { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: #ececfd; color: #3a3685; }
+  .ticket-status { display: inline-block; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 11.5px; font-weight: 800; background: color-mix(in oklab, var(--purple, #515071) 12%, #fff); color: #3a3685; }
   .ticket-status.is-answered { background: #e4f4f1; color: #2f6c60; }
   .ticket-form input[type="text"],
   .ticket-form select,
@@ -1731,7 +1800,7 @@ body.admin-bar #site-chrome {
     width: 1.5rem;
     height: 2px;
     border-radius: 2px;
-    background: #9391ff;
+    background: var(--purple, #515071);
   }
   .text-link {
     display: inline-flex;
@@ -1739,7 +1808,7 @@ body.admin-bar #site-chrome {
     gap: 0.35rem;
     font-size: 13.5px;
     font-weight: 800;
-    color: #4a46a8;
+    color: var(--purple-dark, #3a3952);
     transition: color 0.15s ease;
   }
   .text-link:hover { color: #281e45; }
@@ -1750,8 +1819,8 @@ body.admin-bar #site-chrome {
     width: 2.25rem;
     height: 2.25rem;
     border-radius: 0.8rem;
-    background: #ececfd;
-    color: #4a46a8;
+    background: color-mix(in oklab, var(--purple, #515071) 12%, #fff);
+    color: var(--purple-dark, #3a3952);
     flex-shrink: 0;
   }
   .nav-icon svg { width: 1.1rem; height: 1.1rem; }
@@ -1825,8 +1894,8 @@ body.admin-bar #site-chrome {
     justify-content: center;
     width: 100%;
     aspect-ratio: 16 / 10;
-    background: linear-gradient(135deg, #ececfd, #d3d0e6);
-    color: #4a46a8;
+    background: linear-gradient(135deg, color-mix(in oklab, var(--purple, #515071) 12%, #fff), #d3d0e6);
+    color: var(--purple-dark, #3a3952);
     font-size: 2rem;
     font-weight: 900;
   }
@@ -1849,7 +1918,7 @@ body.admin-bar #site-chrome {
     padding-top: 0.75rem;
     font-size: 13px;
     font-weight: 800;
-    color: #4a46a8;
+    color: var(--purple-dark, #3a3952);
   }
 
   /* Radio NIL cards (Elementor radio widget) */
@@ -1912,7 +1981,7 @@ body.admin-bar #site-chrome {
     transition: border-color 0.15s ease, transform 0.15s ease;
   }
   .article-hub-card:hover {
-    border-color: #9391ff;
+    border-color: var(--purple, #515071);
     transform: translateY(-2px);
   }
   .article-hub-card strong { font-size: 15px; font-weight: 800; color: var(--foreground); }
@@ -1943,7 +2012,7 @@ body.admin-bar #site-chrome {
     height: 2.5rem;
     padding-inline: 1.1rem;
     border-radius: 999px;
-    background: #9391ff;
+    background: var(--purple, #515071);
     color: #1a122e;
     font-size: 13px;
     font-weight: 800;
@@ -2090,8 +2159,8 @@ body.admin-bar #site-chrome {
     width: 2rem;
     height: 2rem;
     border-radius: 0.75rem;
-    background: #ececfd;
-    color: #4a46a8;
+    background: color-mix(in oklab, var(--purple, #515071) 12%, #fff);
+    color: var(--purple-dark, #3a3952);
     font-size: 13px;
     font-weight: 900;
   }
@@ -2149,7 +2218,7 @@ body.admin-bar #site-chrome {
     background: #fdf6f4;
     color: #b9442f;
   }
-  .ticket-status.is-open { background: #ececfd; color: #3a3685; }
+  .ticket-status.is-open { background: color-mix(in oklab, var(--purple, #515071) 12%, #fff); color: #3a3685; }
   .ticket-status.is-pending { background: #fdf3e1; color: #8a5a12; }
   .ticket-status.is-closed { background: #eeecf6; color: #524b7a; }
   .ticket-row-icon {
@@ -2160,8 +2229,8 @@ body.admin-bar #site-chrome {
     width: 2.25rem;
     height: 2.25rem;
     border-radius: 0.85rem;
-    background: #ececfd;
-    color: #4a46a8;
+    background: color-mix(in oklab, var(--purple, #515071) 12%, #fff);
+    color: var(--purple-dark, #3a3952);
     font-weight: 900;
   }
   .ticket-row.is-answered .ticket-row-icon { background: #e4f4f1; color: #2f6c60; }
@@ -2189,7 +2258,7 @@ body.admin-bar #site-chrome {
     height: 2.25rem;
     border-radius: 999px;
     background: #281e45;
-    color: #9391ff;
+    color: var(--purple, #515071);
     font-size: 13px;
     font-weight: 900;
   }
@@ -2236,7 +2305,7 @@ body.admin-bar #site-chrome {
     background: #f1effa;
     font-size: 12.5px;
     font-weight: 700;
-    color: #4a46a8;
+    color: var(--purple-dark, #3a3952);
   }
   .ticket-form {
     display: flex;
@@ -2286,8 +2355,8 @@ body.admin-bar #site-chrome {
   .ticket-form select:focus,
   .ticket-form textarea:focus {
     outline: none;
-    border-color: #9391ff;
-    box-shadow: 0 0 0 3px rgb(147 145 255 / 0.25);
+    border-color: var(--purple, #515071);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--purple, #515071) 25%, transparent);
   }
   .ticket-priority {
     display: flex;
@@ -2320,7 +2389,7 @@ body.admin-bar #site-chrome {
     color: #f4f2fb;
   }
   .ticket-priority label:has(input:focus-visible) span {
-    outline: 2px solid #7672e6;
+    outline: 2px solid var(--purple, #515071);
     outline-offset: 2px;
   }
   .ticket-form-foot {
@@ -2342,7 +2411,7 @@ body.admin-bar #site-chrome {
     background: #f9f8fd;
     font-size: 12.5px;
     font-weight: 700;
-    color: #4a46a8;
+    color: var(--purple-dark, #3a3952);
     cursor: pointer;
   }
   .ticket-file input[type="file"] {
@@ -2352,7 +2421,7 @@ body.admin-bar #site-chrome {
     opacity: 0;
     pointer-events: none;
   }
-  .ticket-file:focus-within { outline: 2px solid #7672e6; outline-offset: 2px; }
+  .ticket-file:focus-within { outline: 2px solid var(--purple, #515071); outline-offset: 2px; }
   .ticket-file-text {
     min-width: 0;
     overflow: hidden;

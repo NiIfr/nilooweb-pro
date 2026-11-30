@@ -112,12 +112,12 @@ function nasim_register_mino_theme_settings()
 
     Settings::register_page([
         'id'          => NILOO_SETTINGS_PAGE,
-        'title'       => __('تنظیمات قالب اولترا لرن', 'niloo-web'),
-        'menu_title'  => __('تنظیمات قالب اولترا لرن', 'niloo-web'),
+        'title'       => __('تنظیمات قالب', 'niloo-web'),
+        'menu_title'  => __('تنظیمات قالب', 'niloo-web'),
         'menu_type'   => 'menu',
         'capability'  => 'manage_options',
-        'icon'        => 'dashicons-admin-customizer',
-        'position'    => 58,
+        'icon'        => nasim_theme_settings_icon(),
+        'position'    => 1,
         'description' => __('رنگ‌ها، ورود، پیامک، درگاه پرداخت و اسپات‌پلیر', 'niloo-web'),
         'option_key'  => NILOO_SETTINGS_PAGE,
     ]);
@@ -136,6 +136,90 @@ function nasim_register_mino_theme_settings()
     nasim_migrate_settings_to_mino();
 }
 add_action('after_setup_theme', 'nasim_register_mino_theme_settings', 30);
+
+/**
+ * Distinct menu mark: Weblabs purple tile with an orange lab flask.
+ */
+function nasim_theme_settings_icon(): string
+{
+    $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">'
+        . '<rect width="20" height="20" rx="6" fill="#515071"/>'
+        . '<path d="M7.2 4.1h5.6M8.3 4.1v4.2L5.5 14.1c-.35.7.15 1.5.95 1.5h7.1c.8 0 1.3-.8.95-1.5L11.7 8.3V4.1" fill="none" stroke="#F58D70" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>'
+        . '<circle cx="9.1" cy="12.5" r=".85" fill="#F58D70"/>'
+        . '</svg>';
+
+    return 'data:image/svg+xml;base64,' . base64_encode($svg);
+}
+
+/**
+ * Settings link at the start of the admin bar.
+ *
+ * @param WP_Admin_Bar $bar Admin bar.
+ */
+function nasim_theme_settings_admin_bar($bar): void
+{
+    if (!current_user_can('manage_options')) {
+        return;
+    }
+
+    $bar->add_node([
+        'id'    => 'nasim-theme-settings',
+        'title' => '<span class="nasim-ab-icon" style="background-image:url(' . esc_url(nasim_theme_settings_icon()) . ')"></span><span class="ab-label">' . esc_html__('تنظیمات قالب', 'niloo-web') . '</span>',
+        'href'  => admin_url('admin.php?page=' . NILOO_SETTINGS_PAGE),
+        'meta'  => ['class' => 'nasim-theme-settings-ab'],
+    ]);
+}
+add_action('admin_bar_menu', 'nasim_theme_settings_admin_bar', 1);
+
+/**
+ * Keep the custom mark sharp in the admin menu and admin bar.
+ */
+function nasim_theme_settings_icon_css(): void
+{
+    if (!is_admin_bar_showing() && !is_admin()) {
+        return;
+    }
+
+    echo '<style>'
+        . '#adminmenu #toplevel_page_' . esc_attr(NILOO_SETTINGS_PAGE) . ' .wp-menu-image{background-size:20px 20px!important;background-position:center;background-repeat:no-repeat}'
+        . '#wpadminbar .nasim-ab-icon{display:inline-block;width:18px;height:18px;margin-top:7px;margin-inline-end:6px;background-size:contain;background-repeat:no-repeat;background-position:center;vertical-align:top}'
+        . '</style>';
+}
+add_action('admin_head', 'nasim_theme_settings_icon_css');
+add_action('wp_head', 'nasim_theme_settings_icon_css');
+
+/**
+ * Move saved brand colors onto the Weblabs purple and orange once.
+ */
+function nasim_apply_weblabs_brand_colors(): void
+{
+    if (get_option('nasim_brand_weblabs_v1')) {
+        return;
+    }
+
+    $raw = get_option(NILOO_SETTINGS_PAGE, []);
+    if (!is_array($raw)) {
+        $raw = [];
+    }
+
+    $map = [
+        'color_primary'      => ['#515071', ['#7466f0', '#7c6cf0']],
+        'color_primary_soft' => ['#7a7996', ['#8b7cf8']],
+        'color_primary_dark' => ['#3a3952', ['#5c4fd4']],
+        'color_accent'       => ['#f58d70', ['#f2994a', '#55a89a', '#3d8a7c', '#2f6c60']],
+    ];
+
+    foreach ($map as $key => $spec) {
+        $current = isset($raw[$key]) ? strtolower((string) $raw[$key]) : '';
+        if ('' === $current || in_array($current, $spec[1], true)) {
+            $raw[$key] = $spec[0];
+        }
+    }
+
+    update_option(NILOO_SETTINGS_PAGE, $raw, false);
+    update_option('nasim_brand_weblabs_v1', 1, false);
+}
+add_action('init', 'nasim_apply_weblabs_brand_colors', 5);
 
 
 /**
@@ -281,32 +365,32 @@ function nasim_register_mino_tab_colors()
     Settings::register_tab(NILOO_SETTINGS_PAGE, [
         'id'          => 'colors',
         'title'       => __('رنگ‌بندی', 'niloo-web'),
-        'description' => __('پالت اصلی قالب', 'niloo-web'),
+        'description' => __('بنفش لوگوی وبلبز و نارنجی رنگ سازمانی قالب', 'niloo-web'),
         'icon'        => 'dashicons-art',
         'fields'      => [
             [
                 'id'      => 'color_primary',
                 'type'    => 'color',
-                'title'   => __('رنگ اصلی (بنفش)', 'niloo-web'),
-                'default' => '#7466f0',
+                'title'   => __('بنفش لوگو (وبلبز)', 'niloo-web'),
+                'default' => '#515071',
             ],
             [
                 'id'      => 'color_primary_soft',
                 'type'    => 'color',
-                'title'   => __('رنگ اصلی روشن', 'niloo-web'),
-                'default' => '#8b7cf8',
+                'title'   => __('بنفش روشن', 'niloo-web'),
+                'default' => '#7a7996',
             ],
             [
                 'id'      => 'color_primary_dark',
                 'type'    => 'color',
-                'title'   => __('رنگ اصلی تیره', 'niloo-web'),
-                'default' => '#5c4fd4',
+                'title'   => __('بنفش تیره', 'niloo-web'),
+                'default' => '#3a3952',
             ],
             [
                 'id'      => 'color_accent',
                 'type'    => 'color',
-                'title'   => __('رنگ تأکید (نارنجی)', 'niloo-web'),
-                'default' => '#f2994a',
+                'title'   => __('رنگ سازمانی (نارنجی)', 'niloo-web'),
+                'default' => '#f58d70',
             ],
             [
                 'id'      => 'color_ink',
@@ -1040,6 +1124,7 @@ function nasim_output_theme_color_vars()
         '--purple-2'    => 'color_primary_soft',
         '--purple-dark' => 'color_primary_dark',
         '--accent'      => 'color_accent',
+        '--orange'      => 'color_accent',
         '--ink'         => 'color_ink',
         '--muted'       => 'color_muted',
         '--soft'        => 'color_soft',
@@ -1058,7 +1143,13 @@ function nasim_output_theme_color_vars()
     }
 
     $css = ':root{' . implode(';', $rules) . '}';
-    wp_add_inline_style(wp_style_is('nasim-design', 'enqueued') ? 'nasim-design' : 'nasim-main', $css);
+    if (!wp_style_is('nasim-theme', 'registered')) {
+        return;
+    }
+    if (!wp_style_is('nasim-theme', 'enqueued')) {
+        wp_enqueue_style('nasim-theme');
+    }
+    wp_add_inline_style('nasim-theme', $css);
 }
 add_action('wp_enqueue_scripts', 'nasim_output_theme_color_vars', 30);
 

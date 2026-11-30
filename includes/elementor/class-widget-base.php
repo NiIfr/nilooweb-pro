@@ -25,7 +25,7 @@ abstract class Nasim_Elementor_Widget_Base extends Widget_Base
 
     public function get_style_depends(): array
     {
-        return ['nasim-main', 'nasim-tailwind', 'nasim-design', 'nasim-home'];
+        return ['nasim-theme'];
     }
 
     /**

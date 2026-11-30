@@ -18,7 +18,7 @@ class Nasim_Elementor_Widget_Free_Content extends Nasim_Elementor_Widget_Base
 
     public function get_title(): string
     {
-        return __('نیلو · محتوای رایگان', 'niloo-web');
+        return __('نیلو · رادیو، مقاله و دوره', 'niloo-web');
     }
 
     public function get_icon(): string
@@ -28,7 +28,7 @@ class Nasim_Elementor_Widget_Free_Content extends Nasim_Elementor_Widget_Base
 
     public function get_keywords(): array
     {
-        return ['رایگان', 'رادیو', 'مجله', 'کپسول', 'free', 'niloo'];
+        return ['رایگان', 'رادیو', 'مقاله', 'مجله', 'دوره', 'کپسول', 'free', 'niloo'];
     }
 
     protected function register_content_controls(): void
