@@ -29,7 +29,7 @@ function nasim_register_course_post_type() {
         'show_in_rest'  => true,
         'menu_icon'     => 'dashicons-welcome-learn-more',
         'menu_position' => 5,
-        'supports'      => ['title', 'editor', 'excerpt', 'thumbnail', 'author'],
+        'supports'      => ['title', 'editor', 'excerpt', 'thumbnail', 'author', 'comments'],
     ];
 
     $args = apply_filters('nasim_course_post_type_registration', $args);
@@ -39,6 +39,20 @@ function nasim_register_course_post_type() {
     add_rewrite_endpoint('learn', EP_PERMALINK);
 }
 add_action('init', 'nasim_register_course_post_type');
+
+/**
+ * Course pages use the same comment form as articles.
+ * WooCommerce product reviews can be merged later on `nasim_course_before_comments`.
+ */
+function nasim_course_comments_open($open, $post_id)
+{
+    if ('nasim_course' === get_post_type($post_id)) {
+        return true;
+    }
+
+    return $open;
+}
+add_filter('comments_open', 'nasim_course_comments_open', 10, 2);
 
 
 /**

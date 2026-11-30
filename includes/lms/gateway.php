@@ -174,6 +174,22 @@ function nasim_start_plan_payment(int $user_id, array $plan, string $return_url 
         return new WP_Error('payment', 'ساخت تراکنش ناموفق بود.');
     }
 
+    if (!empty($plan['wallet_hold']) && function_exists('nasim_wallet_add')) {
+        $hold = (int) $plan['wallet_hold'];
+
+        if (nasim_wallet_balance($user_id, true) < $hold) {
+            nasim_mark_payment_failed($payment_id, 'موجودی کیف پول کافی نیست.');
+
+            return new WP_Error('wallet', 'موجودی کیف پول کافی نیست.');
+        }
+
+        nasim_wallet_add($user_id, -$hold, 'purchase', 'رزرو برای خرید', $payment_id, 'pending');
+    }
+
+    if ('wallet' === ($plan['type'] ?? '') && function_exists('nasim_wallet_add')) {
+        nasim_wallet_add($user_id, (int) $plan['price'], 'topup', 'شارژ کیف پول', $payment_id, 'pending');
+    }
+
     if ($return_url) {
         set_transient('nasim_pay_return_' . $payment_id, esc_url_raw($return_url), DAY_IN_SECONDS);
     }
@@ -234,6 +250,10 @@ function nasim_start_plan_payment(int $user_id, array $plan, string $return_url 
  */
 function nasim_fulfill_paid_payment(object $payment): void
 {
+    if (function_exists('nasim_wallet_on_payment_paid') && nasim_wallet_on_payment_paid($payment)) {
+        return;
+    }
+
     // Store module (license slots) is optional; it is not loaded when the store is disabled.
     if (function_exists('nasim_is_domain_slot_payment') && nasim_is_domain_slot_payment($payment)) {
         $slot_slug = nasim_domain_slot_payment_slug($payment);
@@ -417,6 +437,12 @@ function nasim_repair_paid_payments(): int
     $count = 0;
 
     foreach ($rows as $payment) {
+        if (function_exists('nasim_wallet_is_topup') && nasim_wallet_is_topup($payment)) {
+            nasim_wallet_post_payment((int) $payment->id);
+            $count++;
+            continue;
+        }
+
         $type = (string) get_post_meta((int) $payment->plan_id, '_nasim_plan_type', true);
         if (!in_array($type, ['course', 'spot_course', 'bundle'], true)) {
             continue;

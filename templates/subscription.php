@@ -221,7 +221,7 @@ get_header();
     <?php endif; ?>
     <?php if ($payment && 'paid' === $payment->status) : ?>
     <div class="mt-5 rounded-2xl border border-mint-200 bg-mint-100 p-4 flex flex-wrap items-center justify-between gap-3 text-sm text-mint-700" role="status">
-      <div><strong>پرداخت موفق بود.</strong> «<?php echo esc_html($payment->plan_title); ?>» فعال شد<?php echo $payment->ref_number ? ' · کد پیگیری: <bdi dir="ltr">' . esc_html($payment->ref_number) . '</bdi>' : ''; ?></div>
+      <div><strong>پرداخت موفق بود.</strong> <?php echo 'شارژ کیف پول' === $payment->plan_title ? 'موجودی کیف پولت بیشتر شد' : '«' . esc_html($payment->plan_title) . '» فعال شد'; ?><?php echo $payment->ref_number ? ' · کد پیگیری: <bdi dir="ltr">' . esc_html($payment->ref_number) . '</bdi>' : ''; ?></div>
       <a class="btn btn-default btn-sm rounded-full" href="<?php echo esc_url(nasim_subscription_url(['tab' => 'courses'])); ?>">مشاهده دوره‌ها ←</a>
     </div>
     <?php elseif ($payment && 'failed' === $payment->status) : ?>
@@ -335,6 +335,11 @@ get_header();
         <div class="rounded-3xl border border-border bg-card p-6 md:p-8 shadow-soft">
           <?php get_template_part('template-parts/account/tickets', null, ['user_id' => $user_id, 'is_active' => true]); ?>
         </div>
+        <?php endif; ?>
+
+        <?php /* ================= WALLET ================= */ ?>
+        <?php if ('wallet' === $tab && function_exists('nasim_render_wallet_panel')) : ?>
+          <?php nasim_render_wallet_panel($user_id); ?>
         <?php endif; ?>
 
         <?php /* ================= PAYMENTS ================= */ ?>
@@ -467,6 +472,7 @@ get_header();
                 <input type="hidden" name="action" value="nasim_subscribe" />
                 <input type="hidden" name="plan_id" value="<?php echo esc_attr($plan['id']); ?>" />
                 <?php wp_nonce_field('nasim_subscribe'); ?>
+                <?php if ($user_id && function_exists('nasim_wallet_checkout_field')) { nasim_wallet_checkout_field($user_id); } ?>
                 <?php get_template_part('template-parts/checkout/gateway-selector', null, ['amount' => (int) $plan['price'], 'theme' => 'dark']); ?>
                 <button type="submit" class="btn btn-violet btn-lg w-full rounded-2xl font-black">پرداخت و فعال‌سازی فوری ←</button>
               </form>

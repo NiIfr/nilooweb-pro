@@ -112,8 +112,8 @@ function nasim_register_mino_theme_settings()
 
     Settings::register_page([
         'id'          => NILOO_SETTINGS_PAGE,
-        'title'       => __('تنظیمات نیلو', 'niloo-web'),
-        'menu_title'  => __('تنظیمات نیلو', 'niloo-web'),
+        'title'       => __('تنظیمات قالب اولترا لرن', 'niloo-web'),
+        'menu_title'  => __('تنظیمات قالب اولترا لرن', 'niloo-web'),
         'menu_type'   => 'menu',
         'capability'  => 'manage_options',
         'icon'        => 'dashicons-admin-customizer',
@@ -123,10 +123,12 @@ function nasim_register_mino_theme_settings()
     ]);
 
     nasim_register_mino_tab_general();
+    nasim_register_mino_tab_course_copy();
     nasim_register_mino_tab_colors();
     nasim_register_mino_tab_auth();
     nasim_register_mino_tab_sms();
     nasim_register_mino_tab_payment();
+    nasim_register_mino_tab_wallet();
     nasim_register_mino_tab_spot();
     nasim_register_mino_tab_social();
     nasim_register_mino_tab_tools();
@@ -204,6 +206,61 @@ function nasim_register_mino_tab_general()
     ]);
 }
 
+
+function nasim_course_copy(string $key, string $default): string
+{
+    $value = function_exists('nasim_opt') ? nasim_opt($key, $default) : $default;
+
+    return is_string($value) && '' !== trim($value) ? $value : $default;
+}
+
+function nasim_register_mino_tab_course_copy()
+{
+    Settings::register_tab(NILOO_SETTINGS_PAGE, [
+        'id'          => 'course_copy',
+        'title'       => __('متن دوره‌ها', 'niloo-web'),
+        'description' => __('متن‌های سایدبار و بخش پشتیبانی صفحه دوره', 'niloo-web'),
+        'icon'        => 'dashicons-welcome-learn-more',
+        'fields'      => [
+            [
+                'id'      => 'course_support_line',
+                'type'    => 'text',
+                'title'   => __('سایدبار · پشتیبانی', 'niloo-web'),
+                'default' => 'پشتیبانی مستقیم توسط مدرس دوره',
+            ],
+            [
+                'id'      => 'course_support_bar',
+                'type'    => 'text',
+                'title'   => __('نوار پایین سایدبار', 'niloo-web'),
+                'default' => 'پشتیبانی واقعی توسط مدرس دوره',
+            ],
+            [
+                'id'      => 'course_access_line',
+                'type'    => 'text',
+                'title'   => __('دسترسی به آموزش‌ها', 'niloo-web'),
+                'default' => 'دسترسی دائم به آموزش‌ها با سرفصل‌بندی منظم و بالاترین کیفیت',
+            ],
+            [
+                'id'      => 'course_community_line',
+                'type'    => 'text',
+                'title'   => __('جامعه دانشجویان', 'niloo-web'),
+                'default' => 'عضویت در جامعه دانشجویان و دسترسی به پنل اختصاصی تیکت',
+            ],
+            [
+                'id'      => 'course_updates_line',
+                'type'    => 'text',
+                'title'   => __('آپدیت دوره', 'niloo-web'),
+                'default' => 'دریافت خودکار آپدیت‌های دوره بدون پرداخت مجدد',
+            ],
+            [
+                'id'      => 'course_consult_line',
+                'type'    => 'text',
+                'title'   => __('لینک مشاوره', 'niloo-web'),
+                'default' => 'قبل از خرید مشاوره می‌خواهم',
+            ],
+        ],
+    ]);
+}
 
 function nasim_register_mino_tab_colors()
 {
@@ -389,6 +446,14 @@ function nasim_register_mino_tab_sms()
                 'require' => [['sms_provider', '==', 'smsir']],
             ],
             [
+                'id'          => 'smsir_cashback_template',
+                'type'        => 'text',
+                'title'       => __('کد قالب هدیه کیف پول', 'niloo-web'),
+                'description' => __('متغیرها: NAME، AMOUNT، COURSE. نمونه: کاربر عزیز، #AMOUNT# تومان جهت هدیه خرید #COURSE# به کیف پول شما اضافه شد.', 'niloo-web'),
+                'default'     => '',
+                'require'     => [['sms_provider', '==', 'smsir']],
+            ],
+            [
                 'id'      => 'msgway_heading',
                 'type'    => 'heading',
                 'title'   => __('تنظیمات راه پیام', 'niloo-web'),
@@ -423,6 +488,14 @@ function nasim_register_mino_tab_sms()
                 'require' => [['sms_provider', '==', 'msgway']],
             ],
             [
+                'id'          => 'msgway_cashback_template',
+                'type'        => 'text',
+                'title'       => __('templateID هدیه کیف پول', 'niloo-web'),
+                'description' => __('به ترتیب NAME، AMOUNT، COURSE. نمونه: کاربر عزیز، {AMOUNT} تومان جهت هدیه خرید {COURSE} به کیف پول شما اضافه شد.', 'niloo-web'),
+                'default'     => '',
+                'require'     => [['sms_provider', '==', 'msgway']],
+            ],
+            [
                 'id'      => 'msgway_line',
                 'type'    => 'select',
                 'title'   => __('خط ارسال', 'niloo-web'),
@@ -443,6 +516,40 @@ function nasim_register_mino_tab_sms()
                 'description' => __('مثلاً NAME,PLAN,EXPIRE', 'niloo-web'),
                 'default'     => 'NAME,PLAN,EXPIRE',
                 'require'     => [['sms_subscription', '==', true]],
+            ],
+            [
+                'id'          => 'sms_cashback_params',
+                'type'        => 'text',
+                'title'       => __('متغیرهای قالب هدیه کیف پول (با کاما)', 'niloo-web'),
+                'description' => __('NAME نام، AMOUNT مبلغ، COURSE نام دوره', 'niloo-web'),
+                'default'     => 'NAME,AMOUNT,COURSE',
+            ],
+        ],
+    ]);
+}
+
+
+function nasim_register_mino_tab_wallet()
+{
+    Settings::register_tab(NILOO_SETTINGS_PAGE, [
+        'id'          => 'wallet',
+        'title'       => __('کیف پول و دعوت', 'niloo-web'),
+        'description' => __('پاداش ثبت‌نام با کد دعوت. صفر یعنی بدون واریز.', 'niloo-web'),
+        'icon'        => 'dashicons-money',
+        'fields'      => [
+            [
+                'id'          => 'referral_inviter_amount',
+                'type'        => 'number',
+                'title'       => __('پاداش دعوت‌کننده (تومان)', 'niloo-web'),
+                'description' => __('وقتی کسی با لینک این کاربر ثبت‌نام کند.', 'niloo-web'),
+                'default'     => 0,
+            ],
+            [
+                'id'          => 'referral_new_amount',
+                'type'        => 'number',
+                'title'       => __('هدیه کاربر جدید (تومان)', 'niloo-web'),
+                'description' => __('به کسی که با کد دعوت ثبت‌نام کرده واریز می‌شود.', 'niloo-web'),
+                'default'     => 0,
             ],
         ],
     ]);

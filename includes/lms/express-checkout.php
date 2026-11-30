@@ -262,7 +262,10 @@ function nasim_ajax_express_pay(): void
     }
 
     $requested_gateway = sanitize_key(wp_unslash($_POST['gateway'] ?? ''));
-    $pay_url = nasim_express_start_payment((int) $user_id, $plan, $return_url, $requested_gateway);
+    $use_wallet        = !empty($_POST['use_wallet']) && function_exists('nasim_wallet_begin_checkout');
+    $pay_url = $use_wallet
+        ? nasim_wallet_begin_checkout((int) $user_id, $plan, $return_url, $requested_gateway, true)
+        : nasim_express_start_payment((int) $user_id, $plan, $return_url, $requested_gateway);
     if (is_wp_error($pay_url)) {
         nasim_express_json_error($pay_url->get_error_message());
     }

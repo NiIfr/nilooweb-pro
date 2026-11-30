@@ -30,6 +30,7 @@ function nasim_panel_tabs($user_id)
         $tabs['tickets'] = ['label' => 'پشتیبانی', 'icon' => 'articles', 'badge' => (int) ($counts['answered'] ?? 0)];
     }
 
+    $tabs['wallet']   = ['label' => 'کیف پول', 'icon' => 'layers'];
     $tabs['payments'] = ['label' => 'تراکنش‌ها', 'icon' => 'check'];
     $tabs['profile']  = ['label' => 'تنظیمات حساب', 'icon' => 'user'];
 

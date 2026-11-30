@@ -23,9 +23,9 @@ final class Nasim_Elementor_Bootstrap
     public static function register_category($manager): void
     {
         $manager->add_category('niloo-web', [
-            'title' => __('آکادمی نیلوفر وفایی', 'niloo-web'),
+            'title' => __('ویجت های اکادمی', 'niloo-web'),
             'icon'  => 'fa fa-plug',
-        ]);
+        ], 1);
     }
 
     /**

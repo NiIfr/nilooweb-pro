@@ -13,7 +13,7 @@ define('NASIM_LMS_REWRITE_VERSION', '2');
 /**
  * Bump when the payments table schema changes
  */
-define('NASIM_LMS_DB_VERSION', '3');
+define('NASIM_LMS_DB_VERSION', '4');
 
 
 include_once THEME_DIR . '/includes/lms/helpers.php';
@@ -27,6 +27,7 @@ include_once THEME_DIR . '/includes/lms/bundles.php';
 include_once THEME_DIR . '/includes/lms/subscription.php';
 include_once THEME_DIR . '/includes/lms/access.php';
 include_once THEME_DIR . '/includes/lms/payments.php';
+include_once THEME_DIR . '/includes/lms/wallet.php';
 include_once THEME_DIR . '/includes/lms/class-nasim-zibal-gateway.php';
 include_once THEME_DIR . '/includes/lms/class-nasim-zarinpal-gateway.php';
 include_once THEME_DIR . '/includes/lms/class-nasim-snapppay-gateway.php';

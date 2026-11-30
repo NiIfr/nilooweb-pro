@@ -111,6 +111,40 @@ function nasim_bundle_price($bundle_id)
 
 
 /**
+ * Priced package items that are not courses.
+ *
+ * @return array<int, array{title:string, price:int}>
+ */
+function nasim_bundle_extras($bundle_id)
+{
+    $raw = get_post_meta((int) $bundle_id, '_nasim_bundle_extras', true);
+
+    if (!is_array($raw)) {
+        return [];
+    }
+
+    $extras = [];
+
+    foreach ($raw as $row) {
+        if (!is_array($row)) {
+            continue;
+        }
+
+        $title = trim((string) ($row['title'] ?? ''));
+        $price = absint($row['price'] ?? 0);
+
+        if ('' === $title) {
+            continue;
+        }
+
+        $extras[] = ['title' => $title, 'price' => $price];
+    }
+
+    return $extras;
+}
+
+
+/**
  * Sum of the single-course prices of the bundle (what the buyer would pay separately)
  */
 function nasim_bundle_regular_price($bundle_id)
@@ -124,6 +158,10 @@ function nasim_bundle_regular_price($bundle_id)
     $sum = 0;
     foreach (nasim_bundle_course_ids($bundle_id) as $course_id) {
         $sum += function_exists('nasim_course_catalog_price') ? nasim_course_catalog_price($course_id) : 0;
+    }
+
+    foreach (nasim_bundle_extras($bundle_id) as $extra) {
+        $sum += (int) $extra['price'];
     }
 
     return $sum;
@@ -378,9 +416,13 @@ function nasim_render_bundle_meta_box($post)
 
     $price   = nasim_bundle_price($post->ID);
     $regular = (int) get_post_meta($post->ID, '_nasim_bundle_regular_price', true);
+    $extras  = nasim_bundle_extras($post->ID);
     $auto    = 0;
     foreach ($selected as $course_id) {
         $auto += nasim_course_catalog_price($course_id);
+    }
+    foreach ($extras as $extra) {
+        $auto += (int) $extra['price'];
     }
 
     wp_nonce_field('nasim_save_bundle', 'nasim_bundle_nonce');
@@ -393,6 +435,10 @@ function nasim_render_bundle_meta_box($post)
       .nasim-bundle-courses .order{display:flex;gap:2px}
       .nasim-bundle-courses .order button{min-height:24px;line-height:1;padding:0 6px}
       .nasim-bundle-sum{background:#f6f7f7;border-radius:6px;padding:10px 12px;margin-top:10px}
+      .nasim-bundle-extras{display:flex;flex-direction:column;gap:8px;margin:0}
+      .nasim-bundle-extra{display:flex;align-items:center;gap:8px}
+      .nasim-bundle-extra .title{flex:1}
+      .nasim-bundle-extra .amount{width:140px}
     </style>
     <table class="form-table" role="presentation">
       <tr>
@@ -420,8 +466,27 @@ function nasim_render_bundle_meta_box($post)
             <?php endforeach; ?>
           </ul>
           <p class="description"><?php esc_html_e('ترتیب نمایش دوره‌ها در صفحه پکیج با دکمه‌های ↑ ↓ تنظیم می‌شود. بعد از پرداخت، کاربر به همه دوره‌های تیک‌خورده دسترسی دائمی می‌گیرد.', 'niloo-web'); ?></p>
-          <div class="nasim-bundle-sum"><?php esc_html_e('جمع قیمت تکی دوره‌های انتخاب‌شده:', 'niloo-web'); ?> <strong id="nasimBundleSum"><?php echo esc_html(nasim_format_price($auto)); ?></strong></div>
           <?php endif; ?>
+          <p style="margin:14px 0 8px"><strong><?php esc_html_e('اقلام سفارشی', 'niloo-web'); ?></strong></p>
+          <div class="nasim-bundle-extras" id="nasimBundleExtras">
+            <?php foreach ($extras as $extra) : ?>
+            <div class="nasim-bundle-extra">
+              <input type="text" class="title" name="nasim_bundle_extra_title[]" value="<?php echo esc_attr($extra['title']); ?>" placeholder="<?php esc_attr_e('عنوان قلم', 'niloo-web'); ?>">
+              <input type="number" min="0" step="1000" class="amount" name="nasim_bundle_extra_price[]" value="<?php echo esc_attr($extra['price'] ?: ''); ?>" data-extra-price placeholder="<?php esc_attr_e('قیمت تومان', 'niloo-web'); ?>" dir="ltr">
+              <button type="button" class="button button-small" data-remove-extra><?php esc_html_e('حذف', 'niloo-web'); ?></button>
+            </div>
+            <?php endforeach; ?>
+          </div>
+          <p style="margin-top:8px"><button type="button" class="button" id="nasimBundleExtraAdd"><?php esc_html_e('افزودن قلم', 'niloo-web'); ?></button></p>
+          <p class="description"><?php esc_html_e('قلمی که دوره نیست، مثل یک خدمت همراه پکیج. قیمتش به جمع قیمت تکی اضافه می‌شود و در فهرست اقلام پکیج دیده می‌شود. خرید پکیج برای این قلم دسترسی دوره نمی‌سازد.', 'niloo-web'); ?></p>
+          <template id="nasimBundleExtraTemplate">
+            <div class="nasim-bundle-extra">
+              <input type="text" class="title" name="nasim_bundle_extra_title[]" value="" placeholder="<?php esc_attr_e('عنوان قلم', 'niloo-web'); ?>">
+              <input type="number" min="0" step="1000" class="amount" name="nasim_bundle_extra_price[]" value="" data-extra-price placeholder="<?php esc_attr_e('قیمت تومان', 'niloo-web'); ?>" dir="ltr">
+              <button type="button" class="button button-small" data-remove-extra><?php esc_html_e('حذف', 'niloo-web'); ?></button>
+            </div>
+          </template>
+          <div class="nasim-bundle-sum"><?php esc_html_e('جمع قیمت تکی دوره‌ها و اقلام سفارشی:', 'niloo-web'); ?> <strong id="nasimBundleSum"><?php echo esc_html(nasim_format_price($auto)); ?></strong></div>
         </td>
       </tr>
       <tr>
@@ -430,9 +495,14 @@ function nasim_render_bundle_meta_box($post)
           <p class="description"><?php esc_html_e('مبلغی که کاربر برای کل پکیج پرداخت می‌کند.', 'niloo-web'); ?></p></td>
       </tr>
       <tr>
+        <th><label for="nasim_bundle_cashback"><?php esc_html_e('درصد کش‌بک کیف پول', 'niloo-web'); ?></label></th>
+        <td><input type="number" min="0" max="100" step="1" id="nasim_bundle_cashback" name="nasim_bundle_cashback" value="<?php echo esc_attr((string) get_post_meta($post->ID, '_nasim_bundle_cashback', true)); ?>" class="small-text" dir="ltr">
+          <p class="description"><?php esc_html_e('بعد از خرید پکیج، این درصد از مبلغ درگاه به کیف پول خریدار برمی‌گردد.', 'niloo-web'); ?></p></td>
+      </tr>
+      <tr>
         <th><label for="nasim_bundle_regular_price"><?php esc_html_e('قیمت قبل از تخفیف (اختیاری)', 'niloo-web'); ?></label></th>
         <td><input type="number" min="0" step="1000" id="nasim_bundle_regular_price" name="nasim_bundle_regular_price" value="<?php echo esc_attr($regular ?: ''); ?>" class="regular-text" dir="ltr">
-          <p class="description"><?php esc_html_e('خالی بماند تا جمع قیمت تکی دوره‌ها به‌عنوان قیمت خط‌خورده و میزان صرفه‌جویی نمایش داده شود.', 'niloo-web'); ?></p></td>
+          <p class="description"><?php esc_html_e('خالی بماند تا جمع قیمت تکی دوره‌ها و اقلام سفارشی به‌عنوان قیمت خط‌خورده و میزان صرفه‌جویی نمایش داده شود.', 'niloo-web'); ?></p></td>
       </tr>
       <tr>
         <th><label for="nasim_bundle_badge"><?php esc_html_e('برچسب', 'niloo-web'); ?></label></th>
@@ -450,22 +520,40 @@ function nasim_render_bundle_meta_box($post)
     <script>
     (function () {
       var list = document.getElementById('nasimBundleCourses');
+      var extras = document.getElementById('nasimBundleExtras');
+      var add = document.getElementById('nasimBundleExtraAdd');
+      var tpl = document.getElementById('nasimBundleExtraTemplate');
       var sum = document.getElementById('nasimBundleSum');
-      if (!list) return;
       var fa = function (n) { return String(n).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; }); };
       var update = function () {
         var total = 0;
-        list.querySelectorAll('input:checked').forEach(function (i) { total += parseInt(i.dataset.price || '0', 10); });
+        if (list) list.querySelectorAll('input:checked').forEach(function (i) { total += parseInt(i.dataset.price || '0', 10) || 0; });
+        if (extras) extras.querySelectorAll('[data-extra-price]').forEach(function (i) { total += parseInt(i.value || '0', 10) || 0; });
         if (sum) sum.textContent = fa(total.toLocaleString('en-US')) + ' تومان';
       };
-      list.addEventListener('change', update);
-      list.addEventListener('click', function (e) {
-        var btn = e.target.closest('[data-move]');
-        if (!btn) return;
-        var li = btn.closest('li');
-        if (btn.dataset.move === '-1' && li.previousElementSibling) list.insertBefore(li, li.previousElementSibling);
-        if (btn.dataset.move === '1' && li.nextElementSibling) list.insertBefore(li.nextElementSibling, li);
-      });
+      if (list) {
+        list.addEventListener('change', update);
+        list.addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-move]');
+          if (!btn) return;
+          var li = btn.closest('li');
+          if (btn.dataset.move === '-1' && li.previousElementSibling) list.insertBefore(li, li.previousElementSibling);
+          if (btn.dataset.move === '1' && li.nextElementSibling) list.insertBefore(li.nextElementSibling, li);
+        });
+      }
+      if (extras && add && tpl) {
+        add.addEventListener('click', function () {
+          extras.appendChild(tpl.content.cloneNode(true));
+        });
+        extras.addEventListener('click', function (e) {
+          var btn = e.target.closest('[data-remove-extra]');
+          if (!btn) return;
+          var row = btn.closest('.nasim-bundle-extra');
+          if (row) row.remove();
+          update();
+        });
+        extras.addEventListener('input', update);
+      }
     })();
     </script>
     <?php
@@ -486,8 +574,27 @@ function nasim_save_bundle_meta($post_id)
         return 'nasim_course' === get_post_type($id);
     })));
 
+    $extra_titles = (array) wp_unslash($_POST['nasim_bundle_extra_title'] ?? []);
+    $extra_prices = (array) wp_unslash($_POST['nasim_bundle_extra_price'] ?? []);
+    $extras       = [];
+
+    foreach ($extra_titles as $index => $title) {
+        $title = sanitize_text_field($title);
+
+        if ('' === $title) {
+            continue;
+        }
+
+        $extras[] = [
+            'title' => $title,
+            'price' => absint(nasim_latin_digits($extra_prices[$index] ?? 0)),
+        ];
+    }
+
     update_post_meta($post_id, '_nasim_bundle_courses', $courses);
+    update_post_meta($post_id, '_nasim_bundle_extras', $extras);
     update_post_meta($post_id, '_nasim_bundle_price', absint(nasim_latin_digits(wp_unslash($_POST['nasim_bundle_price'] ?? 0))));
+    update_post_meta($post_id, '_nasim_bundle_cashback', min(100, absint(nasim_latin_digits(wp_unslash($_POST['nasim_bundle_cashback'] ?? 0)))));
     update_post_meta($post_id, '_nasim_bundle_regular_price', absint(nasim_latin_digits(wp_unslash($_POST['nasim_bundle_regular_price'] ?? 0))));
     update_post_meta($post_id, '_nasim_bundle_badge', sanitize_text_field(wp_unslash($_POST['nasim_bundle_badge'] ?? '')));
     update_post_meta($post_id, '_nasim_bundle_features', sanitize_textarea_field(wp_unslash($_POST['nasim_bundle_features'] ?? '')));

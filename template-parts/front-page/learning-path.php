@@ -4,6 +4,8 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
+$args = isset($args) && is_array($args) ? $args : [];
+
 /**
  * سکشن تعاملی مسیر یادگیری ۵ مرحله‌ای صفحه اصلی (#learning-path)
  * هر مرحله به دوره‌های واقعی WordPress (nasim_course) متصل است.
@@ -85,13 +87,13 @@ $courses_archive_url = function_exists('nasim_courses_archive_url')
     <div class="max-w-2xl">
       <span class="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-semibold mb-4 bg-accent text-accent-foreground">
         <span class="size-1.5 rounded-full bg-violet-400 inline-block"></span>
-        مسیر یادگیری
+        <?php echo esc_html($args['eyebrow'] ?? 'مسیر یادگیری'); ?>
       </span>
       <h2 class="text-2xl md:text-[2rem] leading-[1.4] font-extrabold text-balance text-foreground">
-        طبق سطح فعلی‌ات مسیر را انتخاب کن؛<span class="text-ink-500"> نه طبق حرف همه</span>
+        <?php echo esc_html($args['title'] ?? 'طبق سطح فعلی‌ات مسیر را انتخاب کن؛'); ?><span class="text-ink-500"> <?php echo esc_html($args['title_muted'] ?? 'نه طبق حرف همه'); ?></span>
       </h2>
       <p class="mt-3 fa-line text-[15px] md:text-base text-muted-foreground">
-        به‌جای لیست طولانی دوره‌ها، مسیر از صفر تا ورود به بازار کار را طی کن. هر مرحله به دوره مرتبط خودش وصل است.
+        <?php echo esc_html($args['lead'] ?? 'به‌جای لیست طولانی دوره‌ها، مسیر از صفر تا ورود به بازار کار را طی کن. هر مرحله به دوره مرتبط خودش وصل است.'); ?>
       </p>
     </div>
   </div>
@@ -139,6 +141,7 @@ $courses_archive_url = function_exists('nasim_courses_archive_url')
   </div>
 
   <!-- پنل‌های محتوای هر مرحله -->
+  <div class="mt-8" data-path-stage>
   <?php foreach ($steps as $step) :
       $is_active = ($step['id'] === $default_step);
       $tab_id    = 'path-tab-' . $step['id'];
@@ -153,7 +156,7 @@ $courses_archive_url = function_exists('nasim_courses_archive_url')
       }
   ?>
   <div
-    class="mt-8 rounded-3xl border border-border bg-card p-6 md:p-8 shadow-soft"
+    class="rounded-3xl border border-border bg-card p-6 md:p-8 shadow-soft"
     role="tabpanel"
     id="<?php echo esc_attr($panel_id); ?>"
     aria-labelledby="<?php echo esc_attr($tab_id); ?>"
@@ -161,7 +164,7 @@ $courses_archive_url = function_exists('nasim_courses_archive_url')
     data-path-panel="<?php echo esc_attr($step['id']); ?>"
     <?php echo $is_active ? '' : 'hidden'; ?>
   >
-    <div class="grid md:grid-cols-12 gap-6 items-center">
+    <div class="path-body grid md:grid-cols-12 gap-6 items-center">
       <div class="md:col-span-7 min-w-0">
         <p class="text-xs font-bold text-violet-700">مرحله <?php echo esc_html($step['num']); ?> از ۵</p>
         <h3 class="mt-2 text-xl md:text-2xl font-extrabold text-foreground"><?php echo esc_html($step['title']); ?></h3>
@@ -203,4 +206,5 @@ $courses_archive_url = function_exists('nasim_courses_archive_url')
     </div>
   </div>
   <?php endforeach; ?>
+  </div>
 </section>

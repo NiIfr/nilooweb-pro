@@ -28,7 +28,7 @@ class Nasim_Elementor_Widget_About extends Nasim_Elementor_Widget_Base
         return ['about', 'درباره', 'niloo', 'bio'];
     }
 
-    protected function register_controls(): void
+    protected function register_content_controls(): void
     {
         $this->start_controls_section('section_content', ['label' => __('محتوا', 'niloo-web')]);
 

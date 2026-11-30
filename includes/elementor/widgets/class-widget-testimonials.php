@@ -33,7 +33,7 @@ class Nasim_Elementor_Widget_Testimonials extends Nasim_Elementor_Widget_Base
         return ['nasim-main'];
     }
 
-    protected function register_controls(): void
+    protected function register_content_controls(): void
     {
         $this->start_controls_section('section_content', ['label' => __('محتوا', 'niloo-web')]);
 

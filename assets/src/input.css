@@ -230,30 +230,42 @@ html.js .reveal.is-in {
 
 [id] { scroll-margin-top: 92px; }
 
-/* Sticky Header */
+/* Fixed header chrome */
+#site-chrome {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  z-index: 50;
+}
+#site-chrome-spacer {
+  height: 68px;
+}
+body.has-announcement #site-chrome-spacer {
+  height: calc(68px + 2.35rem);
+}
 #site-header {
   background: #f9f8fd;
   border-color: transparent;
 }
 #site-header.is-scrolled {
-  background: rgb(249 248 253 / 0.9);
+  background: rgb(249 248 253 / 0.92);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-color: var(--border);
   box-shadow: 0 1px 2px rgb(40 30 69 / 0.04), 0 8px 24px -8px rgb(40 30 69 / 0.1);
 }
 
-/* WP Admin Bar offset (WP makes #wpadminbar position:absolute at <=600px, so sticky header must sit at top:0 on phones) */
-body.admin-bar #site-header {
+/* WP Admin Bar offset (WP makes #wpadminbar position:absolute at <=600px, so the fixed chrome sits at top:0 on phones) */
+body.admin-bar #site-chrome {
   top: 32px;
 }
 @media (max-width: 782px) {
-  body.admin-bar #site-header {
+  body.admin-bar #site-chrome {
     top: 46px;
   }
 }
 @media (max-width: 600px) {
-  body.admin-bar #site-header {
+  body.admin-bar #site-chrome {
     top: 0;
   }
 }
@@ -273,27 +285,458 @@ body.admin-bar #site-header {
   transform: translateY(0);
 }
 
-/* Mobile drawer (overlay below sticky header so it never pushes or shifts page layout) */
-#mobile-menu {
-  position: absolute;
-  inset-inline: 0;
-  top: 100%;
-  max-height: 0;
+/* Mobile sidebar, sliding in from the right */
+.mobile-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgb(26 18 46 / 0.46);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  overflow: hidden;
-  border-top: 0 solid var(--border);
-  transition: max-height 0.25s ease-out, opacity 0.2s ease-out, visibility 0.2s;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
 }
-#mobile-menu.is-open {
-  max-height: calc(100dvh - 68px);
+.mobile-backdrop.is-open {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
+}
+.mobile-drawer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  z-index: 70;
+  width: min(88vw, 22.5rem);
+  background: var(--background);
+  border-left: 1px solid var(--border);
+  box-shadow: -16px 0 44px -18px rgb(40 30 69 / 0.35);
+  transform: translateX(105%);
+  visibility: hidden;
   overflow-y: auto;
-  border-top-width: 1px;
-  box-shadow: 0 20px 44px -16px rgb(40 30 69 / 0.18);
+  overscroll-behavior: contain;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.34s;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.mobile-drawer.is-open {
+  transform: translateX(0);
+  visibility: visible;
+}
+/* سکشن «قبل از خرید»: رادیو، مجله، دوره — راست به چپ مثل طرح. */
+.free-trio {
+  display: grid;
+  gap: 1.5rem;
+  align-items: stretch;
+}
+.free-trio > * {
+  min-width: 0;
+  display: flex;
+}
+.free-trio > * > * {
+  width: 100%;
+}
+@media (min-width: 1024px) {
+  .free-trio {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.86fr);
+  }
+}
+.free-episode {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.free-episode__play {
+  width: 1.75rem;
+  height: 1.75rem;
+  flex: none;
+}
+.free-course-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: auto;
+  padding-top: 1rem;
+  white-space: nowrap;
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.elementor-element .bg-violet-300,
+.elementor-element .bg-violet-400,
+.elementor-element .bg-violet-100,
+.elementor-element .bg-violet-50,
+.elementor-element .bg-violet-100\/40,
+.elementor-element .bg-violet-100\/50,
+.elementor-element .bg-violet-100\/60 {
+  background-color: var(--niloo-violet, revert-layer);
+}
+
+.course-slider {
+  position: relative;
+}
+.course-slider__track {
+  display: flex;
+  align-items: stretch;
+  gap: 1rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: 0.25rem;
+}
+.course-slider__track::-webkit-scrollbar { display: none; }
+.course-slider__track > * {
+  flex: 0 0 82%;
+  scroll-snap-align: start;
+  min-width: 0;
+}
+@media (min-width: 700px) {
+  .course-slider__track > * { flex-basis: calc((100% - 1rem) / 2); }
+}
+@media (min-width: 1024px) {
+  .course-slider__track > * { flex-basis: calc((100% - 3rem) / 4); }
+}
+.course-card {
+  height: 100%;
+}
+.course-card__students {
+  position: absolute;
+  top: 0.7rem;
+  inset-inline-end: 0.7rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  max-width: calc(100% - 1.4rem);
+  padding: 0.28rem 0.6rem;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.94);
+  color: #281e45;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+.course-card__students svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: none;
+}
+.course-card__students bdi {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.course-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0.9rem 1rem 0.85rem;
+}
+.course-card__title {
+  display: -webkit-box;
+  overflow: hidden;
+  min-height: calc(1.45em * 2);
+  font-size: 0.98rem;
+  font-weight: 800;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.course-card__excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  min-height: calc(1.65em * 2);
+  margin-top: 0.45rem;
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+  line-height: 1.65;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.course-card__meta {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.4rem;
+  height: 1.7rem;
+  margin-top: 0.7rem;
+  overflow: hidden;
+}
+.course-card__foot {
+  margin-top: auto;
+  padding-top: 0.85rem;
+}
+.course-card__projects {
+  min-height: 1.35em;
+  margin: 0 0 0.7rem;
+  overflow: hidden;
+  color: #3d3260;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.course-card__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  padding-top: 0.7rem;
+  border-top: 1px dashed var(--border);
+}
+.course-card__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  color: #3d3260;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.course-card__cta.is-enrolled {
+  font-size: 11px;
+  letter-spacing: -0.01em;
+}
+.course-card__cta.is-enrolled svg {
+  display: none;
+}
+.course-card__cta svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  flex: none;
+}
+.course-card__price {
+  flex: none;
+  font-size: 0.84rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.course-card__price.is-free { color: #0f9f6e; }
+.course-card__price.is-muted {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+.course-card--compact .aspect-video {
+  aspect-ratio: 16 / 10;
+}
+.course-slider__nav {
+  position: absolute;
+  top: 38%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: #fff;
+  color: #281e45;
+  box-shadow: 0 8px 20px -12px rgb(40 30 69 / 0.45);
+}
+.course-slider__nav svg { width: 1.1rem; height: 1.1rem; }
+.course-slider__prev { inset-inline-start: -0.7rem; }
+.course-slider__next { inset-inline-end: -0.7rem; }
+@media (max-width: 699px) {
+  .course-slider__nav { display: none; }
+}
+
+.mega-all-courses {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  margin-top: 0.85rem;
+  padding: 0.7rem 1rem;
+  border-radius: 0.9rem;
+  background: #9391ff;
+  color: #1a122e;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.mega-all-courses svg {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+}
+.mega-all-courses:hover {
+  background: #b9b5f7;
+}
+
+.mobile-drawer-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.95rem 1.1rem;
+  background: var(--background);
+  border-bottom: 1px solid var(--border);
+}
+.mobile-drawer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 1rem 1rem 2rem;
+}
+.mobile-search {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin: 0.15rem 0.15rem 0.7rem;
+}
+.mobile-search .field {
+  flex: 1;
+  min-width: 0;
+  height: 2.85rem;
+}
+.mobile-search-btn {
+  flex: 0 0 2.85rem;
+  width: 2.85rem;
+  height: 2.85rem;
+  padding: 0;
+  border-radius: 0.9rem;
+}
+.mobile-search-btn svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+.mobile-drawer-actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+  padding: 0.35rem 0.15rem 0.25rem;
+}
+.mobile-acc-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  text-align: start;
+}
+.mobile-acc-toggle svg {
+  transition: transform 0.25s ease;
+}
+.mobile-acc-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.mobile-acc-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin: 0.2rem 0.35rem 0.55rem;
+  padding: 0.45rem;
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 0.7);
+  border: 1px solid var(--border);
+}
+.mobile-acc-panel a {
+  display: block;
+  border-radius: 0.8rem;
+  padding: 0.7rem 0.85rem;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.55;
+  color: var(--foreground);
+}
+.mobile-acc-panel a:hover {
+  background: var(--secondary);
+}
+
+/* Bottom tab bar. DOM order is RTL, so خانه sits in the center. */
+.mobile-bottom-nav {
+  position: fixed;
+  z-index: 45;
+  inset-inline: 0;
+  bottom: 0;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
+  overflow: visible;
+  padding: 1.35rem 0.25rem calc(0.4rem + env(safe-area-inset-bottom, 0px));
+  background: rgb(249 248 253 / 0.94);
+  backdrop-filter: saturate(160%) blur(16px);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -8px 24px -16px rgb(40 30 69 / 0.28);
+}
+.mobile-bottom-nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0.15rem 0.1rem 0.1rem;
+  color: var(--color-ink-500, #6c6694);
+  -webkit-tap-highlight-color: transparent;
+}
+.mobile-bottom-nav a.is-center {
+  overflow: visible;
+}
+.mobile-bottom-nav .nav-icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 1.7rem;
+  border-radius: 999px;
+}
+.mobile-bottom-nav .nav-icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.mobile-bottom-nav small {
+  max-width: 100%;
+  overflow: hidden;
+  text-align: center;
+  white-space: normal;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.mobile-bottom-nav a.is-active {
+  color: var(--color-violet-700, #4a46a8);
+}
+.mobile-bottom-nav a.is-active .nav-icon {
+  background: #ececfd;
+}
+.mobile-bottom-nav a.is-center {
+  color: #f4f2fb;
+}
+.mobile-bottom-nav a.is-center .nav-icon {
+  width: 3.25rem;
+  height: 3.25rem;
+  margin-top: -1.15rem;
+  border-radius: 1.15rem;
+  background: #281e45;
+  color: #b9b5f7;
+  box-shadow: 0 10px 22px -10px rgb(40 30 69 / 0.7);
+}
+.mobile-bottom-nav a.is-center small {
+  color: var(--color-ink-700, #3f3861);
+  font-weight: 800;
+}
+.mobile-bottom-nav a.is-center.is-active .nav-icon {
+  background: #3a3685;
+  color: #fff;
+}
+@media (max-width: 1023px) {
+  .mobile-bottom-nav { display: grid; }
+  body {
+    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (min-width: 1024px) {
+  .mobile-bottom-nav,
+  .mobile-drawer,
+  .mobile-backdrop { display: none !important; }
 }
 
 /* Tabpanel animation */
@@ -302,6 +745,71 @@ body.admin-bar #site-header {
   to { opacity: 1; transform: translateY(0); }
 }
 .tabpanel-anim { animation: tabpanel-in 0.4s ease both; }
+
+/* Learning path — mellow content swap inside a stable card */
+@keyframes path-content-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes path-content-out {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: translateY(-8px); }
+}
+@keyframes path-sheen {
+  from { background-position: 130% 0; opacity: 0; }
+  20% { opacity: 1; }
+  to { background-position: -30% 0; opacity: 0; }
+}
+[data-path-stage].is-layered {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.5rem;
+  border: 1px solid var(--border);
+  background: var(--card);
+  box-shadow: var(--shadow-soft);
+  transition: height 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+[data-path-stage].is-layered > [data-path-panel] {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  width: 100%;
+  border-width: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+[data-path-stage].is-layered > [data-path-panel] .path-body > * {
+  opacity: 0;
+}
+[data-path-stage].is-layered > [data-path-panel].is-path-out {
+  pointer-events: none;
+}
+[data-path-stage].is-layered > [data-path-panel].is-path-in .path-body > * {
+  animation: path-content-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+[data-path-stage].is-layered > [data-path-panel].is-path-in .path-body > :nth-child(2) {
+  animation-delay: 0.07s;
+}
+[data-path-stage].is-layered > [data-path-panel].is-path-settled .path-body > * {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+[data-path-stage].is-layered > [data-path-panel].is-path-out .path-body > * {
+  animation: path-content-out 0.16s ease both;
+}
+[data-path-stage].is-switching::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  background-image: linear-gradient(105deg, transparent 34%, rgb(185 181 247 / 0.38) 50%, transparent 66%);
+  background-size: 220% 100%;
+  background-repeat: no-repeat;
+  animation: path-sheen 0.68s ease both;
+}
 
 /* Accordion */
 .acc-body {
@@ -1767,6 +2275,6 @@ body.admin-bar #site-header {
 
 /* Print */
 @media print {
-  #site-header, #site-footer, .no-print { display: none !important; }
+  #site-chrome, #site-chrome-spacer, #site-header, #site-footer, .mobile-bottom-nav, .mobile-drawer, .mobile-backdrop, .no-print { display: none !important; }
   html.js .reveal { opacity: 1 !important; transform: none !important; }
 }

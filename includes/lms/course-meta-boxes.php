@@ -99,6 +99,11 @@ function nasim_render_course_details_meta_box($post) {
         <span class="description"><?php esc_html_e('فقط برای دوره‌های پولی. پلن خرید این دوره خودکار ساخته/به‌روز می‌شود.', 'niloo-web'); ?></span>
     </p>
     <p>
+        <label for="nasim_course_cashback"><strong><?php esc_html_e('درصد کش‌بک کیف پول', 'niloo-web'); ?></strong></label>
+        <input type="number" min="0" max="100" step="1" class="small-text" dir="ltr" id="nasim_course_cashback" name="nasim_course_cashback" value="<?php echo esc_attr((string) get_post_meta($post->ID, '_nasim_course_cashback', true)); ?>" />
+        <span class="description"><?php esc_html_e('بعد از خرید، این درصد از مبلغ پرداخت‌شده در درگاه به کیف پول خریدار برمی‌گردد. صفر یعنی بدون هدیه.', 'niloo-web'); ?></span>
+    </p>
+    <p>
         <label for="nasim_course_delivery"><strong><?php esc_html_e('نوع تحویل', 'niloo-web'); ?></strong></label>
         <select id="nasim_course_delivery" name="nasim_course_delivery" class="widefat">
             <option value="lms" <?php selected($delivery, 'lms'); ?>><?php esc_html_e('پلیر داخلی قالب (LMS)', 'niloo-web'); ?></option>
@@ -347,6 +352,10 @@ function nasim_save_course_meta($post_id) {
         if (in_array($mode, ['lms', 'spot', 'hybrid'], true)) {
             update_post_meta($post_id, '_nasim_course_delivery', $mode);
         }
+    }
+
+    if (isset($_POST['nasim_course_cashback'])) {
+        update_post_meta($post_id, '_nasim_course_cashback', min(100, absint(nasim_latin_digits(wp_unslash($_POST['nasim_course_cashback'])))));
     }
 
     if (isset($_POST['nasim_course_price']) && '' !== trim((string) $_POST['nasim_course_price'])) {

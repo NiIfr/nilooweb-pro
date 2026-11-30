@@ -19,7 +19,10 @@ function nasim_handle_subscribe()
     }
 
     $requested_gateway = sanitize_key(wp_unslash($_POST['gateway'] ?? ''));
-    $url = nasim_start_plan_payment(get_current_user_id(), $plan, '', $requested_gateway);
+    $use_wallet        = !empty($_POST['use_wallet']) && function_exists('nasim_wallet_begin_checkout');
+    $url = $use_wallet
+        ? nasim_wallet_begin_checkout(get_current_user_id(), $plan, '', $requested_gateway, true)
+        : nasim_start_plan_payment(get_current_user_id(), $plan, '', $requested_gateway);
 
     if (is_wp_error($url)) {
         $payment_hint = get_current_user_id() ? ['nasim_error' => 'gateway'] : ['nasim_error' => 'payment'];
