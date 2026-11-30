@@ -152,7 +152,7 @@ function nasim_theme_settings_icon(): string
 }
 
 /**
- * Settings link at the start of the admin bar.
+ * Settings link at the end of the primary admin bar.
  *
  * @param WP_Admin_Bar $bar Admin bar.
  */
@@ -169,7 +169,7 @@ function nasim_theme_settings_admin_bar($bar): void
         'meta'  => ['class' => 'nasim-theme-settings-ab'],
     ]);
 }
-add_action('admin_bar_menu', 'nasim_theme_settings_admin_bar', 1);
+add_action('admin_bar_menu', 'nasim_theme_settings_admin_bar', 999);
 
 /**
  * Keep the custom mark sharp in the admin menu and admin bar.
