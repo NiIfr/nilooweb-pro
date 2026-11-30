@@ -13,6 +13,14 @@ if (!$bundle) {
 }
 $bundle_id = (int) $bundle->ID;
 $courses   = nasim_bundle_courses($bundle_id);
+$extras    = function_exists('nasim_bundle_extras') ? nasim_bundle_extras($bundle_id) : [];
+$items     = [];
+foreach ($courses as $course) {
+    $items[] = $course->post_title;
+}
+foreach ($extras as $extra) {
+    $items[] = $extra['title'];
+}
 $price     = nasim_bundle_price($bundle_id);
 $regular   = nasim_bundle_regular_price($bundle_id);
 $savings   = nasim_bundle_savings($bundle_id);
@@ -61,16 +69,16 @@ $thumb     = get_the_post_thumbnail_url($bundle_id, 'medium_large');
     ]))); ?>
   </p>
 
-  <?php if ($courses) : ?>
+  <?php if ($items) : ?>
   <ul class="mt-4 space-y-2 flex-1">
-    <?php foreach (array_slice($courses, 0, 4) as $course) : ?>
+    <?php foreach (array_slice($items, 0, 4) as $item) : ?>
     <li class="flex items-start gap-2 text-[13px] font-semibold text-foreground/85">
       <svg class="size-4 text-violet-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
-      <span class="line-clamp-1"><?php echo esc_html($course->post_title); ?></span>
+      <span class="line-clamp-1"><?php echo esc_html($item); ?></span>
     </li>
     <?php endforeach; ?>
-    <?php if (count($courses) > 4) : ?>
-    <li class="text-xs font-bold text-violet-700">+ <?php echo esc_html(nasim_fa_digits(count($courses) - 4)); ?> دوره دیگر</li>
+    <?php if (count($items) > 4) : ?>
+    <li class="text-xs font-bold text-violet-700">+ <?php echo esc_html(nasim_fa_digits(count($items) - 4)); ?> مورد دیگر</li>
     <?php endif; ?>
   </ul>
   <?php endif; ?>

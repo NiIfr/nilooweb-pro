@@ -11,6 +11,7 @@ while (have_posts()) :
 
     $bundle_id = get_the_ID();
     $courses   = nasim_bundle_courses($bundle_id);
+    $extras    = function_exists('nasim_bundle_extras') ? nasim_bundle_extras($bundle_id) : [];
     $stats     = nasim_bundle_stats($bundle_id);
     $price     = nasim_bundle_price($bundle_id);
     $regular   = nasim_bundle_regular_price($bundle_id);
@@ -171,6 +172,22 @@ while (have_posts()) :
             </a>
             <?php endforeach; ?>
           </div>
+        </section>
+        <?php endif; ?>
+
+        <?php if ($extras) : ?>
+        <section aria-label="سایر اقلام پکیج">
+          <h2 class="text-xl md:text-2xl font-extrabold mb-6">سایر اقلام پکیج</h2>
+          <ul class="space-y-3">
+            <?php foreach ($extras as $extra) : ?>
+            <li class="flex items-center justify-between gap-4 rounded-2xl border border-border bg-card px-5 py-4">
+              <span class="font-extrabold"><?php echo esc_html($extra['title']); ?></span>
+              <?php if ($extra['price'] > 0) : ?>
+              <span class="text-sm font-bold text-muted-foreground shrink-0"><?php echo esc_html(nasim_format_price($extra['price'])); ?></span>
+              <?php endif; ?>
+            </li>
+            <?php endforeach; ?>
+          </ul>
         </section>
         <?php endif; ?>
 
