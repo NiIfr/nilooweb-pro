@@ -112,6 +112,15 @@
       setMobile(!mobileMenu.classList.contains("is-open"));
     });
     mobileMenu.addEventListener("click", function (e) {
+      var accToggle = e.target.closest("[data-mobile-acc-toggle]");
+      if (accToggle) {
+        var acc = accToggle.closest("[data-mobile-acc]");
+        var panel = acc ? acc.querySelector("[data-mobile-acc-panel]") : null;
+        var open = accToggle.getAttribute("aria-expanded") !== "true";
+        accToggle.setAttribute("aria-expanded", String(open));
+        if (panel) panel.hidden = !open;
+        return;
+      }
       if (e.target.closest("a") || e.target.closest("[data-mobile-close]")) closeMobile();
     });
     if (mobileBackdrop) {

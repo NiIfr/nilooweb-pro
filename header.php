@@ -258,44 +258,39 @@ $has_bundles    = !empty(get_posts(['post_type' => 'nasim_bundle', 'post_status'
     </div>
     <div class="px-4 pb-8 flex flex-col gap-1">
         <form role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>" class="mb-2 flex gap-2">
-          <input type="search" name="s" value="<?php echo esc_attr(get_search_query()); ?>" placeholder="جستجو در سایت…" aria-label="جستجو" class="field flex-1" />
-          <button type="submit" class="btn btn-outline btn-icon shrink-0" aria-label="جستجو">
+          <label class="sr-only" for="mobile-menu-search">جستجو</label>
+          <input id="mobile-menu-search" type="search" name="s" value="<?php echo esc_attr(get_search_query()); ?>" placeholder="جستجو در دوره‌ها، مقالات و رادیو…" aria-label="جستجو" class="field flex-1" />
+          <button type="submit" class="btn btn-violet btn-icon shrink-0" aria-label="جستجو">
             <svg class="size-4.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           </button>
         </form>
 
         <a href="<?php echo esc_url(home_url('/')); ?>" class="<?php echo esc_attr($mob_cls($is_home_nav)); ?>">خانه</a>
-        <a href="<?php echo esc_url($courses_url); ?>" class="<?php echo esc_attr($mob_cls($is_courses_nav)); ?>">همه دوره‌ها</a>
-        <?php if ($has_bundles) : ?>
-        <a href="<?php echo esc_url($bundles_url); ?>" class="<?php echo esc_attr($mob_cls(is_post_type_archive('nasim_bundle') || is_singular('nasim_bundle'))); ?>">پکیج‌های دوره</a>
+        <?php if ($mega_paid || $mega_free || $has_bundles) : ?>
+        <div class="mobile-acc" data-mobile-acc>
+          <button type="button" class="<?php echo esc_attr($mob_cls($is_courses_nav)); ?> mobile-acc-toggle" aria-expanded="<?php echo $is_courses_nav ? 'true' : 'false'; ?>" data-mobile-acc-toggle>
+            <span>دوره‌ها</span>
+            <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div class="mobile-acc-panel" data-mobile-acc-panel <?php echo $is_courses_nav ? '' : 'hidden'; ?>>
+            <a href="<?php echo esc_url($courses_url); ?>">همه دوره‌ها</a>
+            <?php foreach (array_merge($mega_paid, $mega_free) as $c) :
+                $c_free = function_exists('nasim_course_access_mode') && 'free' === nasim_course_access_mode($c->ID);
+            ?>
+            <a href="<?php echo esc_url(get_permalink($c->ID)); ?>"><?php echo esc_html($c->post_title); ?><?php echo $c_free ? ' · رایگان' : ''; ?></a>
+            <?php endforeach; ?>
+            <?php if ($has_bundles) : ?>
+            <a href="<?php echo esc_url($bundles_url); ?>">پکیج‌های دوره</a>
+            <?php endif; ?>
+          </div>
+        </div>
+        <?php else : ?>
+        <a href="<?php echo esc_url($courses_url); ?>" class="<?php echo esc_attr($mob_cls($is_courses_nav)); ?>">دوره‌ها</a>
         <?php endif; ?>
         <a href="<?php echo esc_url($radio_url); ?>" class="<?php echo esc_attr($mob_cls($is_radio_nav)); ?>">رادیو نیل</a>
         <a href="<?php echo esc_url($blog_url); ?>" class="<?php echo esc_attr($mob_cls($is_blog_nav)); ?>">مقالات</a>
         <a href="<?php echo esc_url($about_url); ?>" class="<?php echo esc_attr($mob_cls($is_about_nav)); ?>">درباره نیلوفر</a>
         <a href="<?php echo esc_url($contact_url); ?>" class="<?php echo esc_attr($mob_cls($is_contact_nav)); ?>">تماس</a>
-
-        <?php if ($mega_paid || $mega_free) : ?>
-        <p class="mt-3 px-4 text-xs font-bold text-muted-foreground">دسترسی سریع به دوره‌ها</p>
-        <div class="px-2 pt-1 pb-2 flex flex-col gap-2">
-          <?php if ($mega_paid) : ?>
-          <div class="flex flex-wrap gap-2">
-            <?php foreach (array_slice($mega_paid, 0, 5) as $c) : ?>
-            <a href="<?php echo esc_url(get_permalink($c->ID)); ?>" class="rounded-full border border-border bg-card px-3.5 py-2 text-[13px] font-bold text-ink-700"><?php echo esc_html($c->post_title); ?></a>
-            <?php endforeach; ?>
-          </div>
-          <?php endif; ?>
-          <?php if ($mega_free) : ?>
-          <div class="flex flex-wrap gap-2">
-            <?php foreach (array_slice($mega_free, 0, 3) as $c) : ?>
-            <a href="<?php echo esc_url(get_permalink($c->ID)); ?>" class="rounded-full border border-mint-200 bg-mint-100 px-3.5 py-2 text-[13px] font-bold text-mint-700 inline-flex items-center gap-1.5">
-              <?php echo esc_html($c->post_title); ?>
-              <span class="rounded-full bg-mint-600 text-white text-xs font-black px-2 py-0.5">رایگان</span>
-            </a>
-            <?php endforeach; ?>
-          </div>
-          <?php endif; ?>
-        </div>
-        <?php endif; ?>
 
         <div class="flex gap-2 px-2 pt-3 pb-2">
           <a href="<?php echo esc_url($courses_url); ?>" class="btn btn-violet flex-1 rounded-full">مشاهده دوره‌ها</a>
