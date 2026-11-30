@@ -589,7 +589,7 @@ while (have_posts()) :
 
           <section aria-label="ثبت نظر دوره" class="reveal">
             <?php
-            // Same comment form as articles. A later WooCommerce bridge can merge product reviews through `nasim_course_comments_query`.
+            do_action('nasim_course_before_comments', get_the_ID());
             comments_template();
             ?>
           </section>

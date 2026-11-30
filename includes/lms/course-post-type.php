@@ -42,7 +42,7 @@ add_action('init', 'nasim_register_course_post_type');
 
 /**
  * Course pages use the same comment form as articles.
- * WooCommerce product reviews can be merged later through `nasim_course_comments_query`.
+ * WooCommerce product reviews can be merged later on `nasim_course_before_comments`.
  */
 function nasim_course_comments_open($open, $post_id)
 {
