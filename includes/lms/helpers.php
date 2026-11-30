@@ -35,6 +35,52 @@ function nasim_format_price($toman) {
 
 
 /**
+ * Short course-card price: 10000000 → ۱۰ میلیون تومان، 8500000 → ۸.۵ میلیون تومان.
+ */
+function nasim_format_price_million($toman) {
+
+    $toman = (int) $toman;
+
+    if ($toman <= 0) {
+        return '';
+    }
+
+    if ($toman < 1000000) {
+        return nasim_format_price($toman);
+    }
+
+    $tenths = (int) round($toman / 100000);
+    $whole  = intdiv($tenths, 10);
+    $frac   = $tenths % 10;
+    $label  = $frac === 0 ? (string) $whole : $whole . '.' . $frac;
+
+    return nasim_fa_digits($label) . ' میلیون تومان';
+}
+
+
+/**
+ * "+۵۰۰" from a free-text student label such as "۵۰۰+ دانشجو".
+ */
+function nasim_course_students_plus($raw) {
+
+    $latin = nasim_latin_digits((string) $raw);
+    $digits = preg_replace('/\D+/', '', $latin);
+
+    if ('' === $digits) {
+        return '';
+    }
+
+    $count = (int) $digits;
+
+    if ($count <= 0) {
+        return '';
+    }
+
+    return '+' . nasim_fa_digits((string) $count);
+}
+
+
+/**
  * Gregorian to Jalali (Solar Hijri) conversion
  */
 function nasim_gregorian_to_jalali($gy, $gm, $gd) {
