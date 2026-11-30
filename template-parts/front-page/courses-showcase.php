@@ -9,7 +9,7 @@ $args = isset($args) && is_array($args) ? $args : [];
 $eyebrow   = nasim_mod('courses_home_eyebrow') ?: 'دوره‌های آموزشی';
 $title     = nasim_mod('courses_home_title') ?: 'مسیر یادگیری خود را';
 $highlight = nasim_mod('courses_home_title_highlight') ?: 'از اینجا شروع کنید';
-$count     = max(2, min(12, (int) (nasim_mod('courses_home_count') ?: 6)));
+$count     = max(2, min(24, (int) (nasim_mod('courses_home_count') ?: 8)));
 $more_url  = function_exists('nasim_courses_listing_url') ? nasim_courses_listing_url() : home_url('/courses/');
 
 $picked = isset($args['course_ids']) && is_array($args['course_ids'])

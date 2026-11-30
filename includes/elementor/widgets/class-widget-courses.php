@@ -51,7 +51,7 @@ class Nasim_Elementor_Widget_Courses extends Nasim_Elementor_Widget_Base
         $this->add_control('count', [
             'label'   => __('تعداد دوره', 'niloo-web'),
             'type'    => Controls_Manager::NUMBER,
-            'default' => (int) nasim_mod('courses_home_count') ?: 4,
+            'default' => (int) nasim_mod('courses_home_count') ?: 8,
             'min'     => 1,
             'max'     => 24,
         ]);
@@ -92,12 +92,12 @@ class Nasim_Elementor_Widget_Courses extends Nasim_Elementor_Widget_Base
             'courses_home_eyebrow'         => $s['courses_home_eyebrow'] ?? '',
             'courses_home_title'           => $s['courses_home_title'] ?? '',
             'courses_home_title_highlight' => $s['courses_home_title_highlight'] ?? '',
-            'courses_home_count'           => (int) ($s['count'] ?? 4),
+            'courses_home_count'           => (int) ($s['count'] ?? 8),
         ];
 
         $ids    = array_filter(array_map('absint', (array) ($s['course_ids'] ?? [])));
         $layout = sanitize_key((string) ($s['layout'] ?? 'showcase'));
-        $limit  = max(1, (int) ($s['count'] ?? 4));
+        $limit  = max(1, (int) ($s['count'] ?? 8));
 
         $args = [
             'post_type'      => 'nasim_course',

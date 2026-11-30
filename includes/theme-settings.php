@@ -221,6 +221,34 @@ function nasim_apply_weblabs_brand_colors(): void
 }
 add_action('init', 'nasim_apply_weblabs_brand_colors', 5);
 
+/**
+ * Raise the saved homepage course count from the old 4-card grid default to 8 so the desktop slider can scroll.
+ */
+function nasim_bump_courses_slider_count(): void
+{
+    if (get_option('nasim_courses_slider_count_v1')) {
+        return;
+    }
+
+    $raw = get_option(NILOO_SETTINGS_PAGE, []);
+    if (!is_array($raw)) {
+        $raw = [];
+    }
+
+    $current = isset($raw['courses_home_count']) ? (int) $raw['courses_home_count'] : 0;
+    if (0 === $current || 4 === $current) {
+        $raw['courses_home_count'] = 8;
+        update_option(NILOO_SETTINGS_PAGE, $raw, false);
+    }
+
+    if (4 === (int) get_theme_mod('courses_home_count', 0)) {
+        set_theme_mod('courses_home_count', 8);
+    }
+
+    update_option('nasim_courses_slider_count_v1', 1, false);
+}
+add_action('init', 'nasim_bump_courses_slider_count', 6);
+
 
 /**
  * Keep API secrets when the password field is submitted empty.
@@ -283,8 +311,8 @@ function nasim_register_mino_tab_general()
                 'type'    => 'number',
                 'title'   => __('تعداد دوره در صفحه اصلی', 'niloo-web'),
                 'min'     => 1,
-                'max'     => 12,
-                'default' => 4,
+                'max'     => 24,
+                'default' => 8,
             ],
         ],
     ]);

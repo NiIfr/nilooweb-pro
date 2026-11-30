@@ -100,7 +100,7 @@ function nasim_niloo_customizer_sections(array $sections): array
         'courses_home_eyebrow'         => ['label' => __('تیتر کوچک', 'niloo-web'), 'default' => 'دوره‌های آموزشی'],
         'courses_home_title'           => ['label' => __('عنوان', 'niloo-web'), 'default' => 'مسیر یادگیری خود را'],
         'courses_home_title_highlight' => ['label' => __('عنوان رنگی', 'niloo-web'), 'default' => 'از اینجا شروع کنید'],
-        'courses_home_count'           => ['label' => __('تعداد دوره', 'niloo-web'), 'type' => 'number', 'default' => 4],
+        'courses_home_count'           => ['label' => __('تعداد دوره', 'niloo-web'), 'type' => 'number', 'default' => 8],
         'radio_eyebrow'                => ['label' => __('رادیو نیل: تیتر', 'niloo-web'), 'default' => 'رادیو نیل'],
         'radio_title'                  => ['label' => __('رادیو نیل: عنوان', 'niloo-web'), 'default' => 'پادکست و گفتگو'],
         'radio_title_highlight'        => ['label' => __('رادیو نیل: رنگی', 'niloo-web'), 'default' => 'در مسیر طراحی'],
