@@ -651,11 +651,23 @@ html.js .course-slider__track .reveal {
   line-height: 1.35rem;
 }
 .review-card__ig a {
-  display: block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  max-width: 100%;
+  line-height: 1.35rem;
+}
+.review-card__ig-icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  flex: none;
+}
+.review-card__ig-handle {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  line-height: 1.35rem;
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 .niloo-el-placeholder {
   display: flex;
@@ -691,9 +703,11 @@ html.js .course-slider__track .reveal {
 }
 .review-play svg { width: 1rem; height: 1rem; margin-inline-start: 1px; }
 .review-lightbox {
-  position: relative;
+  position: fixed;
+  inset: 0;
   width: min(920px, calc(100vw - 2rem));
   max-width: calc(100vw - 2rem);
+  max-height: calc(100dvh - 2rem);
   margin: auto;
   padding: 0;
   border: 0;
