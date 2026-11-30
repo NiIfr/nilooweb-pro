@@ -13,9 +13,9 @@ final class Nasim_Elementor_Bootstrap
     {
         add_action('elementor/elements/categories_registered', [__CLASS__, 'register_category']);
         add_action('elementor/widgets/register', [__CLASS__, 'register_widgets']);
-        add_action('elementor/editor/before_enqueue_scripts', [__CLASS__, 'register_editor_assets']);
-        add_action('elementor/preview/enqueue_styles', [__CLASS__, 'register_editor_assets']);
-        add_action('elementor/editor/after_enqueue_styles', [__CLASS__, 'editor_styles']);
+        add_action('elementor/frontend/after_register_styles', [__CLASS__, 'register_editor_assets']);
+        add_action('elementor/frontend/after_register_scripts', [__CLASS__, 'register_editor_assets']);
+        add_action('elementor/preview/enqueue_styles', [__CLASS__, 'preview_styles']);
         add_action('elementor/editor/footer', [__CLASS__, 'editor_panel_script']);
         add_action('elementor/frontend/after_enqueue_styles', [__CLASS__, 'frontend_styles']);
         add_action('wp_enqueue_scripts', [__CLASS__, 'register_editor_assets'], 5);
@@ -111,17 +111,22 @@ final class Nasim_Elementor_Bootstrap
         $js = <<<'JS'
 (function () {
   function pinAcademyCategory() {
+    var list = document.getElementById('elementor-panel-categories');
     var cat = document.getElementById('elementor-panel-category-niloo-web');
-    if (!cat || !cat.parentElement || cat.parentElement.firstElementChild === cat) {
+    if (!list || !cat || cat.parentElement !== list || list.firstElementChild === cat) {
       return;
     }
-    cat.parentElement.prepend(cat);
+    list.prepend(cat);
   }
   function boot() {
     pinAcademyCategory();
-    var panel = document.getElementById('elementor-panel');
+    var panel = document.getElementById('elementor-panel-content-wrapper') || document.getElementById('elementor-panel');
     if (panel && window.MutationObserver) {
-      new MutationObserver(pinAcademyCategory).observe(panel, { childList: true, subtree: true });
+      new MutationObserver(function () {
+        if (document.getElementById('elementor-panel-categories')) {
+          pinAcademyCategory();
+        }
+      }).observe(panel, { childList: true, subtree: true });
     }
   }
   if (window.elementor && elementor.on) {
@@ -134,21 +139,16 @@ JS;
         echo '<script>' . $js . '</script>'; // phpcs:ignore WordPress.Security.EscapeOutput -- static editor script.
     }
 
-    public static function editor_styles(): void
+    public static function preview_styles(): void
     {
-        wp_enqueue_style(
-            'nasim-theme',
-            THEME_URL . '/assets/css/theme.css',
-            [],
-            function_exists('nasim_asset_version') ? nasim_asset_version('/assets/css/theme.css') : null
-        );
+        self::register_editor_assets();
+        wp_enqueue_style('nasim-theme');
     }
 
     public static function frontend_styles(): void
     {
-        if (wp_style_is('nasim-theme', 'registered')) {
-            wp_enqueue_style('nasim-theme');
-        }
+        self::register_editor_assets();
+        wp_enqueue_style('nasim-theme');
     }
 }
 

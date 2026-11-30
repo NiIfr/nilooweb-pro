@@ -594,32 +594,34 @@ body.admin-bar #site-chrome {
   min-height: 10rem;
   max-height: 10rem;
 }
+.review-card__meta {
+  min-height: 2.75rem;
+  align-items: center;
+}
+.review-card__name {
+  display: block;
+  line-height: 1.55;
+  min-height: 1.55em;
+}
+.review-card__role {
+  display: block;
+  margin-top: 0.125rem;
+  line-height: 1.5;
+  min-height: 1.5em;
+}
 .review-card__ig {
   display: block;
-  height: 1.15rem;
-  margin-top: 0.25rem;
+  height: 1.35rem;
+  margin-top: 0.2rem;
   overflow: hidden;
-  line-height: 1.15rem;
+  line-height: 1.35rem;
 }
 .review-card__ig a {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  line-height: 1.15rem;
-}
-.review-card__source {
-  height: 1.15rem;
-  margin-top: 0.625rem;
-  overflow: hidden;
-  line-height: 1.15rem;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.review-card figcaption > .flex {
-  height: 2.75rem;
-  overflow: hidden;
-  align-items: center;
+  line-height: 1.35rem;
 }
 .niloo-el-placeholder {
   display: flex;

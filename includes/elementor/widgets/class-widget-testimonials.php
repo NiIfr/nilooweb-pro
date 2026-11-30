@@ -54,40 +54,52 @@ class Nasim_Elementor_Widget_Testimonials extends Nasim_Elementor_Widget_Base
         ]);
 
         $review = new Repeater();
-        $review->add_control('name', [
-            'label' => __('نام دانشجو', 'niloo-web'),
-            'type'  => Controls_Manager::TEXT,
+        $review->add_control('student_name', [
+            'label'       => __('نام دانشجو', 'niloo-web'),
+            'type'        => Controls_Manager::TEXT,
+            'default'     => __('دانشجو جدید', 'niloo-web'),
+            'label_block' => true,
         ]);
         $review->add_control('role', [
-            'label' => __('توضیح کوتاه', 'niloo-web'),
-            'type'  => Controls_Manager::TEXT,
+            'label'       => __('توضیح کوتاه', 'niloo-web'),
+            'type'        => Controls_Manager::TEXT,
+            'default'     => __('دانشجوی دوره‌های آکادمی', 'niloo-web'),
+            'label_block' => true,
         ]);
         $review->add_control('quote', [
-            'label' => __('متن نظر', 'niloo-web'),
-            'type'  => Controls_Manager::TEXTAREA,
+            'label'   => __('متن نظر', 'niloo-web'),
+            'type'    => Controls_Manager::TEXTAREA,
+            'default' => '',
         ]);
         $review->add_control('instagram', [
             'label'       => __('آیدی اینستاگرام', 'niloo-web'),
             'type'        => Controls_Manager::TEXT,
+            'default'     => '',
             'placeholder' => 'student.name',
+            'label_block' => true,
         ]);
         $review->add_control('video_file', [
             'label'       => __('ویدیو از کتابخانه', 'niloo-web'),
             'type'        => Controls_Manager::MEDIA,
             'media_types' => ['video'],
+            'default'     => ['url' => '', 'id' => ''],
         ]);
         $review->add_control('video_url', [
             'label'       => __('لینک خارجی ویدیو', 'niloo-web'),
-            'type'        => Controls_Manager::URL,
+            'type'        => Controls_Manager::TEXT,
+            'input_type'  => 'url',
+            'default'     => '',
             'placeholder' => 'https://',
+            'label_block' => true,
         ]);
 
         $this->add_control('reviews', [
-            'label'       => __('نظرات', 'niloo-web'),
-            'type'        => Controls_Manager::REPEATER,
-            'fields'      => $review->get_controls(),
-            'title_field' => '{{{ name }}}',
-            'default'     => [],
+            'label'         => __('نظرات', 'niloo-web'),
+            'type'          => Controls_Manager::REPEATER,
+            'fields'        => $review->get_controls(),
+            'title_field'   => '{{{ student_name || "نظر جدید" }}}',
+            'default'       => [],
+            'prevent_empty' => false,
         ]);
 
         $this->end_controls_section();
@@ -102,10 +114,11 @@ class Nasim_Elementor_Widget_Testimonials extends Nasim_Elementor_Widget_Base
             if (!is_array($row)) {
                 continue;
             }
-            $file = $row['video_file']['url'] ?? '';
-            $link = $row['video_url']['url'] ?? '';
+            $file = is_array($row['video_file'] ?? null) ? ($row['video_file']['url'] ?? '') : ($row['video_file'] ?? '');
+            $link = is_array($row['video_url'] ?? null) ? ($row['video_url']['url'] ?? '') : ($row['video_url'] ?? '');
+            $name = (string) ($row['student_name'] ?? $row['name'] ?? '');
             $items[] = [
-                'name'       => (string) ($row['name'] ?? ''),
+                'name'       => $name,
                 'role'       => (string) ($row['role'] ?? ''),
                 'quote'      => (string) ($row['quote'] ?? ''),
                 'instagram'  => (string) ($row['instagram'] ?? ''),
