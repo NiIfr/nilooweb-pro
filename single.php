@@ -21,6 +21,10 @@ while (have_posts()) :
     $related     = function_exists('nasim_related_posts') ? nasim_related_posts($pid, 3) : [];
 ?>
 
+  <?php if ($is_radio) : ?>
+    <?php include locate_template('template-parts/radio/episode.php'); ?>
+  <?php else : ?>
+
   <div class="reading-progress" id="readingProgress" aria-hidden="true"><span></span></div>
 
   <main id="main-content" class="flex-1">
@@ -147,6 +151,7 @@ while (have_posts()) :
 
     </div>
   </main>
+  <?php endif; ?>
 
 <?php
 endwhile;

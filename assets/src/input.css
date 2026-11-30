@@ -230,30 +230,42 @@ html.js .reveal.is-in {
 
 [id] { scroll-margin-top: 92px; }
 
-/* Sticky Header */
+/* Fixed header chrome */
+#site-chrome {
+  position: fixed;
+  top: 0;
+  inset-inline: 0;
+  z-index: 50;
+}
+#site-chrome-spacer {
+  height: 68px;
+}
+body.has-announcement #site-chrome-spacer {
+  height: calc(68px + 2.35rem);
+}
 #site-header {
   background: #f9f8fd;
   border-color: transparent;
 }
 #site-header.is-scrolled {
-  background: rgb(249 248 253 / 0.9);
+  background: rgb(249 248 253 / 0.92);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-color: var(--border);
   box-shadow: 0 1px 2px rgb(40 30 69 / 0.04), 0 8px 24px -8px rgb(40 30 69 / 0.1);
 }
 
-/* WP Admin Bar offset (WP makes #wpadminbar position:absolute at <=600px, so sticky header must sit at top:0 on phones) */
-body.admin-bar #site-header {
+/* WP Admin Bar offset (WP makes #wpadminbar position:absolute at <=600px, so the fixed chrome sits at top:0 on phones) */
+body.admin-bar #site-chrome {
   top: 32px;
 }
 @media (max-width: 782px) {
-  body.admin-bar #site-header {
+  body.admin-bar #site-chrome {
     top: 46px;
   }
 }
 @media (max-width: 600px) {
-  body.admin-bar #site-header {
+  body.admin-bar #site-chrome {
     top: 0;
   }
 }
@@ -273,27 +285,138 @@ body.admin-bar #site-header {
   transform: translateY(0);
 }
 
-/* Mobile drawer (overlay below sticky header so it never pushes or shifts page layout) */
-#mobile-menu {
-  position: absolute;
-  inset-inline: 0;
-  top: 100%;
-  max-height: 0;
+/* Mobile sidebar, sliding in from the right */
+.mobile-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgb(26 18 46 / 0.46);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  overflow: hidden;
-  border-top: 0 solid var(--border);
-  transition: max-height 0.25s ease-out, opacity 0.2s ease-out, visibility 0.2s;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
 }
-#mobile-menu.is-open {
-  max-height: calc(100dvh - 68px);
+.mobile-backdrop.is-open {
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
+}
+.mobile-drawer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  z-index: 70;
+  width: min(88vw, 22.5rem);
+  background: var(--background);
+  border-left: 1px solid var(--border);
+  box-shadow: -16px 0 44px -18px rgb(40 30 69 / 0.35);
+  transform: translateX(105%);
+  visibility: hidden;
   overflow-y: auto;
-  border-top-width: 1px;
-  box-shadow: 0 20px 44px -16px rgb(40 30 69 / 0.18);
+  overscroll-behavior: contain;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.34s;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.mobile-drawer.is-open {
+  transform: translateX(0);
+  visibility: visible;
+}
+.mobile-drawer-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  background: var(--background);
+  border-bottom: 1px solid var(--border);
+}
+
+/* Bottom tab bar. DOM order is RTL, so خانه sits in the center. */
+.mobile-bottom-nav {
+  position: fixed;
+  z-index: 45;
+  inset-inline: 0;
+  bottom: 0;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
+  padding: 0.35rem 0.25rem calc(0.4rem + env(safe-area-inset-bottom, 0px));
+  background: rgb(249 248 253 / 0.94);
+  backdrop-filter: saturate(160%) blur(16px);
+  -webkit-backdrop-filter: saturate(160%) blur(16px);
+  border-top: 1px solid var(--border);
+  box-shadow: 0 -8px 24px -16px rgb(40 30 69 / 0.28);
+}
+.mobile-bottom-nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0.15rem 0.1rem 0.1rem;
+  color: var(--color-ink-500, #6c6694);
+  -webkit-tap-highlight-color: transparent;
+}
+.mobile-bottom-nav .nav-icon {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 1.7rem;
+  border-radius: 999px;
+}
+.mobile-bottom-nav .nav-icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.mobile-bottom-nav small {
+  max-width: 100%;
+  overflow: hidden;
+  text-align: center;
+  white-space: normal;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.mobile-bottom-nav a.is-active {
+  color: var(--color-violet-700, #4a46a8);
+}
+.mobile-bottom-nav a.is-active .nav-icon {
+  background: #ececfd;
+}
+.mobile-bottom-nav a.is-center {
+  color: #f4f2fb;
+}
+.mobile-bottom-nav a.is-center .nav-icon {
+  width: 3.25rem;
+  height: 3.25rem;
+  margin-top: -1.15rem;
+  border-radius: 1.15rem;
+  background: #281e45;
+  color: #b9b5f7;
+  box-shadow: 0 10px 22px -10px rgb(40 30 69 / 0.7);
+}
+.mobile-bottom-nav a.is-center small {
+  color: var(--color-ink-700, #3f3861);
+  font-weight: 800;
+}
+.mobile-bottom-nav a.is-center.is-active .nav-icon {
+  background: #3a3685;
+  color: #fff;
+}
+@media (max-width: 1023px) {
+  .mobile-bottom-nav { display: grid; }
+  body {
+    padding-bottom: calc(4.6rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (min-width: 1024px) {
+  .mobile-bottom-nav,
+  .mobile-drawer,
+  .mobile-backdrop { display: none !important; }
 }
 
 /* Tabpanel animation */
@@ -1832,6 +1955,6 @@ body.admin-bar #site-header {
 
 /* Print */
 @media print {
-  #site-header, #site-footer, .no-print { display: none !important; }
+  #site-chrome, #site-chrome-spacer, #site-header, #site-footer, .mobile-bottom-nav, .mobile-drawer, .mobile-backdrop, .no-print { display: none !important; }
   html.js .reveal { opacity: 1 !important; transform: none !important; }
 }

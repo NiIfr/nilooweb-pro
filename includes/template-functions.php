@@ -295,49 +295,55 @@ function nasim_fallback_menu_items($location) {
  */
 function nasim_mobile_bottom_nav_items() {
 
-    $home_url     = is_front_page() ? '#home' : home_url('/');
-    $products_url = nasim_store_enabled() ? (get_post_type_archive_link('nasim_product') ?: '') : '';
-    $courses_url  = nasim_courses_listing_url();
+    $courses_url = function_exists('nasim_courses_listing_url') ? nasim_courses_listing_url() : home_url('/courses/');
+    $blog_url    = function_exists('nasim_blog_url') ? nasim_blog_url() : home_url('/blog/');
+    $contact_url = function_exists('nasim_default_page_url') ? nasim_default_page_url('contact', home_url('/contact/')) : home_url('/contact/');
+    $radio_slug  = function_exists('nasim_radio_category_slug') ? nasim_radio_category_slug() : (nasim_mod('radio_cat') ?: 'radionil');
+    $is_radio    = is_category($radio_slug) || (is_singular('post') && has_category($radio_slug));
+    $in_courses  = is_singular('nasim_course')
+        || is_post_type_archive('nasim_course')
+        || is_tax('nasim_course_cat')
+        || is_singular('nasim_bundle')
+        || is_post_type_archive('nasim_bundle')
+        || (function_exists('nasim_is_course_player') && nasim_is_course_player())
+        || is_page('courses')
+        || is_page_template('page-courses.php');
 
-    $items = [
+    // DOM order is right-to-left: پنل، آموزش‌ها، خانه، مقالات، پشتیبانی. خانه وسط است.
+    return [
+        [
+            'title'  => 'پنل کاربری',
+            'url'    => nasim_account_url(),
+            'icon'   => 'user',
+            'active' => (function_exists('nasim_is_subscription_page') && nasim_is_subscription_page())
+                || (function_exists('nasim_is_auth_page') && nasim_is_auth_page()),
+        ],
+        [
+            'title'  => 'آموزش‌ها',
+            'url'    => $courses_url,
+            'icon'   => 'courses',
+            'active' => $in_courses,
+        ],
         [
             'title'  => 'خانه',
-            'url'    => $home_url,
+            'url'    => home_url('/'),
             'icon'   => 'home',
             'active' => is_front_page(),
+            'center' => true,
+        ],
+        [
+            'title'  => 'مقالات',
+            'url'    => $blog_url,
+            'icon'   => 'articles',
+            'active' => !$is_radio && function_exists('nasim_is_blog_context') && nasim_is_blog_context(),
+        ],
+        [
+            'title'  => 'پشتیبانی',
+            'url'    => $contact_url,
+            'icon'   => 'support',
+            'active' => is_page(['contact', 'request']),
         ],
     ];
-
-    if ($products_url) {
-        $items[] = [
-            'title'  => 'افزونه‌ها',
-            'url'    => $products_url,
-            'icon'   => 'products',
-            'active' => is_singular('nasim_product') || is_post_type_archive('nasim_product') || is_tax('nasim_product_cat'),
-        ];
-    }
-
-    $items[] = [
-        'title'  => 'دوره‌ها',
-        'url'    => $courses_url,
-        'icon'   => 'courses',
-        'active' => is_singular('nasim_course')
-            || is_post_type_archive('nasim_course')
-            || nasim_is_course_player()
-            || is_page('courses')
-            || is_page_template('page-courses.php'),
-    ];
-
-    $items[] = [
-        'title'  => is_user_logged_in() ? 'پنل من' : 'ورود',
-        'url'    => nasim_account_url(),
-        'icon'   => 'user',
-        'active' => nasim_is_subscription_page() || nasim_is_auth_page(),
-    ];
-
-    return array_values(array_filter($items, function ($item) {
-        return '' !== (string) $item['url'];
-    }));
 }
 
 
@@ -346,9 +352,22 @@ function nasim_mobile_bottom_nav_items() {
  */
 function nasim_mobile_bottom_nav() {
 
+    echo '<nav class="mobile-bottom-nav lg:hidden no-print" aria-label="منوی پایین">';
     foreach (nasim_mobile_bottom_nav_items() as $item) {
-        echo Nasim_Nav_Walker::render_link('mobile', $item['title'], nasim_url($item['url']), !empty($item['active']), $item['icon']); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in render_link().
+        $classes = [];
+        if (!empty($item['active'])) {
+            $classes[] = 'is-active';
+        }
+        if (!empty($item['center'])) {
+            $classes[] = 'is-center';
+        }
+        $class = $classes ? ' class="' . esc_attr(implode(' ', $classes)) . '"' : '';
+        echo '<a' . $class . ' href="' . esc_url(nasim_url($item['url'])) . '">';
+        echo '<span class="nav-icon">' . nasim_icon(sanitize_key($item['icon'])) . '</span>'; // phpcs:ignore WordPress.Security.EscapeOutput -- trusted SVG from nasim_icon().
+        echo '<small>' . esc_html($item['title']) . '</small>';
+        echo '</a>';
     }
+    echo '</nav>';
 }
 
 
@@ -384,6 +403,7 @@ function nasim_icon($name) {
         'refresh'   => '<path d="M19.2 12a7.2 7.2 0 1 1-2.1-5.1"/><path d="M19.2 4.8v4.4h-4.4"/>',
         // Benefits: جامعه دانشجویان
         'users'     => '<circle cx="9" cy="8.2" r="2.8"/><circle cx="16.2" cy="9" r="2.2"/><path d="M3.8 18.6c.9-3 3-4.6 5.2-4.6s4.3 1.6 5.2 4.6"/><path d="M14.4 14.4c1.5.2 2.9 1.2 3.8 3.2"/>',
+        'support'   => '<path d="M4.5 13.2v-1a7.5 7.5 0 0 1 15 0v1"/><path d="M4.5 13.2V16a1.8 1.8 0 0 0 1.8 1.8H8v-6H6.3a1.8 1.8 0 0 0-1.8 1.4z"/><path d="M19.5 13.2V16a1.8 1.8 0 0 1-1.8 1.8H16v-6h1.7a1.8 1.8 0 0 1 1.8 1.4z"/><path d="M16 17.8v.7a2 2 0 0 1-2 2h-1.2"/>',
         // Benefits / about: پروژه
         'layers'    => '<path d="M12 4.2 3.8 8.8 12 13.4l8.2-4.6z"/><path d="M3.8 12.2 12 16.8l8.2-4.6"/><path d="M3.8 15.6 12 20.2l8.2-4.6"/>',
         'dot'       => '<circle cx="12" cy="12" r="3"/>',

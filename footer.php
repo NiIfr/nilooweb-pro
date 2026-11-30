@@ -139,6 +139,8 @@ $nl_status = isset($_GET['newsletter']) ? sanitize_key(wp_unslash($_GET['newslet
     </div>
   </footer>
 
+<?php if (function_exists('nasim_mobile_bottom_nav')) nasim_mobile_bottom_nav(); ?>
+
 <?php wp_footer(); ?>
 </body>
 </html>

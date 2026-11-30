@@ -37,14 +37,22 @@
     toastTimer = setTimeout(function () { box.classList.remove("is-show"); }, 4000);
   };
 
-  /* ---------- Sticky Header Scroll State ---------- */
+  /* ---------- Fixed Header Scroll State ---------- */
   var header = d.getElementById("site-header");
+  var siteChrome = d.getElementById("site-chrome");
+  var chromeSpacer = d.getElementById("site-chrome-spacer");
+  function syncChromeSpacer() {
+    if (!siteChrome || !chromeSpacer) return;
+    chromeSpacer.style.height = siteChrome.offsetHeight + "px";
+  }
   if (header) {
     var onScroll = function () {
       header.classList.toggle("is-scrolled", window.scrollY > 12);
     };
     onScroll();
+    syncChromeSpacer();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", syncChromeSpacer);
   }
 
   /* ---------- Header Search Toggle ---------- */
@@ -60,12 +68,14 @@
         var inp = searchPanel.querySelector("input");
         if (inp) inp.focus();
       }
+      syncChromeSpacer();
     });
     if (searchClose) {
       searchClose.addEventListener("click", function () {
         searchPanel.hidden = true;
         searchToggle.setAttribute("aria-expanded", "false");
         searchToggle.focus();
+        syncChromeSpacer();
       });
     }
     d.addEventListener("keydown", function (e) {
@@ -76,34 +86,37 @@
     });
   }
 
-  /* ---------- Mobile Menu Drawer ---------- */
+  /* ---------- Mobile Menu Sidebar (from the right) ---------- */
   var mobileBtn = d.getElementById("mobile-toggle");
   var mobileMenu = d.getElementById("mobile-menu");
-  function closeMobile() {
+  var mobileBackdrop = d.getElementById("mobile-backdrop");
+  function setMobile(open) {
     if (!mobileMenu || !mobileBtn) return;
-    mobileMenu.classList.remove("is-open");
-    mobileBtn.setAttribute("aria-expanded", "false");
-    mobileBtn.setAttribute("aria-label", "باز کردن منو");
-    d.body.style.overflow = "";
+    mobileMenu.classList.toggle("is-open", open);
+    if (mobileBackdrop) mobileBackdrop.classList.toggle("is-open", open);
+    mobileBtn.setAttribute("aria-expanded", String(open));
+    mobileBtn.setAttribute("aria-label", open ? "بستن منو" : "باز کردن منو");
+    d.body.style.overflow = open ? "hidden" : "";
     var icOpen = mobileBtn.querySelector("[data-icon-open]");
     var icClose = mobileBtn.querySelector("[data-icon-close]");
-    if (icOpen) icOpen.hidden = false;
-    if (icClose) icClose.hidden = true;
+    if (icOpen) icOpen.hidden = open;
+    if (icClose) icClose.hidden = !open;
+    if (open) {
+      var closeBtn = mobileMenu.querySelector("[data-mobile-close]");
+      if (closeBtn) closeBtn.focus();
+    }
   }
+  function closeMobile() { setMobile(false); }
   if (mobileBtn && mobileMenu) {
     mobileBtn.addEventListener("click", function () {
-      var open = mobileMenu.classList.toggle("is-open");
-      mobileBtn.setAttribute("aria-expanded", String(open));
-      mobileBtn.setAttribute("aria-label", open ? "بستن منو" : "باز کردن منو");
-      d.body.style.overflow = open ? "hidden" : "";
-      var icOpen = mobileBtn.querySelector("[data-icon-open]");
-      var icClose = mobileBtn.querySelector("[data-icon-close]");
-      if (icOpen) icOpen.hidden = open;
-      if (icClose) icClose.hidden = !open;
+      setMobile(!mobileMenu.classList.contains("is-open"));
     });
     mobileMenu.addEventListener("click", function (e) {
-      if (e.target.closest("a")) closeMobile();
+      if (e.target.closest("a") || e.target.closest("[data-mobile-close]")) closeMobile();
     });
+    if (mobileBackdrop) {
+      mobileBackdrop.addEventListener("click", closeMobile);
+    }
     d.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && mobileMenu.classList.contains("is-open")) {
         closeMobile();

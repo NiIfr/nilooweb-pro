@@ -75,9 +75,10 @@ $has_bundles    = !empty(get_posts(['post_type' => 'nasim_bundle', 'post_status'
   <?php endif; ?>
   <?php wp_head(); ?>
 </head>
-<body <?php body_class('antialiased min-h-screen flex flex-col bg-background text-foreground'); ?>>
+<body <?php body_class('antialiased min-h-screen flex flex-col bg-background text-foreground' . ((nasim_mod('announcement_text') && (!function_exists('nasim_opt') || nasim_opt('announcement_enabled', true))) ? ' has-announcement' : '')); ?>>
 <?php wp_body_open(); ?>
 
+  <div id="site-chrome">
   <?php if (nasim_mod('announcement_text') && (!function_exists('nasim_opt') || nasim_opt('announcement_enabled', true))) : ?>
   <div class="bg-ink-950 text-cream border-b border-ink-800/80 text-xs sm:text-[13px] font-semibold">
     <div class="container-site py-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
@@ -94,7 +95,7 @@ $has_bundles    = !empty(get_posts(['post_type' => 'nasim_bundle', 'post_status'
   <?php endif; ?>
 
   <!-- ═══════════ هدر ═══════════ -->
-  <header id="site-header" class="sticky top-0 z-50 w-full transition-[background-color,border-color,box-shadow] duration-200 border-b">
+  <header id="site-header" class="w-full transition-[background-color,border-color,box-shadow] duration-200 border-b">
     <div class="container-site flex items-center justify-between gap-3 h-[68px]">
       <a href="<?php echo esc_url(home_url('/')); ?>" class="min-w-0 shrink">
         <span class="inline-flex items-center gap-2.5 sm:gap-3 select-none max-w-full">
@@ -243,9 +244,19 @@ $has_bundles    = !empty(get_posts(['post_type' => 'nasim_bundle', 'post_status'
       </form>
     </div>
 
-    <!-- کشوی موبایل -->
-    <div id="mobile-menu" class="lg:hidden bg-paper" aria-label="منوی موبایل">
-      <div class="container-site py-4 flex flex-col gap-1">
+  </header>
+  </div>
+  <div id="site-chrome-spacer" aria-hidden="true"></div>
+
+  <div id="mobile-backdrop" class="mobile-backdrop lg:hidden"></div>
+  <div id="mobile-menu" class="mobile-drawer lg:hidden" role="dialog" aria-modal="true" aria-label="منوی موبایل">
+    <div class="mobile-drawer-head">
+      <p class="font-extrabold text-[15px]">منو</p>
+      <button type="button" data-mobile-close class="btn btn-outline btn-icon" aria-label="بستن منو">
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="px-4 pb-8 flex flex-col gap-1">
         <form role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>" class="mb-2 flex gap-2">
           <input type="search" name="s" value="<?php echo esc_attr(get_search_query()); ?>" placeholder="جستجو در سایت…" aria-label="جستجو" class="field flex-1" />
           <button type="submit" class="btn btn-outline btn-icon shrink-0" aria-label="جستجو">
@@ -293,6 +304,5 @@ $has_bundles    = !empty(get_posts(['post_type' => 'nasim_bundle', 'post_status'
             <?php echo $logged_in ? 'پنل کاربری' : 'ورود'; ?>
           </a>
         </div>
-      </div>
     </div>
-  </header>
+  </div>
