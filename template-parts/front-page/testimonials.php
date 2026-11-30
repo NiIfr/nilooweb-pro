@@ -25,19 +25,20 @@ foreach ($elementor_items as $item) {
     if (!is_array($item)) {
         continue;
     }
-    $name  = trim((string) ($item['name'] ?? ''));
-    $quote = trim(wp_strip_all_tags((string) ($item['quote'] ?? '')));
-    if ('' === $name && '' === $quote) {
+    $name   = trim((string) ($item['name'] ?? ''));
+    $quote  = trim(wp_strip_all_tags((string) ($item['quote'] ?? '')));
+    $handle = function_exists('nasim_instagram_url') ? nasim_instagram_url($item['instagram'] ?? '') : '';
+    $video  = function_exists('nasim_review_video') ? nasim_review_video($item['video_file'] ?? '', $item['video_url'] ?? '') : null;
+    if ('' === $name && '' === $quote && '' === $handle && !$video) {
         continue;
     }
     $cards[] = [
-        'name'       => $name,
+        'name'       => $name ?: 'دانشجوی آکادمی',
         'role'       => trim((string) ($item['role'] ?? '')) ?: 'دانشجوی دوره‌های آکادمی',
         'quote'      => $quote,
         'course_url' => '',
-        'source'     => '',
-        'instagram'  => function_exists('nasim_instagram_url') ? nasim_instagram_url($item['instagram'] ?? '') : '',
-        'video'      => function_exists('nasim_review_video') ? nasim_review_video($item['video_file'] ?? '', $item['video_url'] ?? '') : null,
+        'instagram'  => $handle,
+        'video'      => $video,
     ];
 }
 
@@ -48,19 +49,11 @@ if (!$cards && $wp_testimonials) {
         $role        = trim((string) get_post_meta($item->ID, '_nasim_testimonial_role', true)) ?: 'دانشجوی دوره‌های آکادمی';
         $course_id   = (int) get_post_meta($item->ID, '_nasim_testimonial_course_id', true);
         $course_url  = ($course_id && get_post_status($course_id)) ? get_permalink($course_id) : '';
-        $course_name = ($course_id && get_post_status($course_id)) ? get_the_title($course_id) : '';
-        $source      = trim((string) get_post_meta($item->ID, '_nasim_testimonial_source', true));
-        if (!$source) {
-            $source = $course_name
-                ? 'ثبت‌شده روی صفحه رسمی دوره ' . $course_name
-                : 'ثبت‌شده روی صفحات دوره‌های آکادمی';
-        }
         $cards[] = [
             'name'       => $name,
             'role'       => $role,
             'quote'      => $quote,
             'course_url' => $course_url,
-            'source'     => $source,
             'instagram'  => '',
             'video'      => null,
         ];
@@ -72,7 +65,6 @@ if (!$cards && $wp_testimonials) {
             'role'       => 'دانشجوی دوره‌های آکادمی',
             'quote'      => 'دوره خیلی عالیه، هم کامله برای کسی که هیچی نمیدونه، هم خیلی خوب توضیح میدن و راحت میفهمین با هر سطح یادگیری. نکته خیلی خوب دوره بنظرم پشتیبانی این دوره هست؛ واقعاً تو پشتیبانی خوبن، تو هر شرایطی پشتیبانی رو داریم.',
             'course_url' => '',
-            'source'     => 'ثبت‌شده روی صفحات دوره‌های آکادمی',
             'instagram'  => '',
             'video'      => null,
         ],
@@ -81,7 +73,6 @@ if (!$cards && $wp_testimonials) {
             'role'       => 'دانشجوی دوره اولترا وب و فتوشاپ',
             'quote'      => 'من از دانشجوهای دوره اولترا وب هستم و دوره فتوشاپ رو هم شروع کردم به دیدن؛ خیلی خوب بود، اصلاً مباحث رو پیچیده نکرده بودند و روان و کامل توضیح میدادن که اصلاً سر درگم نمیشدید. و چون داخل دوره وب هم ثبت‌نام کردم، بهم پشتیبانی دادن و کمک کردن.',
             'course_url' => $ultra_web_url,
-            'source'     => 'ثبت‌شده روی صفحه رسمی دوره اولترا وب',
             'instagram'  => '',
             'video'      => null,
         ],
@@ -90,11 +81,18 @@ if (!$cards && $wp_testimonials) {
             'role'       => 'دانشجوی دوره‌های آکادمی',
             'quote'      => 'سلام، دوره عالی هست؛ مخصوصاً پشتیبانی فوق‌العاده‌ای که حتی در این شرایط دارید. ازتون سپاسگزارم.',
             'course_url' => '',
-            'source'     => 'ثبت‌شده روی صفحات دوره‌های آکادمی',
             'instagram'  => '',
             'video'      => null,
         ],
     ];
+}
+
+$has_any_ig = false;
+foreach ($cards as $card) {
+    if (!empty($card['instagram'])) {
+        $has_any_ig = true;
+        break;
+    }
 }
 
 $projects = [
@@ -164,19 +162,21 @@ $projects = [
             <?php echo esc_html($card['quote']); ?>
           </blockquote>
 
-          <figcaption class="mt-5 border-t border-dashed border-ink-800 pt-4">
-            <div class="flex items-center gap-3">
+          <figcaption class="review-card__foot mt-5 border-t border-dashed border-ink-800 pt-4">
+            <div class="review-card__meta flex items-center gap-3">
               <span class="grid place-items-center size-11 rounded-2xl bg-ink-800 text-cream font-black text-base shrink-0">
                 <?php echo esc_html($initial); ?>
               </span>
               <span class="flex flex-col min-w-0 flex-1">
-                <span class="font-bold text-sm text-cream truncate"><?php echo esc_html($card['name']); ?></span>
-                <span class="text-xs text-ink-300 mt-0.5 truncate"><?php echo esc_html($card['role']); ?></span>
+                <span class="review-card__name font-bold text-sm text-cream truncate"><?php echo esc_html($card['name']); ?></span>
+                <span class="review-card__role text-xs text-ink-300 truncate"><?php echo esc_html($card['role']); ?></span>
+                <?php if ($has_any_ig) : ?>
                 <span class="review-card__ig">
-                <?php if ($handle) : ?>
-                <a class="text-xs font-bold text-violet-300 truncate" href="<?php echo esc_url($handle); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html('@' . basename(wp_parse_url($handle, PHP_URL_PATH) ?: '')); ?></a>
-                <?php endif; ?>
+                  <?php if ($handle) : ?>
+                  <a class="text-xs font-bold text-violet-300 truncate" href="<?php echo esc_url($handle); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html('@' . basename(wp_parse_url($handle, PHP_URL_PATH) ?: '')); ?></a>
+                  <?php endif; ?>
                 </span>
+                <?php endif; ?>
               </span>
               <?php if (!empty($card['course_url'])) : ?>
               <a href="<?php echo esc_url($card['course_url']); ?>" class="shrink-0 inline-flex items-center gap-1 rounded-full bg-ink-800 px-3 py-2 text-xs font-bold text-violet-200 hover:bg-ink-700 hover:text-cream transition-colors">
@@ -185,9 +185,6 @@ $projects = [
               </a>
               <?php endif; ?>
             </div>
-            <p class="review-card__source text-xs font-medium text-ink-300">
-              <?php echo !empty($card['source']) ? esc_html($card['source']) : '&nbsp;'; ?>
-            </p>
           </figcaption>
         </figure>
         <?php endforeach; ?>
