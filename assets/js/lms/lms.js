@@ -137,7 +137,7 @@
     }
   });
 
-  const bookmarkButton = $('bookmarkButton');
+  const bookmarkButton = $('bookmarkLesson') || $('bookmarkButton');
   bookmarkButton?.addEventListener('click', async () => {
     bookmarkButton.disabled = true;
     try {
@@ -151,14 +151,17 @@
     }
   });
 
-  const saveNotes = $('saveNotes');
+  const saveNotes = $('saveNote') || $('saveNotes');
+  const notesField = $('lessonNote') || $('lessonNotes');
+  const notesStatus = $('noteStatus') || $('notesStatus');
   saveNotes?.addEventListener('click', async () => {
     saveNotes.disabled = true;
     try {
-      await sendAction('note', { note: $('lessonNotes').value });
-      $('notesStatus').textContent = config.i18n.noteSaved;
+      await sendAction('note', { note: notesField ? notesField.value : '' });
+      if (notesStatus) notesStatus.textContent = config.i18n.noteSaved;
     } catch (error) {
-      $('notesStatus').textContent = error.message;
+      if (notesStatus) notesStatus.textContent = error.message;
+      else window.alert(error.message);
     } finally {
       saveNotes.disabled = false;
     }

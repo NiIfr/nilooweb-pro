@@ -107,7 +107,7 @@ function nasim_save_plan_meta($post_id) {
         update_post_meta($post_id, '_nasim_plan_days', 0);
     }
 }
-add_action('save_post_nasim_plan', 'nasim_save_plan_meta');
+add_action('save_post_ultralearn_plan', 'nasim_save_plan_meta');
 
 
 /**

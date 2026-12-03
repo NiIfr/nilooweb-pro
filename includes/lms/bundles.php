@@ -604,7 +604,7 @@ function nasim_save_bundle_meta($post_id)
 
     nasim_bundle_sync_plan($post_id);
 }
-add_action('save_post_nasim_bundle', 'nasim_save_bundle_meta');
+add_action('save_post_ultralearn_bundle', 'nasim_save_bundle_meta');
 
 
 function nasim_bundle_columns($columns)

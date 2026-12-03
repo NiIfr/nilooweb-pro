@@ -101,7 +101,7 @@ function nasim_tv_save_meta($post_id): void
         update_post_meta($post_id, '_nasim_tv_duration', sanitize_text_field(wp_unslash((string) $_POST['nasim_tv_duration'])));
     }
 }
-add_action('save_post_nasim_tv', 'nasim_tv_save_meta');
+add_action('save_post_ultralearn_tv', 'nasim_tv_save_meta');
 
 function nasim_tv_admin_scripts($hook): void
 {

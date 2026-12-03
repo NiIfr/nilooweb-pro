@@ -382,7 +382,7 @@ function nasim_save_course_meta($post_id) {
         update_post_meta($post_id, '_nasim_spotplayer_course', implode(',', $ids));
     }
 }
-add_action('save_post_nasim_course', 'nasim_save_course_meta');
+add_action('save_post_ultralearn_course', 'nasim_save_course_meta');
 
 
 /**

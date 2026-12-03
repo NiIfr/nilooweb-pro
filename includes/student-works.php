@@ -101,7 +101,7 @@ function nasim_student_work_save_meta($post_id): void
     update_post_meta($post_id, '_nasim_work_course_id', absint($_POST['nasim_work_course_id'] ?? 0));
     update_post_meta($post_id, '_nasim_work_url', esc_url_raw(wp_unslash((string) ($_POST['nasim_work_url'] ?? ''))));
 }
-add_action('save_post_nasim_student_work', 'nasim_student_work_save_meta');
+add_action('save_post_ultralearn_student_work', 'nasim_student_work_save_meta');
 
 function nasim_student_works_url(): string
 {
