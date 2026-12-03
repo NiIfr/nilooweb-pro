@@ -254,7 +254,7 @@ add_action('nasim_payment_completed', 'nasim_spot_on_payment_completed', 15);
  */
 function nasim_spot_enqueue_assets(): void
 {
-    if (!is_page_template('templates/subscription.php') && !is_singular('nasim_course')) {
+    if (!is_page_template('templates/subscription.php') && !is_singular('ultralearn_course')) {
         return;
     }
 

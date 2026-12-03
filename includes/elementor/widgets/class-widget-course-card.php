@@ -59,7 +59,7 @@ class Nasim_Elementor_Widget_Course_Card extends Nasim_Elementor_Widget_Base
     {
         $s  = $this->get_settings_for_display();
         $id = absint($s['course_id'] ?? 0);
-        if (!$id || 'nasim_course' !== get_post_type($id)) {
+        if (!$id || 'ultralearn_course' !== get_post_type($id)) {
             if (function_exists('nasim_elementor_editing') && nasim_elementor_editing()) {
                 echo nasim_elementor_placeholder(__('یک دوره انتخاب کن.', 'niloo-web'));
             }

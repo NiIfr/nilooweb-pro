@@ -13,7 +13,7 @@ function nasim_tickets_admin_menu() {
         __('تیکت‌های پشتیبانی', 'niloo-web'),
         __('پشتیبانی', 'niloo-web') . $badge,
         'manage_options',
-        'nasim-tickets',
+        'ultralearn-tickets',
         'nasim_render_tickets_admin_page',
         'dashicons-sos',
         7
@@ -37,7 +37,7 @@ function nasim_tickets_admin_styles() {
 
     $screen = get_current_screen();
 
-    if (!$screen || 'toplevel_page_nasim-tickets' !== $screen->id) {
+    if (!$screen || 'toplevel_page_ultralearn-tickets' !== $screen->id) {
         return;
     }
     ?>
@@ -157,7 +157,7 @@ function nasim_render_tickets_admin_list() {
         </ul>
 
         <form method="get" class="nasim-tk-filters" style="clear:both">
-            <input type="hidden" name="page" value="nasim-tickets">
+            <input type="hidden" name="page" value="ultralearn-tickets">
             <?php if ($status) : ?><input type="hidden" name="status" value="<?php echo esc_attr($status); ?>"><?php endif; ?>
             <select name="department">
                 <option value=""><?php esc_html_e('همه دپارتمان‌ها', 'niloo-web'); ?></option>

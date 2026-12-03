@@ -35,7 +35,7 @@ function nasim_niloo_footer_course_links(): array
     foreach (nasim_niloo_footer_course_slugs() as $slug) {
         $posts = get_posts([
             'name'           => $slug,
-            'post_type'      => 'nasim_course',
+            'post_type'      => 'ultralearn_course',
             'post_status'    => 'publish',
             'posts_per_page' => 1,
         ]);

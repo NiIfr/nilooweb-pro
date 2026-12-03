@@ -43,7 +43,7 @@ function nasim_enqueue_assets()
         wp_enqueue_script('comment-reply');
     }
 
-    if (is_singular('nasim_bundle')) {
+    if (is_singular('ultralearn_bundle')) {
         wp_enqueue_script(
             'nasim-express-checkout',
             THEME_URL . '/assets/js/express-checkout.js',
@@ -61,7 +61,7 @@ function nasim_enqueue_assets()
         ]);
     }
 
-    if (is_singular('nasim_course') && !nasim_is_course_player()) {
+    if (is_singular('ultralearn_course') && !nasim_is_course_player()) {
         $preview_media = function_exists('nasim_course_preview_media')
             ? nasim_course_preview_media(get_queried_object_id())
             : null;

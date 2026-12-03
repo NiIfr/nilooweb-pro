@@ -11,7 +11,7 @@ if(!defined('ABSPATH')) exit;
  */
 function nasim_register_testimonial_post_type() {
 
-    register_post_type('nasim_testimonial', [
+    register_post_type('ultralearn_testimonial', [
         'labels' => [
             'name'          => __('نظرات همراهان', 'niloo-web'),
             'singular_name' => __('نظر همراه', 'niloo-web'),
@@ -35,7 +35,7 @@ add_action('init', 'nasim_register_testimonial_post_type');
  */
 function nasim_add_testimonial_meta_box() {
 
-    add_meta_box('nasim_testimonial_details', __('جزئیات نظر', 'niloo-web'), 'nasim_render_testimonial_meta_box', 'nasim_testimonial', 'side');
+    add_meta_box('nasim_testimonial_details', __('جزئیات نظر', 'niloo-web'), 'nasim_render_testimonial_meta_box', 'ultralearn_testimonial', 'side');
 }
 add_action('add_meta_boxes', 'nasim_add_testimonial_meta_box');
 

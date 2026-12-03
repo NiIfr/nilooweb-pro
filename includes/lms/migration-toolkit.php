@@ -46,11 +46,11 @@ function nasim_migration_non_course_title_needles(): array
 function nasim_migration_admin_menu(): void
 {
     add_submenu_page(
-        'edit.php?post_type=nasim_course',
+        'edit.php?post_type=ultralearn_course',
         'مهاجرت از آموزشیار',
         'مهاجرت آموزشیار',
         'manage_options',
-        'nasim-migration',
+        'ultralearn-migration',
         'nasim_render_migration_page'
     );
 }
@@ -113,7 +113,7 @@ function nasim_migration_is_course_product(int $product_id): bool
 function nasim_migration_course_id_for_product(int $product_id): int
 {
     $found = get_posts([
-        'post_type'      => 'nasim_course',
+        'post_type'      => 'ultralearn_course',
         'post_status'    => 'any',
         'posts_per_page' => 1,
         'fields'         => 'ids',
@@ -154,7 +154,7 @@ function nasim_migration_run_step(string $step, bool $dry_run = false): array
 }
 
 /**
- * @return array{ok:bool,message:string,stats:array<string,int>}
+ * @return array{ok:bool,empty?:bool,dry_run?:bool,message:string,stats:array<string,int>}
  */
 function nasim_migration_import_courses(bool $free_only, bool $dry_run): array
 {
@@ -170,27 +170,46 @@ function nasim_migration_import_courses(bool $free_only, bool $dry_run): array
         'return'  => 'ids',
     ]);
 
+    if (!$products) {
+        return [
+            'ok'      => false,
+            'empty'   => true,
+            'message' => 'هیچ محصول ووکامرسی پیدا نشد. روی ساب‌دامین باید همان دیتابیس اصلی (با محصولات) کپی شده باشد.',
+            'stats'   => ['imported' => 0, 'updated' => 0, 'skipped' => 0],
+        ];
+    }
+
+    // Free step always forces known free IDs even if detection heuristics fail.
+    $candidate_ids = $free_only
+        ? array_values(array_unique(array_merge(nasim_migration_free_product_ids(), array_map('intval', $products))))
+        : array_map('intval', $products);
+
     $imported = 0;
     $skipped  = 0;
     $updated  = 0;
+    $missing  = 0;
     $ids      = [];
+    $errors   = [];
 
-    foreach ($products as $product_id) {
+    foreach ($candidate_ids as $product_id) {
         $product_id = (int) $product_id;
-        if (!nasim_migration_is_course_product($product_id)) {
-            $skipped++;
-            continue;
-        }
-
-        $product = wc_get_product($product_id);
+        $product    = wc_get_product($product_id);
         if (!$product) {
+            if ($free_only && in_array($product_id, nasim_migration_free_product_ids(), true)) {
+                $missing++;
+            }
+            continue;
+        }
+
+        $forced_free = in_array($product_id, nasim_migration_free_product_ids(), true);
+        if (!$forced_free && !nasim_migration_is_course_product($product_id)) {
             $skipped++;
             continue;
         }
 
-        $price = (float) $product->get_price();
-        $is_free = $price <= 0
-            || in_array($product_id, nasim_migration_free_product_ids(), true)
+        $price   = (float) $product->get_price();
+        $is_free = $forced_free
+            || $price <= 0
             || false !== mb_stripos($product->get_name(), 'رایگان');
 
         if ($free_only && !$is_free) {
@@ -200,7 +219,7 @@ function nasim_migration_import_courses(bool $free_only, bool $dry_run): array
             continue;
         }
 
-        $ids[] = $product_id;
+        $ids[]    = $product_id;
         $existing = nasim_migration_course_id_for_product($product_id);
 
         if ($dry_run) {
@@ -211,6 +230,7 @@ function nasim_migration_import_courses(bool $free_only, bool $dry_run): array
         $course_id = nasim_woo_import_product($product_id, !$is_free);
         if (is_wp_error($course_id)) {
             $skipped++;
+            $errors[] = $product_id . ': ' . $course_id->get_error_message();
             continue;
         }
 
@@ -218,19 +238,19 @@ function nasim_migration_import_courses(bool $free_only, bool $dry_run): array
             update_post_meta($course_id, '_nasim_course_access_mode', 'free');
         }
 
-        // Prefer Dorna curriculum when mapped (e.g. 10-day challenge).
         $dorna = nasim_migration_dorna_curriculum_for_product($product_id);
         if ($dorna) {
             update_post_meta($course_id, '_nasim_curriculum', $dorna);
-        } elseif (!get_post_meta($course_id, '_nasim_curriculum', true)) {
-            $curriculum = nasim_woo_build_curriculum_from_product($product);
+        } else {
+            $curriculum = function_exists('nasim_woo_build_curriculum_from_product')
+                ? nasim_woo_build_curriculum_from_product($product)
+                : [];
             if ($curriculum) {
                 update_post_meta($course_id, '_nasim_curriculum', $curriculum);
             }
         }
 
-        // Draft free challenge should go live in LMS after import.
-        if ($is_free && 'publish' !== get_post_status($course_id) && in_array($product_id, nasim_migration_free_product_ids(), true)) {
+        if ($is_free && 'publish' !== get_post_status($course_id) && $forced_free) {
             wp_update_post(['ID' => $course_id, 'post_status' => 'publish']);
         }
 
@@ -239,12 +259,29 @@ function nasim_migration_import_courses(bool $free_only, bool $dry_run): array
     }
 
     $label = $free_only ? 'دوره‌های رایگان' : 'دوره‌های پولی';
+    $total = $imported + $updated;
+    $empty = $total <= 0;
+
+    $msg = $dry_run
+        ? sprintf('شبیه‌سازی %s (چیزی ذخیره نشد): %d جدید / %d به‌روزرسانی', $label, $imported, $updated)
+        : sprintf('%s ذخیره شد: %d جدید، %d به‌روز. ID محصولات: %s', $label, $imported, $updated, implode(', ', $ids) ?: '—');
+
+    if ($missing) {
+        $msg .= sprintf(' | %d شناسه رایگان در ووکامرس این سایت نیست.', $missing);
+    }
+    if ($errors) {
+        $msg .= ' | خطا: ' . implode('؛ ', array_slice($errors, 0, 3));
+    }
+    if ($empty && !$dry_run) {
+        $msg = $label . ' منتقل نشد (۰ مورد). اول مطمئن شو محصولات ووکامرس روی همین ساب‌دامین هستند.';
+    }
+
     return [
-        'ok'      => true,
-        'message' => $dry_run
-            ? sprintf('Dry-run %s: %d جدید / %d به‌روزرسانی / رد شده غیرمرتبط: %d', $label, $imported, $updated, $skipped)
-            : sprintf('%s: %d جدید، %d به‌روز. ID محصولات: %s', $label, $imported, $updated, implode(', ', $ids) ?: '—'),
-        'stats'   => compact('imported', 'updated', 'skipped'),
+        'ok'      => !$empty || $dry_run,
+        'empty'   => $empty,
+        'dry_run' => $dry_run,
+        'message' => $msg,
+        'stats'   => compact('imported', 'updated', 'skipped', 'missing'),
     ];
 }
 
@@ -376,7 +413,8 @@ function nasim_migration_orders_and_payments(bool $dry_run): array
                     o.date_created_gmt, o.billing_email, l.product_id, l.product_gross_revenue
              FROM {$orders_table} o
              INNER JOIN {$lookup} l ON l.order_id = o.id
-             WHERE o.status IN ('wc-completed','completed') AND o.type = 'shop_order'
+             WHERE o.status IN ('wc-completed','completed')
+               AND (o.type = 'shop_order' OR o.type IS NULL OR o.type = '')
              ORDER BY o.id ASC
              LIMIT %d OFFSET %d",
             $batch,
@@ -417,10 +455,19 @@ function nasim_migration_orders_and_payments(bool $dry_run): array
     }
 
     if (!$rows) {
-        update_option($state_key, 0, false);
+        if (!$dry_run) {
+            update_option($state_key, 0, false);
+        }
+        $course_count = (int) wp_count_posts('ultralearn_course')->publish + (int) (wp_count_posts('ultralearn_course')->draft ?? 0);
         return [
-            'ok'      => true,
-            'message' => 'همه سفارش‌ها پردازش شدند (آفست ریست شد). دوباره بزن فقط برای موارد جدید کار می‌کند.',
+            'ok'      => $offset > 0,
+            'empty'   => $offset <= 0,
+            'dry_run' => $dry_run,
+            'message' => $offset > 0
+                ? 'همه سفارش‌ها پردازش شدند (آفست ریست شد).'
+                : ($course_count
+                    ? 'هیچ سفارش completed پیدا نشد. جدول wc_orders / lookup را در تشخیص وضعیت پایین صفحه چک کن.'
+                    : 'اول گام ۱ و ۲ را با «اجرای واقعی» بزن تا دوره‌ها ساخته شوند؛ الان سفارش‌ها چیزی برای نگاشت ندارند.'),
             'stats'   => ['granted' => 0, 'payments' => 0, 'skipped' => 0, 'processed' => 0],
         ];
     }
@@ -511,6 +558,8 @@ function nasim_migration_orders_and_payments(bool $dry_run): array
 
         if ($wpdb->insert_id) {
             $payments++;
+        } elseif ($wpdb->last_error) {
+            $skipped++;
         }
     }
 
@@ -518,17 +567,25 @@ function nasim_migration_orders_and_payments(bool $dry_run): array
         update_option($state_key, $offset + $batch, false);
     }
 
+    $empty = ($granted + $payments) <= 0;
+    $msg   = sprintf(
+        '%s از آفست %d (بسته %d): دسترسی %d، تراکنش ثبت‌شده %d، رد/بدون دوره %d. برای ادامه دوباره «اجرای واقعی» را بزن.',
+        $dry_run ? 'شبیه‌سازی (ذخیره نشد)' : 'ذخیره شد',
+        $offset,
+        $batch,
+        $granted,
+        $payments,
+        $skipped
+    );
+    if ($empty && !$dry_run) {
+        $msg .= ' اگر ردها زیاد است، احتمالاً دوره‌ها هنوز ایمپورت نشده‌اند یا محصول غیرآموزشی است.';
+    }
+
     return [
-        'ok'      => true,
-        'message' => sprintf(
-            '%s سفارش‌ها از آفست %d (بسته %d): دسترسی %d، تراکنش %d، رد %d. برای ادامه دوباره همین دکمه را بزن.',
-            $dry_run ? 'Dry-run' : 'انجام شد',
-            $offset,
-            $batch,
-            $granted,
-            $payments,
-            $skipped
-        ),
+        'ok'      => !$empty || $dry_run,
+        'empty'   => $empty,
+        'dry_run' => $dry_run,
+        'message' => $msg,
         'stats'   => compact('granted', 'payments', 'skipped', 'processed'),
     ];
 }
@@ -902,6 +959,76 @@ function nasim_migration_archive_non_courses(bool $dry_run): array
     ];
 }
 
+/**
+ * @return array<string,mixed>
+ */
+function nasim_migration_diagnostics(): array
+{
+    global $wpdb;
+
+    $prefix = $wpdb->prefix;
+    $course_counts = wp_count_posts('ultralearn_course');
+    $payments_table = function_exists('nasim_payments_table') ? nasim_payments_table() : $prefix . 'nasim_payments';
+    $wallet_table   = function_exists('nasim_wallet_table') ? nasim_wallet_table() : $prefix . 'nasim_wallet';
+    $tickets_table  = function_exists('nasim_tickets_table') ? nasim_tickets_table() : $prefix . 'nasim_tickets';
+
+    $woo_products = 0;
+    if (function_exists('wc_get_products')) {
+        $woo_products = count(wc_get_products([
+            'limit'  => -1,
+            'status' => ['publish', 'draft', 'private'],
+            'return' => 'ids',
+        ]));
+    }
+
+    $completed_orders = 0;
+    $orders_table = $prefix . 'wc_orders';
+    if (nasim_migration_table_exists($orders_table)) {
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        $completed_orders = (int) $wpdb->get_var(
+            "SELECT COUNT(*) FROM {$orders_table} WHERE status IN ('wc-completed','completed')"
+        );
+    }
+
+    $pay_count = nasim_migration_table_exists($payments_table)
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        ? (int) $wpdb->get_var("SELECT COUNT(*) FROM {$payments_table}")
+        : 0;
+    $wallet_count = nasim_migration_table_exists($wallet_table)
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        ? (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wallet_table}")
+        : 0;
+    $ticket_count = nasim_migration_table_exists($tickets_table)
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        ? (int) $wpdb->get_var("SELECT COUNT(*) FROM {$tickets_table}")
+        : 0;
+
+    $free_found = 0;
+    foreach (nasim_migration_free_product_ids() as $pid) {
+        if (function_exists('wc_get_product') && wc_get_product($pid)) {
+            $free_found++;
+        }
+    }
+
+    return [
+        'prefix'            => $prefix,
+        'woocommerce'       => class_exists('WooCommerce'),
+        'woo_products'      => $woo_products,
+        'free_products'     => $free_found,
+        'completed_orders'  => $completed_orders,
+        'courses'           => (int) ($course_counts->publish ?? 0) + (int) ($course_counts->draft ?? 0),
+        'payments'          => $pay_count,
+        'wallet_rows'       => $wallet_count,
+        'tickets'           => $ticket_count,
+        'newsletter'        => count(function_exists('nasim_newsletter_subscribers') ? nasim_newsletter_subscribers() : []),
+        'amzshyar_tickets'  => nasim_migration_table_exists($prefix . 'amzshyar_tickets'),
+        'amzshyar_news'     => nasim_migration_table_exists($prefix . 'amzshyar_newsletter'),
+        'woo_wallet'        => nasim_migration_table_exists($prefix . 'woo_wallet_transactions'),
+        'wc_orders'         => nasim_migration_table_exists($orders_table),
+        'orders_offset'     => absint(get_option('nasim_migration_orders_offset', 0)),
+    ];
+}
+
 function nasim_render_migration_page(): void
 {
     if (!current_user_can('manage_options')) {
@@ -911,51 +1038,80 @@ function nasim_render_migration_page(): void
     $result = null;
     if (isset($_POST['nasim_migration_reset_offset']) && check_admin_referer('nasim_migration')) {
         update_option('nasim_migration_orders_offset', 0, false);
-        $result = ['ok' => true, 'message' => 'آفست سفارش‌ها ریست شد. گام ۳ از اول شروع می‌شود (تراکنش‌های قبلی تکراری نمی‌شوند).'];
+        $result = ['ok' => true, 'message' => 'آفست سفارش‌ها ریست شد.'];
     } elseif (isset($_POST['nasim_migration_step']) && check_admin_referer('nasim_migration')) {
         $step    = sanitize_key(wp_unslash($_POST['nasim_migration_step']));
-        $dry_run = !empty($_POST['dry_run']);
+        $dry_run = isset($_POST['nasim_migration_mode']) && 'dry' === sanitize_key(wp_unslash($_POST['nasim_migration_mode']));
         $result  = nasim_migration_run_step($step, $dry_run);
         update_option('nasim_migration_last_result', $result, false);
     }
 
-    $offset = absint(get_option('nasim_migration_orders_offset', 0));
-    $steps  = [
-        'courses_free'     => ['۱) دوره‌های رایگان → LMS', 'دیسکورد، فتوشاپ، طراحی مبتدی، چالش ۱۰روزه، کپسول اولترا (+ هر محصول رایگان آموزشی)'],
-        'courses_paid'     => ['۲) دوره‌های پولی → LMS', 'محصولات آموزشی پولی با پلن خرید'],
-        'orders_access'    => ['۳) تراکنش‌ها + دسترسی خریداران', 'سفارش‌های completed → nasim_payments و grant دوره (بسته ۲۰۰تایی؛ آفست فعلی: ' . $offset . ')'],
-        'tickets'          => ['۴) تیکت‌ها', 'amzshyar_tickets → nasim_tickets / replies'],
-        'newsletter'       => ['۵) خبرنامه', 'شماره‌های amzshyar_newsletter → خبرنامه قالب'],
-        'wallet'           => ['۶) کیف پول', 'تراکنش‌های WooWallet → nasim_wallet'],
-        'archive_products' => ['۷) آرشیو غیرآموزشی', 'پلاگین/قالب/فایل → private بدون حذف'],
+    $diag  = nasim_migration_diagnostics();
+    $steps = [
+        'courses_free'     => ['۱) دوره‌های رایگان → LMS', 'دیسکورد، فتوشاپ، مبتدی، چالش ۱۰روزه، کپسول اولترا'],
+        'courses_paid'     => ['۲) دوره‌های پولی → LMS', 'محصولات آموزشی پولی + پلن قیمت'],
+        'orders_access'    => ['۳) تراکنش‌ها + دسترسی', 'سفارش completed → ultralearn payments + grant (بسته ۲۰۰؛ آفست ' . (int) $diag['orders_offset'] . ')'],
+        'tickets'          => ['۴) تیکت‌ها', 'amzshyar_tickets → تیکت قالب'],
+        'newsletter'       => ['۵) خبرنامه', 'موبایل‌های amzshyar_newsletter'],
+        'wallet'           => ['۶) کیف پول', 'WooWallet → کیف پول قالب'],
+        'archive_products' => ['۷) آرشیو غیرآموزشی', 'پلاگین/قالب → private'],
     ];
+
+    $notice = 'info';
+    if (is_array($result)) {
+        if (!empty($result['dry_run'])) {
+            $notice = 'info';
+        } elseif (!empty($result['empty']) || empty($result['ok'])) {
+            $notice = 'error';
+        } else {
+            $notice = 'success';
+        }
+    }
     ?>
     <div class="wrap" dir="rtl">
       <h1>مهاجرت آموزشیار / ووکامرس → اولترا لرن</h1>
-      <p>این صفحه را روی <strong>ساب‌دامین تست</strong> اجرا کن. هر گام را اول با Dry-run بزن، بعد بدون تیک Dry-run. گام‌ها idempotent هستند و با تکرار، داده تکراری نمی‌سازند.</p>
 
       <div class="notice notice-warning"><p>
-        ترتیب پیشنهادی: ۱ → ۲ → ۳ (چندبار تا اتمام سفارش‌ها) → ۴ → ۵ → ۶ → ۷.
-        FluentCRM و Ultra Flow را غیرفعال نکن؛ این ابزار به آن‌ها دست نمی‌زند.
+        <strong>مهم:</strong> دکمه «شبیه‌سازی» چیزی ذخیره نمی‌کند.
+        برای انتقال واقعی حتماً <strong>اجرای واقعی</strong> را بزن.
+        ترتیب: ۱ → ۲ → ۳ (چندبار) → ۴ → ۵ → ۶ → ۷.
       </p></div>
 
       <?php if (is_array($result)) : ?>
-        <div class="notice notice-<?php echo !empty($result['ok']) ? 'success' : 'error'; ?>"><p><?php echo esc_html($result['message'] ?? ''); ?></p></div>
+        <div class="notice notice-<?php echo esc_attr($notice); ?>"><p><?php echo esc_html($result['message'] ?? ''); ?></p></div>
       <?php endif; ?>
 
-      <table class="widefat striped" style="max-width:960px">
-        <thead><tr><th>گام</th><th>توضیح</th><th style="width:280px">اجرا</th></tr></thead>
+      <h2>وضعیت الان (قبل از اجرا چک کن)</h2>
+      <table class="widefat striped" style="max-width:720px;margin-bottom:20px">
+        <tbody>
+          <tr><th>Table prefix</th><td dir="ltr"><code><?php echo esc_html($diag['prefix']); ?></code></td></tr>
+          <tr><th>WooCommerce</th><td><?php echo $diag['woocommerce'] ? 'فعال' : 'غیرفعال'; ?> — <?php echo (int) $diag['woo_products']; ?> محصول / <?php echo (int) $diag['free_products']; ?> از ۵ رایگان شناخته‌شده</td></tr>
+          <tr><th>سفارش completed</th><td><?php echo (int) $diag['completed_orders']; ?> <?php echo $diag['wc_orders'] ? '' : '(جدول wc_orders نیست)'; ?></td></tr>
+          <tr><th>دوره‌های LMS</th><td><?php echo (int) $diag['courses']; ?> (ultralearn_course)</td></tr>
+          <tr><th>تراکنش‌های قالب</th><td><?php echo (int) $diag['payments']; ?></td></tr>
+          <tr><th>تیکت قالب</th><td><?php echo (int) $diag['tickets']; ?> — منبع آموزشیار: <?php echo $diag['amzshyar_tickets'] ? 'جدول هست' : 'جدول نیست'; ?></td></tr>
+          <tr><th>خبرنامه</th><td><?php echo (int) $diag['newsletter']; ?> — منبع: <?php echo $diag['amzshyar_news'] ? 'جدول هست' : 'جدول نیست'; ?></td></tr>
+          <tr><th>کیف پول</th><td><?php echo (int) $diag['wallet_rows']; ?> ردیف — WooWallet: <?php echo $diag['woo_wallet'] ? 'جدول هست' : 'جدول نیست'; ?></td></tr>
+        </tbody>
+      </table>
+
+      <?php if (!$diag['woocommerce'] || (int) $diag['woo_products'] < 1) : ?>
+        <div class="notice notice-error"><p>روی این ساب‌دامین محصول ووکامرس دیده نمی‌شود. مهاجرت به کپی کامل دیتابیس اصلی نیاز دارد؛ فقط نصب قالب کافی نیست.</p></div>
+      <?php endif; ?>
+
+      <table class="widefat striped" style="max-width:980px">
+        <thead><tr><th>گام</th><th>توضیح</th><th style="width:320px">اجرا</th></tr></thead>
         <tbody>
         <?php foreach ($steps as $key => $meta) : ?>
           <tr>
             <td><strong><?php echo esc_html($meta[0]); ?></strong></td>
             <td><?php echo esc_html($meta[1]); ?></td>
             <td>
-              <form method="post" style="display:inline-block;margin:0 0 6px">
+              <form method="post" style="display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center">
                 <?php wp_nonce_field('nasim_migration'); ?>
                 <input type="hidden" name="nasim_migration_step" value="<?php echo esc_attr($key); ?>" />
-                <label style="margin-left:8px"><input type="checkbox" name="dry_run" value="1" checked> Dry-run</label>
-                <button class="button button-primary" type="submit">اجرا</button>
+                <button class="button" type="submit" name="nasim_migration_mode" value="dry">شبیه‌سازی</button>
+                <button class="button button-primary" type="submit" name="nasim_migration_mode" value="run" onclick="return confirm('اجرای واقعی این گام انجام شود؟');">اجرای واقعی</button>
               </form>
             </td>
           </tr>
@@ -965,18 +1121,17 @@ function nasim_render_migration_page(): void
 
       <form method="post" style="margin:16px 0">
         <?php wp_nonce_field('nasim_migration'); ?>
-        <button class="button" type="submit" name="nasim_migration_reset_offset" value="1">ریست آفست گام ۳ (سفارش‌ها)</button>
+        <button class="button" type="submit" name="nasim_migration_reset_offset" value="1">ریست آفست گام ۳</button>
       </form>
 
-      <h2 style="margin-top:28px">چک‌لیست تست روی ساب‌دامین</h2>
+      <h2>بعد از اجرای واقعی کجا ببینی؟</h2>
       <ol style="line-height:1.9;max-width:820px">
-        <li>بعد از گام ۱: در «دوره‌ها» ۵ رایگان را ببین؛ سرفصل دیسکورد/فتوشاپ/مبتدی پر باشد.</li>
-        <li>بعد از گام ۲: دوره‌های پولی + پلن قیمت داشته باشند.</li>
-        <li>بعد از گام ۳: منوی «تراکنش‌ها» پر شود؛ یک خریدار قدیمی در پنل «دوره‌های من» را ببیند.</li>
-        <li>بعد از گام ۴: تیکت‌ها در پیشخوان و پنل کاربر.</li>
-        <li>بعد از گام ۵: Tools → مشترکان خبرنامه (شماره موبایل‌ها).</li>
-        <li>بعد از گام ۶: کاربر ۲۵۲۲ موجودی ۵۰۰٬۰۰۰ تومان در کیف پول.</li>
-        <li>FluentCRM و Ultra Flow را باز کن و فقط سلامت داده را چک کن (مهاجرت جدا لازم نیست).</li>
+        <li>دوره‌ها ← لیست ultralearn_course</li>
+        <li>دوره‌ها ← تراکنش‌ها (<code>page=ultralearn-payments</code>)</li>
+        <li>پنل کاربر خریدار قدیمی ← دوره‌های من</li>
+        <li>منوی پشتیبانی ← تیکت‌ها</li>
+        <li>ابزارها ← مشترکان خبرنامه</li>
+        <li>کیف پول کاربر ۲۵۲۲</li>
       </ol>
     </div>
     <?php

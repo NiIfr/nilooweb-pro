@@ -210,7 +210,7 @@ function nasim_ajax_express_pay(): void
         nasim_express_json_error('پلن خرید معتبر نیست.');
     }
 
-    if ($course_id && 'nasim_course' === get_post_type($course_id)) {
+    if ($course_id && 'ultralearn_course' === get_post_type($course_id)) {
         $return_url = $return_url ?: (string) get_permalink($course_id);
     }
 

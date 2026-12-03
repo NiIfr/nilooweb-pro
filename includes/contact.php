@@ -131,7 +131,7 @@ add_action('admin_post_nopriv_nasim_contact', 'nasim_handle_contact');
 
 function nasim_contact_admin_menu(): void
 {
-    add_submenu_page('tools.php', 'پیام‌های فرم تماس', 'پیام‌های تماس', 'manage_options', 'nasim-contact-messages', 'nasim_render_contact_messages_page');
+    add_submenu_page('tools.php', 'پیام‌های فرم تماس', 'پیام‌های تماس', 'manage_options', 'ultralearn-contact-messages', 'nasim_render_contact_messages_page');
 }
 add_action('admin_menu', 'nasim_contact_admin_menu');
 

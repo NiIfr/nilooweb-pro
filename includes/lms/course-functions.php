@@ -253,7 +253,7 @@ function nasim_user_owned_courses($user_id = null) {
     }
 
     $posts = get_posts([
-        'post_type'      => 'nasim_course',
+        'post_type'      => 'ultralearn_course',
         'post_status'    => 'publish',
         'posts_per_page' => -1,
         'post__in'       => $ids,

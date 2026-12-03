@@ -203,7 +203,7 @@ function nasim_niloo_posts_seed_admin_menu(): void
         'سید مقالات نیلو',
         'سید مقالات نیلو',
         'manage_options',
-        'nasim-niloo-posts-seed',
+        'ultralearn-niloo-posts-seed',
         'nasim_niloo_render_posts_seed_page'
     );
 }

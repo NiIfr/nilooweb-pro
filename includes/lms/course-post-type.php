@@ -34,7 +34,7 @@ function nasim_register_course_post_type() {
 
     $args = apply_filters('nasim_course_post_type_registration', $args);
 
-    register_post_type('nasim_course', $args);
+    register_post_type('ultralearn_course', $args);
 
     add_rewrite_endpoint('learn', EP_PERMALINK);
 }
@@ -46,7 +46,7 @@ add_action('init', 'nasim_register_course_post_type');
  */
 function nasim_course_comments_open($open, $post_id)
 {
-    if ('nasim_course' === get_post_type($post_id)) {
+    if ('ultralearn_course' === get_post_type($post_id)) {
         return true;
     }
 
@@ -60,7 +60,7 @@ add_filter('comments_open', 'nasim_course_comments_open', 10, 2);
  */
 function nasim_is_course_player() {
 
-    return is_singular('nasim_course') && '' !== (string) get_query_var('learn');
+    return is_singular('ultralearn_course') && '' !== (string) get_query_var('learn');
 }
 
 

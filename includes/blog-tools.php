@@ -20,7 +20,7 @@ function nasim_blog_tools_render_meta_box($post): void
     $file_lb = (string) get_post_meta($post->ID, '_nasim_article_file_label', true);
     $course  = (int) get_post_meta($post->ID, '_nasim_article_course_id', true);
     $courses = get_posts([
-        'post_type'      => 'nasim_course',
+        'post_type'      => 'ultralearn_course',
         'post_status'    => 'publish',
         'posts_per_page' => 100,
         'orderby'        => 'title',

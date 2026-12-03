@@ -96,13 +96,13 @@ function nasim_find_user($identifier) {
 
 function nasim_access_page_url($args = []) {
 
-    return add_query_arg($args, admin_url('edit.php?post_type=nasim_course&page=nasim-access'));
+    return add_query_arg($args, admin_url('edit.php?post_type=ultralearn_course&page=ultralearn-access'));
 }
 
 
 function nasim_access_admin_menu() {
 
-    add_submenu_page('edit.php?post_type=nasim_course', __('مدیریت دسترسی', 'niloo-web'), __('مدیریت دسترسی', 'niloo-web'), 'edit_users', 'nasim-access', 'nasim_render_access_page');
+    add_submenu_page('edit.php?post_type=ultralearn_course', __('مدیریت دسترسی', 'niloo-web'), __('مدیریت دسترسی', 'niloo-web'), 'edit_users', 'ultralearn-access', 'nasim_render_access_page');
 }
 add_action('admin_menu', 'nasim_access_admin_menu');
 
@@ -117,7 +117,7 @@ function nasim_render_access_page() {
     // phpcs:enable
     $per_page    = 30;
     $plans       = nasim_get_plans();
-    $courses     = get_posts(['post_type' => 'nasim_course', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'title', 'order' => 'ASC']);
+    $courses     = get_posts(['post_type' => 'ultralearn_course', 'post_status' => 'publish', 'numberposts' => -1, 'orderby' => 'title', 'order' => 'ASC']);
     $course_list = wp_list_pluck($courses, 'post_title', 'ID');
 
     $user_query = new WP_User_Query([
@@ -201,8 +201,8 @@ function nasim_render_access_page() {
         <h2 style="margin-top:30px"><?php esc_html_e('کاربران دارای دسترسی', 'niloo-web'); ?></h2>
 
         <form method="get" style="margin-bottom:10px">
-            <input type="hidden" name="post_type" value="nasim_course">
-            <input type="hidden" name="page" value="nasim-access">
+            <input type="hidden" name="post_type" value="ultralearn_course">
+            <input type="hidden" name="page" value="ultralearn-access">
             <input type="search" name="s" value="<?php echo esc_attr($search); ?>" placeholder="<?php esc_attr_e('جستجوی کاربر...', 'niloo-web'); ?>">
             <?php submit_button(__('جستجو', 'niloo-web'), 'secondary', '', false); ?>
         </form>
@@ -319,7 +319,7 @@ function nasim_handle_grant_access() {
 
     if ('courses' === $type) {
         $course_ids = array_filter(array_map('absint', (array) ($_POST['nasim_courses'] ?? [])), function ($course_id) {
-            return 'nasim_course' === get_post_type($course_id);
+            return 'ultralearn_course' === get_post_type($course_id);
         });
 
         if (!$course_ids) {

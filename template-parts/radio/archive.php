@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
  */
 $contact_url = function_exists('nasim_default_page_url') ? nasim_default_page_url('contact', home_url('/contact/')) : home_url('/contact/');
 
-$capsule_post = get_page_by_path('capsule-ultra', OBJECT, 'nasim_course');
+$capsule_post = get_page_by_path('capsule-ultra', OBJECT, 'ultralearn_course');
 $capsule_url  = ($capsule_post instanceof WP_Post && 'publish' === $capsule_post->post_status)
     ? get_permalink($capsule_post->ID)
     : (function_exists('nasim_courses_listing_url') ? nasim_courses_listing_url() : home_url('/courses/'));

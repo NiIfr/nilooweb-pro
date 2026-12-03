@@ -13,7 +13,7 @@ function nasim_product_meta_boxes() {
         'nasim_product_details',
         __('جزئیات محصول دیجیتال', 'niloo-web'),
         'nasim_render_product_meta_box',
-        'nasim_product',
+        'ultralearn_product',
         'normal',
         'high'
     );
@@ -22,7 +22,7 @@ function nasim_product_meta_boxes() {
         'nasim_product_card',
         __('کارت فروشگاه: قیمت و آمار', 'niloo-web'),
         'nasim_render_product_card_meta_box',
-        'nasim_product',
+        'ultralearn_product',
         'normal',
         'high'
     );
@@ -206,7 +206,7 @@ function nasim_enqueue_product_admin_assets($hook) {
 
     $screen = get_current_screen();
 
-    if (!$screen || 'nasim_product' !== $screen->post_type) {
+    if (!$screen || 'ultralearn_product' !== $screen->post_type) {
         return;
     }
 

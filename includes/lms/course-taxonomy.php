@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
  */
 function nasim_register_course_taxonomy(): void
 {
-    register_taxonomy('nasim_course_cat', 'nasim_course', [
+    register_taxonomy('ultralearn_course_cat', 'ultralearn_course', [
         'labels' => [
             'name'          => __('دسته‌بندی دوره‌ها', 'niloo-web'),
             'singular_name' => __('دسته دوره', 'niloo-web'),
@@ -55,9 +55,9 @@ function nasim_ensure_course_categories(): array
 {
     $map = [];
     foreach (nasim_course_canonical_categories() as $slug => $name) {
-        $term = get_term_by('slug', $slug, 'nasim_course_cat');
+        $term = get_term_by('slug', $slug, 'ultralearn_course_cat');
         if (!$term) {
-            $created = wp_insert_term($name, 'nasim_course_cat', ['slug' => $slug]);
+            $created = wp_insert_term($name, 'ultralearn_course_cat', ['slug' => $slug]);
             if (!is_wp_error($created)) {
                 $map[$slug] = (int) $created['term_id'];
             }
@@ -120,6 +120,6 @@ function nasim_assign_course_categories(int $course_id, array $row = []): void
         }
     }
     if ($ids) {
-        wp_set_object_terms($course_id, $ids, 'nasim_course_cat', false);
+        wp_set_object_terms($course_id, $ids, 'ultralearn_course_cat', false);
     }
 }

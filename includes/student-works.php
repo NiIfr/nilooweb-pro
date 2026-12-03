@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
  */
 function nasim_register_student_work_post_type(): void
 {
-    register_post_type('nasim_student_work', [
+    register_post_type('ultralearn_student_work', [
         'labels' => [
             'name'          => __('نمونه‌کار دانشجویان', 'niloo-web'),
             'singular_name' => __('نمونه‌کار دانشجو', 'niloo-web'),
@@ -41,7 +41,7 @@ add_action('init', 'nasim_student_work_maybe_flush', 99);
 
 function nasim_student_work_add_meta_box(): void
 {
-    add_meta_box('nasim_student_work_details', __('جزئیات نمونه‌کار', 'niloo-web'), 'nasim_student_work_render_meta_box', 'nasim_student_work', 'side');
+    add_meta_box('nasim_student_work_details', __('جزئیات نمونه‌کار', 'niloo-web'), 'nasim_student_work_render_meta_box', 'ultralearn_student_work', 'side');
 }
 add_action('add_meta_boxes', 'nasim_student_work_add_meta_box');
 
@@ -52,7 +52,7 @@ function nasim_student_work_render_meta_box($post): void
     $course_id = (int) get_post_meta($post->ID, '_nasim_work_course_id', true);
     $site_url  = (string) get_post_meta($post->ID, '_nasim_work_url', true);
     $courses   = get_posts([
-        'post_type'      => 'nasim_course',
+        'post_type'      => 'ultralearn_course',
         'post_status'    => 'publish',
         'posts_per_page' => 100,
         'orderby'        => 'title',
@@ -105,7 +105,7 @@ add_action('save_post_nasim_student_work', 'nasim_student_work_save_meta');
 
 function nasim_student_works_url(): string
 {
-    $link = get_post_type_archive_link('nasim_student_work');
+    $link = get_post_type_archive_link('ultralearn_student_work');
 
     return $link ?: home_url('/student-works/');
 }
@@ -116,7 +116,7 @@ function nasim_student_works_url(): string
 function nasim_get_student_works(int $limit = 9): array
 {
     return get_posts([
-        'post_type'      => 'nasim_student_work',
+        'post_type'      => 'ultralearn_student_work',
         'post_status'    => 'publish',
         'posts_per_page' => $limit,
         'orderby'        => ['menu_order' => 'ASC', 'date' => 'DESC'],

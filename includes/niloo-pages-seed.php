@@ -191,7 +191,7 @@ function nasim_niloo_page_blocks_courses(): array
 {
     $archive = function_exists('nasim_courses_listing_url') ? nasim_courses_listing_url() : home_url('/courses/');
     $courses = get_posts([
-        'post_type'      => 'nasim_course',
+        'post_type'      => 'ultralearn_course',
         'post_status'    => 'publish',
         'posts_per_page' => 12,
         'orderby'        => ['menu_order' => 'ASC', 'date' => 'DESC'],
@@ -322,7 +322,7 @@ function nasim_niloo_pages_seed_admin_menu(): void
         'سید برگه‌های نیلو',
         'سید برگه‌های نیلو',
         'manage_options',
-        'nasim-niloo-pages-seed',
+        'ultralearn-niloo-pages-seed',
         static function () {
             if (!current_user_can('manage_options')) {
                 return;

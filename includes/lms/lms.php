@@ -7,7 +7,7 @@ if(!defined('ABSPATH')) exit;
 /**
  * Bump when rewrite rules (courses, learn endpoint, subscription page) change
  */
-define('NASIM_LMS_REWRITE_VERSION', '2');
+define('NASIM_LMS_REWRITE_VERSION', '3');
 
 
 /**

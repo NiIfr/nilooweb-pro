@@ -16,7 +16,7 @@ while (have_posts()) :
   <main class="container-wide course-page product-page">
     <div class="lms-breadcrumb">
       <a href="<?php echo esc_url(home_url('/')); ?>">خانه</a><span>／</span>
-      <a href="<?php echo esc_url(get_post_type_archive_link('nasim_product')); ?>">محصولات</a><span>／</span>
+      <a href="<?php echo esc_url(get_post_type_archive_link('ultralearn_product')); ?>">محصولات</a><span>／</span>
       <span><?php the_title(); ?></span>
     </div>
 

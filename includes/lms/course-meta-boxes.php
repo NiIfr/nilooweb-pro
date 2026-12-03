@@ -9,8 +9,8 @@ if(!defined('ABSPATH')) exit;
  */
 function nasim_add_course_meta_boxes() {
 
-    add_meta_box('nasim_course_curriculum', __('سرفصل‌های دوره', 'niloo-web'), 'nasim_render_curriculum_meta_box', 'nasim_course', 'normal', 'high');
-    add_meta_box('nasim_course_details', __('جزئیات دوره', 'niloo-web'), 'nasim_render_course_details_meta_box', 'nasim_course', 'side');
+    add_meta_box('nasim_course_curriculum', __('سرفصل‌های دوره', 'niloo-web'), 'nasim_render_curriculum_meta_box', 'ultralearn_course', 'normal', 'high');
+    add_meta_box('nasim_course_details', __('جزئیات دوره', 'niloo-web'), 'nasim_render_course_details_meta_box', 'ultralearn_course', 'side');
 }
 add_action('add_meta_boxes', 'nasim_add_course_meta_boxes');
 
@@ -397,7 +397,7 @@ function nasim_course_sync_purchase_plan($course_id, $price) {
         return 0;
     }
 
-    if ($plan_id && 'nasim_plan' !== get_post_type($plan_id)) {
+    if ($plan_id && 'ultralearn_plan' !== get_post_type($plan_id)) {
         $plan_id = 0;
     }
 
@@ -406,7 +406,7 @@ function nasim_course_sync_purchase_plan($course_id, $price) {
     }
 
     $postarr = [
-        'post_type'   => 'nasim_plan',
+        'post_type'   => 'ultralearn_plan',
         'post_status' => 'publish',
         'post_title'  => $course->post_title,
     ];
@@ -444,7 +444,7 @@ function nasim_course_admin_assets($hook) {
 
     $screen = get_current_screen();
 
-    if (!in_array($hook, ['post.php', 'post-new.php'], true) || !$screen || 'nasim_course' !== $screen->post_type) {
+    if (!in_array($hook, ['post.php', 'post-new.php'], true) || !$screen || 'ultralearn_course' !== $screen->post_type) {
         return;
     }
 

@@ -4,7 +4,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 
-$ultra_web_post = get_page_by_path('ultra-web', OBJECT, 'nasim_course');
+$ultra_web_post = get_page_by_path('ultra-web', OBJECT, 'ultralearn_course');
 $ultra_web_url  = ($ultra_web_post instanceof WP_Post)
     ? get_permalink($ultra_web_post->ID)
     : (function_exists('nasim_courses_archive_url') ? nasim_courses_archive_url() : home_url('/courses/'));
@@ -12,7 +12,7 @@ $ultra_web_url  = ($ultra_web_post instanceof WP_Post)
 $success_url = function_exists('nasim_page_url') ? nasim_page_url('success') : home_url('/success/');
 
 $wp_testimonials = get_posts([
-    'post_type'      => 'nasim_testimonial',
+    'post_type'      => 'ultralearn_testimonial',
     'post_status'    => 'publish',
     'posts_per_page' => max(1, min(12, (int) (nasim_mod('testimonials_count') ?: 3))),
     'orderby'        => ['menu_order' => 'ASC', 'date' => 'DESC'],

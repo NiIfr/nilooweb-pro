@@ -98,7 +98,7 @@ function nasim_get_product_by_slug($slug) {
     }
 
     $posts = get_posts([
-        'post_type'      => 'nasim_product',
+        'post_type'      => 'ultralearn_product',
         'post_status'    => 'publish',
         'posts_per_page' => 1,
         'meta_key'       => '_nasim_product_slug',

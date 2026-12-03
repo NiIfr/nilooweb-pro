@@ -15,11 +15,11 @@ function nasim_woo_import_admin_menu(): void
     }
 
     add_submenu_page(
-        'edit.php?post_type=nasim_course',
+        'edit.php?post_type=ultralearn_course',
         'ایمپورت از ووکامرس',
         'ایمپورت ووکامرس',
         'manage_options',
-        'nasim-woo-import',
+        'ultralearn-woo-import',
         'nasim_render_woo_import_page'
     );
 }
@@ -53,7 +53,7 @@ function nasim_woo_import_product(int $product_id, bool $create_plan = true)
     }
 
     $existing = get_posts([
-        'post_type'      => 'nasim_course',
+        'post_type'      => 'ultralearn_course',
         'post_status'    => 'any',
         'posts_per_page' => 1,
         'meta_key'       => '_nasim_wc_product_id',
@@ -62,7 +62,7 @@ function nasim_woo_import_product(int $product_id, bool $create_plan = true)
     ]);
 
     $postarr = [
-        'post_type'    => 'nasim_course',
+        'post_type'    => 'ultralearn_course',
         'post_status'  => $product->get_status() === 'publish' ? 'publish' : 'draft',
         'post_title'   => $product->get_name(),
         'post_content' => $product->get_description(),
@@ -112,9 +112,9 @@ function nasim_woo_import_product(int $product_id, bool $create_plan = true)
 
     if ($create_plan && $price > 0 && 'purchase' === $existing_access) {
         $plan_id = (int) get_post_meta($course_id, '_nasim_linked_plan_id', true);
-        if (!$plan_id || 'nasim_plan' !== get_post_type($plan_id)) {
+        if (!$plan_id || 'ultralearn_plan' !== get_post_type($plan_id)) {
             $plan_id = wp_insert_post([
-                'post_type'   => 'nasim_plan',
+                'post_type'   => 'ultralearn_plan',
                 'post_status' => 'publish',
                 'post_title'  => 'خرید دوره: ' . $product->get_name(),
             ], true);

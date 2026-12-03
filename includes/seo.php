@@ -18,10 +18,10 @@ if (!defined('ABSPATH')) {
  */
 function nasim_seo_hubs() {
 
-    $products = nasim_store_enabled() ? (get_post_type_archive_link('nasim_product') ?: home_url('/products/')) : '';
+    $products = nasim_store_enabled() ? (get_post_type_archive_link('ultralearn_product') ?: home_url('/products/')) : '';
     $courses  = function_exists('nasim_courses_listing_url')
         ? nasim_courses_listing_url()
-        : (get_post_type_archive_link('nasim_course') ?: home_url('/courses/'));
+        : (get_post_type_archive_link('ultralearn_course') ?: home_url('/courses/'));
     $contact  = nasim_seo_contact_url();
     $about    = home_url('/about/');
     $blog     = nasim_blog_url();
@@ -336,7 +336,7 @@ function nasim_seo_run_migrations() {
 
     // Fix product title typo "انشار" → "انتشار" when present.
     $typo_products = get_posts([
-        'post_type'      => 'nasim_product',
+        'post_type'      => 'ultralearn_product',
         'post_status'    => 'publish',
         'posts_per_page' => 20,
         's'              => 'انشار',
@@ -395,9 +395,9 @@ function nasim_seo_meta_description() {
             : 'آموزش طراحی سایت و کسب درآمد به زبان ساده — آکادمی نیلوفر وفایی.';
     } elseif (is_singular('post')) {
         $description = has_excerpt() ? get_the_excerpt() : wp_trim_words(wp_strip_all_tags(get_post_field('post_content')), 28, '…');
-    } elseif (is_post_type_archive('nasim_product')) {
+    } elseif (is_post_type_archive('ultralearn_product')) {
         $description = 'فروشگاه افزونه‌ها و ابزارهای وردپرس؛ راهکارهای آماده برای فروش، سرعت و اتوماسیون.';
-    } elseif (is_post_type_archive('nasim_course') || (function_exists('nasim_courses_listing_url') && is_page())) {
+    } elseif (is_post_type_archive('ultralearn_course') || (function_exists('nasim_courses_listing_url') && is_page())) {
         $description = 'دوره‌های آموزش طراحی سایت از پایه تا پروژه واقعی — آکادمی نیلوفر وفایی.';
     } elseif (is_home() || nasim_is_blog_route()) {
         $description = 'مقالات آموزش طراحی سایت، وردپرس و رادیو نیل — آکادمی نیلوفر وفایی.';
@@ -428,11 +428,11 @@ function nasim_seo_rank_math_description($description) {
             : 'آموزش طراحی سایت و کسب درآمد به زبان ساده — آکادمی نیلوفر وفایی.';
     }
 
-    if (is_post_type_archive('nasim_product')) {
+    if (is_post_type_archive('ultralearn_product')) {
         return 'فروشگاه افزونه‌ها و ابزارهای وردپرس؛ راهکارهای آماده برای فروش، سرعت و اتوماسیون.';
     }
 
-    if (is_post_type_archive('nasim_course')) {
+    if (is_post_type_archive('ultralearn_course')) {
         return 'دوره‌ها و آموزش‌های عملی وردپرس، بهینه‌سازی سرعت و توسعه.';
     }
 
@@ -630,16 +630,16 @@ function nasim_seo_breadcrumb_items() {
             $items[] = ['name' => $cat->name, 'url' => get_category_link($cat)];
         }
         $items[] = ['name' => get_the_title(), 'url' => get_permalink()];
-    } elseif (is_singular('nasim_product')) {
-        $items[] = ['name' => 'افزونه‌ها', 'url' => get_post_type_archive_link('nasim_product')];
+    } elseif (is_singular('ultralearn_product')) {
+        $items[] = ['name' => 'افزونه‌ها', 'url' => get_post_type_archive_link('ultralearn_product')];
         $items[] = ['name' => get_the_title(), 'url' => get_permalink()];
-    } elseif (is_singular('nasim_course')) {
-        $items[] = ['name' => 'دوره‌ها', 'url' => get_post_type_archive_link('nasim_course')];
+    } elseif (is_singular('ultralearn_course')) {
+        $items[] = ['name' => 'دوره‌ها', 'url' => get_post_type_archive_link('ultralearn_course')];
         $items[] = ['name' => get_the_title(), 'url' => get_permalink()];
-    } elseif (is_post_type_archive('nasim_product')) {
-        $items[] = ['name' => 'افزونه‌ها', 'url' => get_post_type_archive_link('nasim_product')];
-    } elseif (is_post_type_archive('nasim_course')) {
-        $items[] = ['name' => 'دوره‌ها', 'url' => get_post_type_archive_link('nasim_course')];
+    } elseif (is_post_type_archive('ultralearn_product')) {
+        $items[] = ['name' => 'افزونه‌ها', 'url' => get_post_type_archive_link('ultralearn_product')];
+    } elseif (is_post_type_archive('ultralearn_course')) {
+        $items[] = ['name' => 'دوره‌ها', 'url' => get_post_type_archive_link('ultralearn_course')];
     } elseif (is_home() || nasim_is_blog_route()) {
         $items[] = ['name' => nasim_mod('articles_eyebrow') ?: 'مقالات', 'url' => nasim_blog_url()];
     } elseif (is_page() && !is_front_page()) {
@@ -802,7 +802,7 @@ function nasim_seo_share_links($post_id = 0) {
  */
 function nasim_seo_preload_featured_image() {
 
-    if (!is_singular(['post', 'nasim_product', 'nasim_course']) || !has_post_thumbnail()) {
+    if (!is_singular(['post', 'ultralearn_product', 'ultralearn_course']) || !has_post_thumbnail()) {
         return;
     }
 

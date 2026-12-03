@@ -31,7 +31,7 @@ function nasim_ticket_max_upload_bytes() {
 function nasim_ticket_upload_dir() {
 
     $uploads = wp_upload_dir(null, false);
-    $dir     = trailingslashit($uploads['basedir']) . 'nasim-tickets';
+    $dir     = trailingslashit($uploads['basedir']) . 'ultralearn-tickets';
 
     if (!is_dir($dir)) {
         wp_mkdir_p($dir);

@@ -14,7 +14,7 @@ function nasim_ajax_lesson_action() {
     $course_id = absint($_POST['course_id'] ?? 0);
     $lesson_id = sanitize_key(wp_unslash($_POST['lesson_id'] ?? ''));
     $type      = sanitize_key(wp_unslash($_POST['type'] ?? ''));
-    $lesson    = 'nasim_course' === get_post_type($course_id) ? nasim_find_lesson($course_id, $lesson_id) : null;
+    $lesson    = 'ultralearn_course' === get_post_type($course_id) ? nasim_find_lesson($course_id, $lesson_id) : null;
 
     if (!$lesson) {
         wp_send_json_error(['message' => 'درس پیدا نشد.'], 404);

@@ -13,14 +13,14 @@ $blog_url     = function_exists('nasim_blog_url') ? nasim_blog_url() : home_url(
 $radio_url   = function_exists('nasim_radio_url') ? nasim_radio_url() : home_url('/blog/');
 $about_url    = function_exists('nasim_default_page_url') ? nasim_default_page_url('about', home_url('/about/')) : home_url('/about/');
 $contact_url  = function_exists('nasim_default_page_url') ? nasim_default_page_url('contact', home_url('/contact/')) : home_url('/contact/');
-$bundles_url  = get_post_type_archive_link('nasim_bundle') ?: home_url('/bundles/');
+$bundles_url  = get_post_type_archive_link('ultralearn_bundle') ?: home_url('/bundles/');
 
 $site_name    = get_bloginfo('name') ?: 'نیلوفر وفایی';
 $site_tagline = get_bloginfo('description') ?: 'آکادمی طراحی سایت';
 
 // Active navigation detection
 $is_home_nav    = is_front_page();
-$is_courses_nav = is_page('courses') || is_page_template('page-courses.php') || is_post_type_archive('nasim_course') || is_singular('nasim_course') || is_tax('nasim_course_cat') || is_post_type_archive('nasim_bundle') || is_singular('nasim_bundle');
+$is_courses_nav = is_page('courses') || is_page_template('page-courses.php') || is_post_type_archive('ultralearn_course') || is_singular('ultralearn_course') || is_tax('ultralearn_course_cat') || is_post_type_archive('ultralearn_bundle') || is_singular('ultralearn_bundle');
 $radio_slug     = nasim_mod('radio_cat') ?: 'radionil';
 $is_radio_nav   = is_category($radio_slug) || (is_singular('post') && has_category($radio_slug));
 $is_blog_nav    = !$is_radio_nav && function_exists('nasim_is_blog_context') && nasim_is_blog_context();
@@ -40,7 +40,7 @@ $mob_cls = static function (bool $active): string {
 
 // Dynamic courses for Mega Menu & Mobile Drawer (grouped into paid vs free)
 $mega_courses = get_posts([
-    'post_type'      => 'nasim_course',
+    'post_type'      => 'ultralearn_course',
     'post_status'    => 'publish',
     'posts_per_page' => 12,
     'orderby'        => ['menu_order' => 'ASC', 'date' => 'DESC'],
@@ -59,7 +59,7 @@ foreach ($mega_courses as $mc) {
 $mega_paid_col1 = array_slice($mega_paid, 0, 3);
 $mega_paid_col2 = array_slice($mega_paid, 3, 3);
 $mega_free_col  = array_slice($mega_free, 0, 3);
-$has_bundles    = !empty(get_posts(['post_type' => 'nasim_bundle', 'post_status' => 'publish', 'posts_per_page' => 1, 'fields' => 'ids', 'no_found_rows' => true]));
+$has_bundles    = !empty(get_posts(['post_type' => 'ultralearn_bundle', 'post_status' => 'publish', 'posts_per_page' => 1, 'fields' => 'ids', 'no_found_rows' => true]));
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo esc_attr(get_bloginfo('language')); ?>" dir="rtl">
@@ -198,7 +198,7 @@ $has_bundles    = !empty(get_posts(['post_type' => 'nasim_bundle', 'post_status'
           <?php endif; ?>
         </div>
 
-        <a href="<?php echo esc_url(function_exists('nasim_tv_url') ? nasim_tv_url() : home_url('/tv/')); ?>" class="<?php echo esc_attr($nav_cls(function_exists('is_post_type_archive') && (is_post_type_archive('nasim_tv') || is_singular('nasim_tv')))); ?>">تلویزیون</a>
+        <a href="<?php echo esc_url(function_exists('nasim_tv_url') ? nasim_tv_url() : home_url('/tv/')); ?>" class="<?php echo esc_attr($nav_cls(function_exists('is_post_type_archive') && (is_post_type_archive('ultralearn_tv') || is_singular('ultralearn_tv')))); ?>">تلویزیون</a>
         <a href="<?php echo esc_url($radio_url); ?>" class="<?php echo esc_attr($nav_cls($is_radio_nav)); ?>">رادیو نیل</a>
         <a href="<?php echo esc_url($blog_url); ?>" class="<?php echo esc_attr($nav_cls($is_blog_nav)); ?>">مقالات</a>
         <a href="<?php echo esc_url($about_url); ?>" class="<?php echo esc_attr($nav_cls($is_about_nav)); ?>">درباره نیلوفر</a>
@@ -306,10 +306,10 @@ $has_bundles    = !empty(get_posts(['post_type' => 'nasim_bundle', 'post_status'
         <?php else : ?>
         <a href="<?php echo esc_url($courses_url); ?>" class="<?php echo esc_attr($mob_cls($is_courses_nav)); ?>">دوره‌ها</a>
         <?php endif; ?>
-        <a href="<?php echo esc_url(function_exists('nasim_tv_url') ? nasim_tv_url() : home_url('/tv/')); ?>" class="<?php echo esc_attr($mob_cls(is_post_type_archive('nasim_tv') || is_singular('nasim_tv'))); ?>">تلویزیون</a>
+        <a href="<?php echo esc_url(function_exists('nasim_tv_url') ? nasim_tv_url() : home_url('/tv/')); ?>" class="<?php echo esc_attr($mob_cls(is_post_type_archive('ultralearn_tv') || is_singular('ultralearn_tv'))); ?>">تلویزیون</a>
         <a href="<?php echo esc_url($radio_url); ?>" class="<?php echo esc_attr($mob_cls($is_radio_nav)); ?>">رادیو نیل</a>
         <a href="<?php echo esc_url($blog_url); ?>" class="<?php echo esc_attr($mob_cls($is_blog_nav)); ?>">مقالات</a>
-        <a href="<?php echo esc_url(function_exists('nasim_student_works_url') ? nasim_student_works_url() : home_url('/student-works/')); ?>" class="<?php echo esc_attr($mob_cls(is_post_type_archive('nasim_student_work') || is_singular('nasim_student_work'))); ?>">نمونه‌کارها</a>
+        <a href="<?php echo esc_url(function_exists('nasim_student_works_url') ? nasim_student_works_url() : home_url('/student-works/')); ?>" class="<?php echo esc_attr($mob_cls(is_post_type_archive('ultralearn_student_work') || is_singular('ultralearn_student_work'))); ?>">نمونه‌کارها</a>
         <a href="<?php echo esc_url($about_url); ?>" class="<?php echo esc_attr($mob_cls($is_about_nav)); ?>">درباره نیلوفر</a>
         <a href="<?php echo esc_url($contact_url); ?>" class="<?php echo esc_attr($mob_cls($is_contact_nav)); ?>">تماس</a>
 

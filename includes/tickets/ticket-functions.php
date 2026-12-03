@@ -209,7 +209,7 @@ function nasim_create_ticket($user_id, array $data, array $attachment = []) {
         $priority = 'normal';
     }
 
-    if ($product_id && 'nasim_product' !== get_post_type($product_id)) {
+    if ($product_id && 'ultralearn_product' !== get_post_type($product_id)) {
         $product_id = 0;
     }
 
@@ -387,7 +387,7 @@ function nasim_ticket_new_url($product_id = 0) {
 
 function nasim_ticket_admin_url($ticket_id = 0) {
 
-    $args = ['page' => 'nasim-tickets'];
+    $args = ['page' => 'ultralearn-tickets'];
 
     if ($ticket_id) {
         $args['ticket'] = (int) $ticket_id;
