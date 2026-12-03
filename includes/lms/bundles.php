@@ -22,7 +22,7 @@ define('NASIM_BUNDLE_REWRITE_VERSION', '1');
 
 function nasim_register_bundle_post_type()
 {
-    register_post_type('nasim_bundle', [
+    register_post_type('ultralearn_bundle', [
         'labels' => [
             'name'               => __('پکیج‌ها', 'niloo-web'),
             'singular_name'      => __('پکیج', 'niloo-web'),
@@ -38,7 +38,7 @@ function nasim_register_bundle_post_type()
         ],
         'public'       => true,
         'show_ui'      => true,
-        'show_in_menu' => 'edit.php?post_type=nasim_course',
+        'show_in_menu' => 'edit.php?post_type=ultralearn_course',
         'has_archive'  => 'bundles',
         'rewrite'      => ['slug' => 'bundle', 'with_front' => false],
         'supports'     => ['title', 'editor', 'thumbnail', 'excerpt', 'page-attributes'],
@@ -75,7 +75,7 @@ function nasim_bundle_course_ids($bundle_id)
     $ids = is_array($ids) ? array_values(array_unique(array_filter(array_map('absint', $ids)))) : [];
 
     return array_values(array_filter($ids, static function ($id) {
-        return 'nasim_course' === get_post_type($id);
+        return 'ultralearn_course' === get_post_type($id);
     }));
 }
 
@@ -94,7 +94,7 @@ function nasim_bundle_courses($bundle_id)
     }
 
     return get_posts([
-        'post_type'      => 'nasim_course',
+        'post_type'      => 'ultralearn_course',
         'post_status'    => 'publish',
         'post__in'       => $ids,
         'orderby'        => 'post__in',
@@ -275,7 +275,7 @@ function nasim_user_owns_bundle($bundle_id, $user_id = null)
 function nasim_bundles_for_course($course_id)
 {
     $bundles = get_posts([
-        'post_type'      => 'nasim_bundle',
+        'post_type'      => 'ultralearn_bundle',
         'post_status'    => 'publish',
         'posts_per_page' => 20,
         'orderby'        => ['menu_order' => 'ASC', 'date' => 'DESC'],
@@ -296,7 +296,7 @@ function nasim_bundles_for_course($course_id)
 function nasim_get_bundles($limit = -1, $featured_only = false)
 {
     $args = [
-        'post_type'      => 'nasim_bundle',
+        'post_type'      => 'ultralearn_bundle',
         'post_status'    => 'publish',
         'posts_per_page' => $limit,
         'orderby'        => ['menu_order' => 'ASC', 'date' => 'DESC'],
@@ -314,7 +314,7 @@ function nasim_get_bundles($limit = -1, $featured_only = false)
 
 function nasim_bundles_archive_url()
 {
-    return (string) (get_post_type_archive_link('nasim_bundle') ?: home_url('/bundles/'));
+    return (string) (get_post_type_archive_link('ultralearn_bundle') ?: home_url('/bundles/'));
 }
 
 
@@ -329,19 +329,19 @@ function nasim_bundle_sync_plan($bundle_id)
 {
     $bundle = get_post($bundle_id);
 
-    if (!$bundle || 'nasim_bundle' !== $bundle->post_type) {
+    if (!$bundle || 'ultralearn_bundle' !== $bundle->post_type) {
         return 0;
     }
 
     $plan_id = (int) get_post_meta($bundle_id, '_nasim_linked_plan_id', true);
     $status  = 'publish' === $bundle->post_status ? 'publish' : 'draft';
     $postarr = [
-        'post_type'   => 'nasim_plan',
+        'post_type'   => 'ultralearn_plan',
         'post_status' => $status,
         'post_title'  => 0 === mb_strpos($bundle->post_title, 'پکیج') ? $bundle->post_title : 'پکیج: ' . $bundle->post_title,
     ];
 
-    if ($plan_id && 'nasim_plan' === get_post_type($plan_id)) {
+    if ($plan_id && 'ultralearn_plan' === get_post_type($plan_id)) {
         $postarr['ID'] = $plan_id;
         wp_update_post(wp_slash($postarr));
     } else {
@@ -371,13 +371,13 @@ function nasim_bundle_sync_plan($bundle_id)
  */
 function nasim_bundle_status_transition($new_status, $old_status, $post)
 {
-    if ('nasim_bundle' !== $post->post_type || $new_status === $old_status) {
+    if ('ultralearn_bundle' !== $post->post_type || $new_status === $old_status) {
         return;
     }
 
     $plan_id = (int) get_post_meta($post->ID, '_nasim_linked_plan_id', true);
 
-    if ($plan_id && 'nasim_plan' === get_post_type($plan_id)) {
+    if ($plan_id && 'ultralearn_plan' === get_post_type($plan_id)) {
         wp_update_post(['ID' => $plan_id, 'post_status' => 'publish' === $new_status ? 'publish' : 'draft']);
     }
 }
@@ -390,7 +390,7 @@ add_action('transition_post_status', 'nasim_bundle_status_transition', 10, 3);
 
 function nasim_bundle_meta_boxes()
 {
-    add_meta_box('nasim_bundle_details', __('دوره‌ها و قیمت پکیج', 'niloo-web'), 'nasim_render_bundle_meta_box', 'nasim_bundle', 'normal', 'high');
+    add_meta_box('nasim_bundle_details', __('دوره‌ها و قیمت پکیج', 'niloo-web'), 'nasim_render_bundle_meta_box', 'ultralearn_bundle', 'normal', 'high');
 }
 add_action('add_meta_boxes', 'nasim_bundle_meta_boxes');
 
@@ -399,7 +399,7 @@ function nasim_render_bundle_meta_box($post)
 {
     $selected = nasim_bundle_course_ids($post->ID);
     $courses  = get_posts([
-        'post_type'      => 'nasim_course',
+        'post_type'      => 'ultralearn_course',
         'post_status'    => ['publish', 'draft', 'private'],
         'posts_per_page' => -1,
         'orderby'        => 'title',
@@ -573,7 +573,7 @@ function nasim_save_bundle_meta($post_id)
     }
 
     $courses = array_values(array_unique(array_filter(array_map('absint', (array) ($_POST['nasim_bundle_courses'] ?? [])), static function ($id) {
-        return 'nasim_course' === get_post_type($id);
+        return 'ultralearn_course' === get_post_type($id);
     })));
 
     $extra_titles = (array) wp_unslash($_POST['nasim_bundle_extra_title'] ?? []);
@@ -648,7 +648,7 @@ add_action('manage_nasim_bundle_posts_custom_column', 'nasim_bundle_column_conte
  */
 function nasim_hide_bundle_plans_in_admin($query)
 {
-    if (!is_admin() || !$query->is_main_query() || 'nasim_plan' !== $query->get('post_type')) {
+    if (!is_admin() || !$query->is_main_query() || 'ultralearn_plan' !== $query->get('post_type')) {
         return;
     }
 
@@ -698,7 +698,7 @@ function nasim_fulfill_bundle_plan($user_id, $plan_id)
 
 function nasim_bundle_document_title($parts)
 {
-    if (is_post_type_archive('nasim_bundle')) {
+    if (is_post_type_archive('ultralearn_bundle')) {
         $parts['title'] = 'پکیج‌های آموزشی';
     }
 
@@ -709,7 +709,7 @@ add_filter('document_title_parts', 'nasim_bundle_document_title');
 
 function nasim_bundle_archive_query($query)
 {
-    if (!is_admin() && $query->is_main_query() && $query->is_post_type_archive('nasim_bundle')) {
+    if (!is_admin() && $query->is_main_query() && $query->is_post_type_archive('ultralearn_bundle')) {
         $query->set('posts_per_page', 24);
         $query->set('orderby', ['menu_order' => 'ASC', 'date' => 'DESC']);
     }
@@ -722,7 +722,7 @@ add_action('pre_get_posts', 'nasim_bundle_archive_query');
  */
 function nasim_bundle_schema()
 {
-    if (!is_singular('nasim_bundle')) {
+    if (!is_singular('ultralearn_bundle')) {
         return;
     }
 

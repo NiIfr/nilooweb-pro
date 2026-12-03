@@ -10,20 +10,20 @@ if(!defined('ABSPATH')) exit;
 function nasim_store_admin_menu() {
 
     add_submenu_page(
-        'edit.php?post_type=nasim_product',
+        'edit.php?post_type=ultralearn_product',
         __('لایسنس‌ها', 'niloo-web'),
         __('لایسنس‌ها', 'niloo-web'),
         'manage_options',
-        'nasim-licenses',
+        'ultralearn-licenses',
         'nasim_render_licenses_page'
     );
 
     add_submenu_page(
-        'edit.php?post_type=nasim_product',
+        'edit.php?post_type=ultralearn_product',
         __('راهنمای اتصال لایسنس', 'niloo-web'),
         __('راهنمای اتصال', 'niloo-web'),
         'manage_options',
-        'nasim-license-guide',
+        'ultralearn-license-guide',
         'nasim_render_license_guide_page'
     );
 }
@@ -113,8 +113,8 @@ function nasim_handle_admin_license_actions() {
     }
 
     wp_safe_redirect(add_query_arg([
-        'post_type' => 'nasim_product',
-        'page'      => 'nasim-licenses',
+        'post_type' => 'ultralearn_product',
+        'page'      => 'ultralearn-licenses',
         'updated'   => 1,
     ], admin_url('edit.php')));
     exit;
@@ -129,7 +129,7 @@ function nasim_render_licenses_page() {
     $search = sanitize_text_field(wp_unslash($_GET['s'] ?? ''));
     // phpcs:enable
     $result = nasim_get_licenses($page, 30, $search);
-    $base   = admin_url('edit.php?post_type=nasim_product&page=nasim-licenses');
+    $base   = admin_url('edit.php?post_type=ultralearn_product&page=ultralearn-licenses');
     ?>
     <div class="wrap">
         <h1><?php esc_html_e('لایسنس‌ها', 'niloo-web'); ?></h1>
@@ -140,7 +140,7 @@ function nasim_render_licenses_page() {
         <?php endif; ?>
 
         <form method="get" style="margin:16px 0">
-            <input type="hidden" name="post_type" value="nasim_product">
+            <input type="hidden" name="post_type" value="ultralearn_product">
             <input type="hidden" name="page" value="nasim-licenses">
             <input type="search" name="s" value="<?php echo esc_attr($search); ?>" placeholder="<?php esc_attr_e('جستجو کلید یا کاربر…', 'niloo-web'); ?>">
             <?php submit_button(__('جستجو', 'niloo-web'), 'secondary', '', false); ?>

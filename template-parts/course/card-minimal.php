@@ -53,7 +53,7 @@ if (!$is_free) {
     }
 }
 
-$terms     = wp_get_post_terms($cid, 'nasim_course_cat', ['fields' => 'slugs']);
+$terms     = wp_get_post_terms($cid, 'ultralearn_course_cat', ['fields' => 'slugs']);
 $cat_slugs = is_array($terms) ? implode(',', $terms) : '';
 ?>
 <a href="<?php echo esc_url($url); ?>"

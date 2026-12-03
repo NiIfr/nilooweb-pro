@@ -25,7 +25,7 @@ function nasim_handle_download_product() {
 
     check_admin_referer('nasim_download_product_' . $product_id);
 
-    if (!$product_id || 'nasim_product' !== get_post_type($product_id) || 'publish' !== get_post_status($product_id)) {
+    if (!$product_id || 'ultralearn_product' !== get_post_type($product_id) || 'publish' !== get_post_status($product_id)) {
         wp_die('محصول پیدا نشد.', 'خطا', ['response' => 404]);
     }
 

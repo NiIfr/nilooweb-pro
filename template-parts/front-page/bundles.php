@@ -19,7 +19,7 @@ if ($picked) {
     $bundles = [];
     foreach ($picked as $bundle_id) {
         $bundle_post = get_post($bundle_id);
-        if ($bundle_post instanceof WP_Post && 'nasim_bundle' === $bundle_post->post_type && 'publish' === $bundle_post->post_status) {
+        if ($bundle_post instanceof WP_Post && 'ultralearn_bundle' === $bundle_post->post_type && 'publish' === $bundle_post->post_status) {
             $bundles[] = $bundle_post;
         }
     }

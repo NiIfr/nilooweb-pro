@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
  */
 function nasim_register_tv_post_type(): void
 {
-    register_post_type('nasim_tv', [
+    register_post_type('ultralearn_tv', [
         'labels' => [
             'name'          => __('تلویزیون آموزشی', 'niloo-web'),
             'singular_name' => __('ویدیو آموزشی', 'niloo-web'),
@@ -43,7 +43,7 @@ add_action('init', 'nasim_tv_maybe_flush_rewrites', 99);
 
 function nasim_tv_add_meta_box(): void
 {
-    add_meta_box('nasim_tv_media', __('فایل ویدیو', 'niloo-web'), 'nasim_tv_render_meta_box', 'nasim_tv', 'side');
+    add_meta_box('nasim_tv_media', __('فایل ویدیو', 'niloo-web'), 'nasim_tv_render_meta_box', 'ultralearn_tv', 'side');
 }
 add_action('add_meta_boxes', 'nasim_tv_add_meta_box');
 
@@ -109,7 +109,7 @@ function nasim_tv_admin_scripts($hook): void
         return;
     }
     $screen = function_exists('get_current_screen') ? get_current_screen() : null;
-    if (!$screen || 'nasim_tv' !== $screen->post_type) {
+    if (!$screen || 'ultralearn_tv' !== $screen->post_type) {
         return;
     }
     wp_enqueue_media();
@@ -131,7 +131,7 @@ function nasim_tv_meta($post_id = 0): array
 
 function nasim_tv_url(): string
 {
-    $link = get_post_type_archive_link('nasim_tv');
+    $link = get_post_type_archive_link('ultralearn_tv');
 
     return $link ?: home_url('/tv/');
 }

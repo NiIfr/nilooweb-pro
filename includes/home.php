@@ -23,7 +23,7 @@ function nasim_home_stats()
     }
 
     $ids = get_posts([
-        'post_type'      => 'nasim_course',
+        'post_type'      => 'ultralearn_course',
         'post_status'    => 'publish',
         'posts_per_page' => -1,
         'fields'         => 'ids',
@@ -52,7 +52,7 @@ function nasim_home_stats()
 
 function nasim_flush_home_stats($post_id)
 {
-    if (in_array(get_post_type($post_id), ['nasim_course', 'nasim_bundle'], true)) {
+    if (in_array(get_post_type($post_id), ['ultralearn_course', 'ultralearn_bundle'], true)) {
         delete_transient('nasim_home_stats');
     }
 }
@@ -169,7 +169,7 @@ add_action('admin_post_nopriv_nasim_newsletter', 'nasim_handle_newsletter');
 
 function nasim_newsletter_admin_menu()
 {
-    add_submenu_page('tools.php', __('خبرنامه', 'niloo-web'), __('مشترکان خبرنامه', 'niloo-web'), 'manage_options', 'nasim-newsletter', 'nasim_render_newsletter_page');
+    add_submenu_page('tools.php', __('خبرنامه', 'niloo-web'), __('مشترکان خبرنامه', 'niloo-web'), 'manage_options', 'ultralearn-newsletter', 'nasim_render_newsletter_page');
 }
 add_action('admin_menu', 'nasim_newsletter_admin_menu');
 

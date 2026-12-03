@@ -9,13 +9,13 @@ if(!defined('ABSPATH')) exit;
  */
 function nasim_lms_admin_menu() {
 
-    add_submenu_page('edit.php?post_type=nasim_course', __('تراکنش‌ها', 'niloo-web'), __('تراکنش‌ها', 'niloo-web'), 'manage_options', 'nasim-payments', 'nasim_render_payments_page');
+    add_submenu_page('edit.php?post_type=ultralearn_course', __('تراکنش‌ها', 'niloo-web'), __('تراکنش‌ها', 'niloo-web'), 'manage_options', 'ultralearn-payments', 'nasim_render_payments_page');
     add_submenu_page(
-        'edit.php?post_type=nasim_course',
+        'edit.php?post_type=ultralearn_course',
         __('تنظیمات پرداخت', 'niloo-web'),
         __('تنظیمات پرداخت', 'niloo-web'),
         'manage_options',
-        'nasim-payment-settings',
+        'ultralearn-payment-settings',
         static function () {
             wp_safe_redirect(admin_url('admin.php?page=niloo_theme_settings&mino_tab=payment'));
             exit;
@@ -34,7 +34,7 @@ function nasim_render_payments_page() {
     // phpcs:enable
     $per_page = 30;
     $result   = nasim_get_payments($page, $per_page, $status);
-    $base_url = admin_url('edit.php?post_type=nasim_course&page=nasim-payments');
+    $base_url = admin_url('edit.php?post_type=ultralearn_course&page=ultralearn-payments');
     ?>
     <div class="wrap">
         <h1><?php esc_html_e('تراکنش‌ها', 'niloo-web'); ?></h1>

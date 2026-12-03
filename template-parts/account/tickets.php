@@ -133,7 +133,7 @@ $brand_initial = mb_substr(get_bloginfo('name'), 0, 1);
   /* ----------------------------------------------------------------- new */
   elseif ('new' === $view) :
       $products = get_posts([
-          'post_type'      => 'nasim_product',
+          'post_type'      => 'ultralearn_product',
           'post_status'    => 'publish',
           'posts_per_page' => 100,
           'orderby'        => 'title',

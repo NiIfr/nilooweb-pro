@@ -7,12 +7,12 @@ global $wp_query;
 $filters     = nasim_product_filters();
 $sorts       = nasim_product_sort_options();
 $types       = nasim_product_type_options();
-$archive_url = get_post_type_archive_link('nasim_product');
-$current     = $filters['pcat'] ? get_term_by('slug', $filters['pcat'], 'nasim_product_cat') : null;
+$archive_url = get_post_type_archive_link('ultralearn_product');
+$current     = $filters['pcat'] ? get_term_by('slug', $filters['pcat'], 'ultralearn_product_cat') : null;
 $total       = (int) $wp_query->found_posts;
-$all_count   = (int) wp_count_posts('nasim_product')->publish;
+$all_count   = (int) wp_count_posts('ultralearn_product')->publish;
 $terms       = get_terms([
-    'taxonomy'   => 'nasim_product_cat',
+    'taxonomy'   => 'ultralearn_product_cat',
     'hide_empty' => true,
     'orderby'    => 'count',
     'order'      => 'DESC',

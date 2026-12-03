@@ -16,7 +16,7 @@ $thumb     = function_exists('nasim_niloo_course_image_url')
     ? nasim_niloo_course_image_url($course_id, 'medium_large')
     : (string) get_the_post_thumbnail_url($course_id, 'medium_large');
 $price     = function_exists('nasim_course_catalog_price') ? nasim_course_catalog_price($course_id) : 0;
-$terms     = get_the_terms($course_id, 'nasim_course_cat');
+$terms     = get_the_terms($course_id, 'ultralearn_course_cat');
 $meta_bits = array_filter([
     $lessons ? nasim_fa_digits(count($lessons)) . ' درس' : '',
     $duration,

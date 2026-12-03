@@ -19,7 +19,7 @@ $courses_url = isset($courses_url) ? $courses_url : (function_exists('nasim_cour
 $lead = has_excerpt($pid) ? get_the_excerpt($pid) : '';
 $lead = trim(preg_replace('/\s*\[…\]\s*$|\s*\[&hellip;\]\s*$/u', '', wp_strip_all_tags($lead)));
 
-$capsule_post = get_page_by_path('capsule-ultra', OBJECT, 'nasim_course');
+$capsule_post = get_page_by_path('capsule-ultra', OBJECT, 'ultralearn_course');
 $capsule_url  = ($capsule_post instanceof WP_Post && 'publish' === $capsule_post->post_status)
     ? get_permalink($capsule_post->ID)
     : $courses_url;

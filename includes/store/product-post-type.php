@@ -9,7 +9,7 @@ if(!defined('ABSPATH')) exit;
  */
 function nasim_register_product_post_type() {
 
-    register_post_type('nasim_product', [
+    register_post_type('ultralearn_product', [
         'labels' => [
             'name'               => __('محصولات', 'niloo-web'),
             'singular_name'      => __('محصول', 'niloo-web'),
@@ -37,7 +37,7 @@ add_action('init', 'nasim_register_product_post_type');
 
 function nasim_register_product_taxonomy() {
 
-    register_taxonomy('nasim_product_cat', 'nasim_product', [
+    register_taxonomy('ultralearn_product_cat', 'ultralearn_product', [
         'labels' => [
             'name'          => __('دسته‌بندی محصولات', 'niloo-web'),
             'singular_name' => __('دسته‌بندی', 'niloo-web'),

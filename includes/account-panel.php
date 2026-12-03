@@ -68,7 +68,7 @@ function nasim_panel_learning_courses($user_id)
     }
 
     $posts = get_posts([
-        'post_type'      => 'nasim_course',
+        'post_type'      => 'ultralearn_course',
         'post_status'    => 'publish',
         'post__in'       => $ids,
         'posts_per_page' => -1,

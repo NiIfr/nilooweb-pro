@@ -163,7 +163,7 @@ function nasim_theme_settings_admin_bar($bar): void
     }
 
     $bar->add_node([
-        'id'    => 'nasim-theme-settings',
+        'id'    => 'ultralearn-theme-settings',
         'title' => '<span class="nasim-ab-icon" style="background-image:url(' . esc_url(nasim_theme_settings_icon()) . ')"></span><span class="ab-label">' . esc_html__('تنظیمات قالب', 'niloo-web') . '</span>',
         'href'  => admin_url('admin.php?page=' . NILOO_SETTINGS_PAGE),
         'meta'  => ['class' => 'nasim-theme-settings-ab'],
@@ -1251,8 +1251,8 @@ function nasim_redirect_legacy_settings_pages()
 
     $page = sanitize_key(wp_unslash((string) $_GET['page']));
     $map  = [
-        'nasim-theme-settings'   => ['mino_tab' => 'sms'],
-        'nasim-payment-settings' => ['mino_tab' => 'payment'],
+        'ultralearn-theme-settings'   => ['mino_tab' => 'sms'],
+        'ultralearn-payment-settings' => ['mino_tab' => 'payment'],
     ];
 
     if (!isset($map[$page])) {

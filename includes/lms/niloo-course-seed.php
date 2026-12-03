@@ -155,7 +155,7 @@ function nasim_niloo_upsert_course(array $row): int
     }
 
     $existing = get_posts([
-        'post_type'      => 'nasim_course',
+        'post_type'      => 'ultralearn_course',
         'post_status'    => 'any',
         'name'           => $slug,
         'posts_per_page' => 1,
@@ -164,7 +164,7 @@ function nasim_niloo_upsert_course(array $row): int
 
     if (!$existing && !empty($row['wc_id'])) {
         $by_wc = get_posts([
-            'post_type'      => 'nasim_course',
+            'post_type'      => 'ultralearn_course',
             'post_status'    => 'any',
             'posts_per_page' => 1,
             'fields'         => 'ids',
@@ -186,7 +186,7 @@ function nasim_niloo_upsert_course(array $row): int
     ];
 
     $postarr = [
-        'post_type'    => 'nasim_course',
+        'post_type'    => 'ultralearn_course',
         'post_status'  => 'publish',
         'post_title'   => sanitize_text_field((string) ($row['title'] ?? $slug)),
         'post_name'    => $slug,
@@ -276,9 +276,9 @@ function nasim_niloo_upsert_course(array $row): int
     // Only purchase-mode courses get a one-off checkout plan.
     if ('purchase' === $access && $price > 0) {
         $plan_id = (int) get_post_meta($course_id, '_nasim_linked_plan_id', true);
-        if (!$plan_id || 'nasim_plan' !== get_post_type($plan_id)) {
+        if (!$plan_id || 'ultralearn_plan' !== get_post_type($plan_id)) {
             $plan_id = wp_insert_post([
-                'post_type'   => 'nasim_plan',
+                'post_type'   => 'ultralearn_plan',
                 'post_status' => 'publish',
                 'post_title'  => 'خرید دوره: ' . $postarr['post_title'],
             ], true);
@@ -316,7 +316,7 @@ function nasim_niloo_install_course_seed(bool $force = false): array
 
     foreach ($rows as $row) {
         $slug = sanitize_title((string) ($row['slug'] ?? ''));
-        $had  = $slug && get_page_by_path($slug, OBJECT, 'nasim_course');
+        $had  = $slug && get_page_by_path($slug, OBJECT, 'ultralearn_course');
         $id   = nasim_niloo_upsert_course($row);
         if (!$id) {
             continue;
@@ -358,11 +358,11 @@ add_action('init', 'nasim_niloo_maybe_seed_courses', 40);
 function nasim_niloo_seed_admin_menu(): void
 {
     add_submenu_page(
-        'edit.php?post_type=nasim_course',
+        'edit.php?post_type=ultralearn_course',
         'سید دوره‌های نیلو',
         'سید دوره‌های نیلو',
         'manage_options',
-        'nasim-niloo-seed',
+        'ultralearn-niloo-seed',
         'nasim_niloo_render_seed_page'
     );
 }
@@ -380,7 +380,7 @@ function nasim_niloo_render_seed_page(): void
         $result = nasim_niloo_install_course_seed(true);
     }
 
-    $count = (int) wp_count_posts('nasim_course')->publish;
+    $count = (int) wp_count_posts('ultralearn_course')->publish;
     $data  = nasim_niloo_courses_seed_data();
     ?>
     <div class="wrap">

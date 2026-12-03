@@ -100,7 +100,7 @@ class Nasim_Elementor_Widget_Courses extends Nasim_Elementor_Widget_Base
         $limit  = max(1, (int) ($s['count'] ?? 8));
 
         $args = [
-            'post_type'      => 'nasim_course',
+            'post_type'      => 'ultralearn_course',
             'post_status'    => 'publish',
             'posts_per_page' => $limit,
             'orderby'        => ['menu_order' => 'ASC', 'date' => 'DESC'],

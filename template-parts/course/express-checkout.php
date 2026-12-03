@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 }
 
 $course_id = isset($args['course_id']) ? (int) $args['course_id'] : (int) get_the_ID();
-if (!$course_id || 'nasim_course' !== get_post_type($course_id)) {
+if (!$course_id || 'ultralearn_course' !== get_post_type($course_id)) {
     return;
 }
 

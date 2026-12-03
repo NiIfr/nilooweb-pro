@@ -71,7 +71,7 @@ function nasim_should_install_seed_content(): bool
  */
 function nasim_courses_listing_url(): string
 {
-  $archive = get_post_type_archive_link('nasim_course');
+  $archive = get_post_type_archive_link('ultralearn_course');
 
     if ($archive) {
         return $archive;

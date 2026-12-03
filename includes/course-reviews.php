@@ -25,7 +25,7 @@ function nasim_course_review_meta_fields($post): void
     $ig        = (string) get_post_meta($post->ID, '_nasim_testimonial_instagram', true);
 
     $courses = get_posts([
-        'post_type'      => 'nasim_course',
+        'post_type'      => 'ultralearn_course',
         'post_status'    => 'publish',
         'posts_per_page' => 100,
         'orderby'        => 'title',
@@ -70,8 +70,8 @@ add_action('nasim_testimonial_meta_box_after_rating', 'nasim_course_review_meta_
 function nasim_course_review_extend_meta_box(): void
 {
     // Re-register with richer callback that wraps the original fields.
-    remove_meta_box('nasim_testimonial_details', 'nasim_testimonial', 'side');
-    add_meta_box('nasim_testimonial_details', __('جزئیات نظر', 'niloo-web'), 'nasim_course_review_render_meta_box', 'nasim_testimonial', 'side');
+    remove_meta_box('nasim_testimonial_details', 'ultralearn_testimonial', 'side');
+    add_meta_box('nasim_testimonial_details', __('جزئیات نظر', 'niloo-web'), 'nasim_course_review_render_meta_box', 'ultralearn_testimonial', 'side');
 }
 add_action('add_meta_boxes', 'nasim_course_review_extend_meta_box', 20);
 
@@ -141,7 +141,7 @@ function nasim_get_course_reviews(int $course_id, int $limit = 12): array
     }
 
     $posts = get_posts([
-        'post_type'      => 'nasim_testimonial',
+        'post_type'      => 'ultralearn_testimonial',
         'post_status'    => 'publish',
         'posts_per_page' => $limit,
         'orderby'        => ['menu_order' => 'ASC', 'date' => 'DESC'],

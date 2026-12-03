@@ -71,7 +71,7 @@ function nasim_course_catalog_query(): array
     $per_page = 12;
 
     $args = [
-        'post_type'      => 'nasim_course',
+        'post_type'      => 'ultralearn_course',
         'post_status'    => 'publish',
         'posts_per_page' => $per_page,
         'paged'          => $filters['paged'],
@@ -83,7 +83,7 @@ function nasim_course_catalog_query(): array
 
     if ($filters['cat']) {
         $args['tax_query'] = [[
-            'taxonomy' => 'nasim_course_cat',
+            'taxonomy' => 'ultralearn_course_cat',
             'field'    => 'slug',
             'terms'    => $filters['cat'],
         ]];
@@ -118,7 +118,7 @@ function nasim_course_catalog_query(): array
     $query = new WP_Query($args);
 
     $categories = get_terms([
-        'taxonomy'   => 'nasim_course_cat',
+        'taxonomy'   => 'ultralearn_course_cat',
         'hide_empty' => true,
     ]);
     if (is_wp_error($categories)) {
@@ -166,7 +166,7 @@ function nasim_course_catalog_maybe_seed_terms(): void
     }
 
     $courses = get_posts([
-        'post_type'      => 'nasim_course',
+        'post_type'      => 'ultralearn_course',
         'post_status'    => 'publish',
         'posts_per_page' => -1,
     ]);

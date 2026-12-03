@@ -11,8 +11,8 @@ if(!defined('ABSPATH')) exit;
  */
 function nasim_customizer_sections() {
 
-    $products = get_post_type_archive_link('nasim_product') ?: '#products';
-    $courses  = get_post_type_archive_link('nasim_course') ?: home_url('/courses/');
+    $products = get_post_type_archive_link('ultralearn_product') ?: '#products';
+    $courses  = get_post_type_archive_link('ultralearn_course') ?: home_url('/courses/');
     $contact  = home_url('/contact/');
 
     $sections = [

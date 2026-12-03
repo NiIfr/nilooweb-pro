@@ -245,8 +245,8 @@ function nasim_brand($extra_class = '') {
 function nasim_fallback_menu_items($location) {
 
     $articles_url = nasim_blog_url();
-    $courses_url  = get_post_type_archive_link('nasim_course');
-    $products_url = get_post_type_archive_link('nasim_product');
+    $courses_url  = get_post_type_archive_link('ultralearn_course');
+    $products_url = get_post_type_archive_link('ultralearn_product');
 
     $connect_url = home_url('/connect/');
     $contact_url = function_exists('nasim_seo_contact_url') ? nasim_seo_contact_url() : home_url('/contact/');
@@ -300,11 +300,11 @@ function nasim_mobile_bottom_nav_items() {
     $contact_url = function_exists('nasim_default_page_url') ? nasim_default_page_url('contact', home_url('/contact/')) : home_url('/contact/');
     $radio_slug  = function_exists('nasim_radio_category_slug') ? nasim_radio_category_slug() : (nasim_mod('radio_cat') ?: 'radionil');
     $is_radio    = is_category($radio_slug) || (is_singular('post') && has_category($radio_slug));
-    $in_courses  = is_singular('nasim_course')
-        || is_post_type_archive('nasim_course')
-        || is_tax('nasim_course_cat')
-        || is_singular('nasim_bundle')
-        || is_post_type_archive('nasim_bundle')
+    $in_courses  = is_singular('ultralearn_course')
+        || is_post_type_archive('ultralearn_course')
+        || is_tax('ultralearn_course_cat')
+        || is_singular('ultralearn_bundle')
+        || is_post_type_archive('ultralearn_bundle')
         || (function_exists('nasim_is_course_player') && nasim_is_course_player())
         || is_page('courses')
         || is_page_template('page-courses.php');
@@ -460,10 +460,10 @@ function nasim_nav_menu($location) {
         return;
     }
 
-    $courses_url  = get_post_type_archive_link('nasim_course');
-    $products_url = get_post_type_archive_link('nasim_product');
-    $in_courses   = is_singular('nasim_course') || is_post_type_archive('nasim_course');
-    $in_products  = is_singular('nasim_product') || is_post_type_archive('nasim_product') || is_tax('nasim_product_cat');
+    $courses_url  = get_post_type_archive_link('ultralearn_course');
+    $products_url = get_post_type_archive_link('ultralearn_product');
+    $in_courses   = is_singular('ultralearn_course') || is_post_type_archive('ultralearn_course');
+    $in_products  = is_singular('ultralearn_product') || is_post_type_archive('ultralearn_product') || is_tax('ultralearn_product_cat');
     $blog_url     = nasim_blog_url();
     $in_blog      = nasim_is_blog_context();
 

@@ -37,12 +37,12 @@ function nasim_product_filters() {
     $q    = sanitize_text_field(wp_unslash($_GET['q'] ?? ''));
     // phpcs:enable
 
-    if (is_tax('nasim_product_cat')) {
+    if (is_tax('ultralearn_product_cat')) {
         $cat = get_queried_object()->slug;
     }
 
     return [
-        'pcat'  => $cat && term_exists($cat, 'nasim_product_cat') ? $cat : '',
+        'pcat'  => $cat && term_exists($cat, 'ultralearn_product_cat') ? $cat : '',
         'ptype' => isset(nasim_product_type_options()[$type]) ? $type : '',
         'sort'  => isset(nasim_product_sort_options()[$sort]) ? $sort : 'newest',
         'q'     => mb_substr($q, 0, 80),
@@ -52,7 +52,7 @@ function nasim_product_filters() {
 
 function nasim_is_product_catalog() {
 
-    return is_post_type_archive('nasim_product') || is_tax('nasim_product_cat');
+    return is_post_type_archive('ultralearn_product') || is_tax('ultralearn_product_cat');
 }
 
 
@@ -62,7 +62,7 @@ function nasim_is_product_catalog() {
 function nasim_product_filter_url(array $changes = []) {
 
     $filters = array_merge(nasim_product_filters(), $changes);
-    $base    = get_post_type_archive_link('nasim_product');
+    $base    = get_post_type_archive_link('ultralearn_product');
     $args    = [];
 
     foreach ($filters as $key => $value) {
@@ -85,7 +85,7 @@ function nasim_product_catalog_query($query) {
         return;
     }
 
-    if (!$query->is_post_type_archive('nasim_product') && !$query->is_tax('nasim_product_cat')) {
+    if (!$query->is_post_type_archive('ultralearn_product') && !$query->is_tax('ultralearn_product_cat')) {
         return;
     }
 
@@ -98,9 +98,9 @@ function nasim_product_catalog_query($query) {
 
     $query->set('posts_per_page', 12);
 
-    if ($cat && $query->is_post_type_archive('nasim_product')) {
+    if ($cat && $query->is_post_type_archive('ultralearn_product')) {
         $query->set('tax_query', [[
-            'taxonomy'         => 'nasim_product_cat',
+            'taxonomy'         => 'ultralearn_product_cat',
             'field'            => 'slug',
             'terms'            => $cat,
             'include_children' => true,
@@ -152,7 +152,7 @@ function nasim_backfill_product_sort_meta() {
         return;
     }
 
-    $ids = get_posts(['post_type' => 'nasim_product', 'post_status' => 'any', 'posts_per_page' => -1, 'fields' => 'ids']);
+    $ids = get_posts(['post_type' => 'ultralearn_product', 'post_status' => 'any', 'posts_per_page' => -1, 'fields' => 'ids']);
 
     foreach ($ids as $id) {
         nasim_refresh_product_sort_meta($id);
@@ -174,7 +174,7 @@ function nasim_product_card_subtitle($product_id) {
         return wp_strip_all_tags($excerpt);
     }
 
-    $terms = get_the_terms($product_id, 'nasim_product_cat');
+    $terms = get_the_terms($product_id, 'ultralearn_product_cat');
 
     return ($terms && !is_wp_error($terms)) ? $terms[0]->name : nasim_product_type_label(nasim_get_product_meta($product_id)['type']) . ' وردپرس';
 }

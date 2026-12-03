@@ -9,7 +9,7 @@ if(!defined('ABSPATH')) exit;
  */
 function nasim_register_plan_post_type() {
 
-    register_post_type('nasim_plan', [
+    register_post_type('ultralearn_plan', [
         'labels' => [
             'name'          => __('پلن‌های اشتراک', 'niloo-web'),
             'singular_name' => __('پلن اشتراک', 'niloo-web'),
@@ -20,7 +20,7 @@ function nasim_register_plan_post_type() {
         ],
         'public'       => false,
         'show_ui'      => true,
-        'show_in_menu' => 'edit.php?post_type=nasim_course',
+        'show_in_menu' => 'edit.php?post_type=ultralearn_course',
         'supports'     => ['title', 'page-attributes'],
     ]);
 }
@@ -29,7 +29,7 @@ add_action('init', 'nasim_register_plan_post_type');
 
 function nasim_add_plan_meta_box() {
 
-    add_meta_box('nasim_plan_details', __('جزئیات پلن', 'niloo-web'), 'nasim_render_plan_meta_box', 'nasim_plan', 'normal', 'high');
+    add_meta_box('nasim_plan_details', __('جزئیات پلن', 'niloo-web'), 'nasim_render_plan_meta_box', 'ultralearn_plan', 'normal', 'high');
 }
 add_action('add_meta_boxes', 'nasim_add_plan_meta_box');
 
@@ -117,7 +117,7 @@ function nasim_get_plan($plan_id, $published_only = true) {
 
     $post = get_post($plan_id);
 
-    if (!$post || 'nasim_plan' !== $post->post_type || ($published_only && 'publish' !== $post->post_status)) {
+    if (!$post || 'ultralearn_plan' !== $post->post_type || ($published_only && 'publish' !== $post->post_status)) {
         return $published_only ? null : ['id' => 0, 'title' => '', 'price' => 0, 'days' => 30, 'features' => [], 'featured' => false, 'type' => 'subscription', 'course_id' => 0, 'bundle_id' => 0];
     }
 
@@ -153,7 +153,7 @@ function nasim_get_plan($plan_id, $published_only = true) {
 function nasim_get_plans($type = 'subscription') {
 
     $posts = get_posts([
-        'post_type'   => 'nasim_plan',
+        'post_type'   => 'ultralearn_plan',
         'post_status' => 'publish',
         'numberposts' => -1,
         'orderby'     => ['menu_order' => 'ASC', 'date' => 'ASC'],

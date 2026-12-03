@@ -44,10 +44,10 @@ $articles = get_posts($blog_args);
 
 /* ── کپسول اولترا: دوره رایگان ── */
 $picked_course = absint($args['course_id'] ?? 0);
-$capsule_post  = $picked_course ? get_post($picked_course) : get_page_by_path('capsule-ultra', OBJECT, 'nasim_course');
+$capsule_post  = $picked_course ? get_post($picked_course) : get_page_by_path('capsule-ultra', OBJECT, 'ultralearn_course');
 if (!$capsule_post instanceof WP_Post) {
     $course_pool = get_posts([
-        'post_type'      => 'nasim_course',
+        'post_type'      => 'ultralearn_course',
         'post_status'    => 'publish',
         'posts_per_page' => 12,
         'orderby'        => ['menu_order' => 'ASC', 'date' => 'ASC'],
@@ -65,7 +65,7 @@ if (!$capsule_post instanceof WP_Post) {
     }
 }
 $capsule      = null;
-if ($capsule_post instanceof WP_Post && 'nasim_course' === $capsule_post->post_type && 'publish' === $capsule_post->post_status) {
+if ($capsule_post instanceof WP_Post && 'ultralearn_course' === $capsule_post->post_type && 'publish' === $capsule_post->post_status) {
     $cid   = (int) $capsule_post->ID;
     $thumb = get_the_post_thumbnail_url($cid, 'large');
     $capsule = [

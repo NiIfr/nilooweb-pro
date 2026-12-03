@@ -111,7 +111,7 @@ while (have_posts()) :
 
     // Student testimonials from WP CPT `nasim_testimonial` (fallback to 3 verified academy quotes)
     $testi_posts = get_posts([
-        'post_type'      => 'nasim_testimonial',
+        'post_type'      => 'ultralearn_testimonial',
         'post_status'    => 'publish',
         'posts_per_page' => 3,
         'no_found_rows'  => true,
@@ -168,7 +168,7 @@ while (have_posts()) :
 
     // Related courses (up to 4)
     $related_courses = get_posts([
-        'post_type'      => 'nasim_course',
+        'post_type'      => 'ultralearn_course',
         'post_status'    => 'publish',
         'posts_per_page' => 4,
         'post__not_in'   => [$course_id],

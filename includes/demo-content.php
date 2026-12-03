@@ -36,7 +36,7 @@ function nasim_install_demo_testimonials() {
     update_option('nasim_demo_testimonials_installed', 1, false);
 
     $existing = get_posts([
-        'post_type'      => 'nasim_testimonial',
+        'post_type'      => 'ultralearn_testimonial',
         'post_status'    => ['publish', 'draft', 'pending', 'private', 'future', 'trash'],
         'posts_per_page' => 1,
         'fields'         => 'ids',
@@ -48,7 +48,7 @@ function nasim_install_demo_testimonials() {
 
     foreach (nasim_demo_testimonials() as $order => [$name, $role, $quote, $rating]) {
         wp_insert_post([
-            'post_type'    => 'nasim_testimonial',
+            'post_type'    => 'ultralearn_testimonial',
             'post_status'  => 'publish',
             'post_title'   => $name,
             'post_content' => $quote,
@@ -98,7 +98,7 @@ function nasim_install_default_plans() {
     update_option('nasim_default_plans_installed', 1, false);
 
     $existing = get_posts([
-        'post_type'      => 'nasim_plan',
+        'post_type'      => 'ultralearn_plan',
         'post_status'    => ['publish', 'draft', 'pending', 'private', 'future', 'trash'],
         'posts_per_page' => 1,
         'fields'         => 'ids',
@@ -110,7 +110,7 @@ function nasim_install_default_plans() {
 
     foreach (nasim_default_plans() as $order => [$title, $days, $price, $features, $featured]) {
         wp_insert_post([
-            'post_type'   => 'nasim_plan',
+            'post_type'   => 'ultralearn_plan',
             'post_status' => 'publish',
             'post_title'  => $title,
             'menu_order'  => $order + 1,

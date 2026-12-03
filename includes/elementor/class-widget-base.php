@@ -358,7 +358,7 @@ abstract class Nasim_Elementor_Widget_Base extends Widget_Base
     protected function course_options(): array
     {
         $posts = get_posts([
-            'post_type'      => 'nasim_course',
+            'post_type'      => 'ultralearn_course',
             'post_status'    => 'publish',
             'posts_per_page' => 100,
             'orderby'        => ['menu_order' => 'ASC', 'title' => 'ASC'],

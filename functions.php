@@ -119,6 +119,12 @@ include_once THEME_DIR . '/includes/seo.php';
 
 
 /**
+ * Public CPT / admin page IDs: ultralearn_* (legacy nasim_* remapped)
+ */
+include_once THEME_DIR . '/includes/ultralearn-ids.php';
+
+
+/**
 * Include LMS: courses, plans, Zibal/ZarinPal payments
 */
 include_once THEME_DIR . '/includes/lms/lms.php';

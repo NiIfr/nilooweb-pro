@@ -7,7 +7,7 @@ if (!nasim_store_enabled()) {
 }
 
 $products = new WP_Query([
-    'post_type'      => 'nasim_product',
+    'post_type'      => 'ultralearn_product',
     'posts_per_page' => max(1, (int) nasim_mod('products_count')),
     'orderby'        => 'date',
     'order'          => 'DESC',
@@ -18,7 +18,7 @@ if (!$products->have_posts()) {
     return;
 }
 
-$archive_url = get_post_type_archive_link('nasim_product');
+$archive_url = get_post_type_archive_link('ultralearn_product');
 ?>
     <section class="section container-wide products-section" id="products">
       <div class="section-heading">

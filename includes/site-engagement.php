@@ -21,11 +21,11 @@ function nasim_scoped_search_pre_get_posts($query): void
     if ('blog' === $scope) {
         $query->set('post_type', ['post']);
     } elseif ('courses' === $scope) {
-        $query->set('post_type', ['nasim_course', 'nasim_bundle']);
+        $query->set('post_type', ['ultralearn_course', 'ultralearn_bundle']);
     } elseif ('tv' === $scope) {
-        $query->set('post_type', ['nasim_tv']);
+        $query->set('post_type', ['ultralearn_tv']);
     } else {
-        $query->set('post_type', ['post', 'nasim_course', 'nasim_bundle', 'nasim_tv', 'page']);
+        $query->set('post_type', ['post', 'ultralearn_course', 'ultralearn_bundle', 'ultralearn_tv', 'page']);
     }
 }
 add_action('pre_get_posts', 'nasim_scoped_search_pre_get_posts');

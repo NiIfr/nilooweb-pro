@@ -52,7 +52,7 @@ $default_step = 'learn';
 
 // Resolve real WordPress nasim_course posts for each step
 $resolve_course = static function (string $slug): ?array {
-    $post = get_page_by_path($slug, OBJECT, 'nasim_course');
+    $post = get_page_by_path($slug, OBJECT, 'ultralearn_course');
     if (!$post instanceof WP_Post || 'publish' !== $post->post_status) {
         return null;
     }
@@ -79,7 +79,7 @@ $resolve_course = static function (string $slug): ?array {
 
 $courses_archive_url = function_exists('nasim_courses_archive_url')
     ? nasim_courses_archive_url()
-    : get_post_type_archive_link('nasim_course');
+    : get_post_type_archive_link('ultralearn_course');
 ?>
 
 <section class="container-site py-16 md:py-24" id="learning-path" aria-label="مسیر یادگیری" data-learning-path>

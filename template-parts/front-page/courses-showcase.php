@@ -19,7 +19,7 @@ $hide_link = !empty($args['hide_link']);
 
 if ($picked) {
     $courses = get_posts([
-        'post_type'      => 'nasim_course',
+        'post_type'      => 'ultralearn_course',
         'post_status'    => 'publish',
         'post__in'       => $picked,
         'orderby'        => 'post__in',
@@ -28,7 +28,7 @@ if ($picked) {
     ]);
 } else {
     $courses = get_posts([
-        'post_type'      => 'nasim_course',
+        'post_type'      => 'ultralearn_course',
         'post_status'    => 'publish',
         'posts_per_page' => $count,
         'orderby'        => ['menu_order' => 'ASC', 'date' => 'DESC'],

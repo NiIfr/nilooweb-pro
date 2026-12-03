@@ -574,11 +574,11 @@ add_action('admin_post_nasim_wallet_topup', 'nasim_handle_wallet_topup');
 function nasim_wallet_admin_menu()
 {
     add_submenu_page(
-        'edit.php?post_type=nasim_course',
+        'edit.php?post_type=ultralearn_course',
         __('کیف پول', 'niloo-web'),
         __('کیف پول', 'niloo-web'),
         'manage_options',
-        'nasim-wallet',
+        'ultralearn-wallet',
         'nasim_render_wallet_admin_page'
     );
 }
@@ -666,7 +666,7 @@ function nasim_handle_wallet_admin_credit()
 
     $user   = nasim_wallet_find_user(sanitize_text_field(wp_unslash($_POST['user'] ?? '')));
     $amount = absint(function_exists('nasim_latin_digits') ? nasim_latin_digits(wp_unslash($_POST['amount'] ?? 0)) : ($_POST['amount'] ?? 0));
-    $back   = admin_url('edit.php?post_type=nasim_course&page=nasim-wallet');
+    $back   = admin_url('edit.php?post_type=ultralearn_course&page=ultralearn-wallet');
 
     if (!$user) {
         wp_safe_redirect(add_query_arg('wallet_error', 'user', $back));

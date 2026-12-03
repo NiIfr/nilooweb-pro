@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 }
 
 $courses = get_posts([
-    'post_type'      => 'nasim_course',
+    'post_type'      => 'ultralearn_course',
     'post_status'    => 'publish',
     'posts_per_page' => -1,
     'orderby'        => ['menu_order' => 'ASC', 'date' => 'DESC'],
@@ -13,7 +13,7 @@ $courses = get_posts([
 ]);
 
 $cats = get_terms([
-    'taxonomy'   => 'nasim_course_cat',
+    'taxonomy'   => 'ultralearn_course_cat',
     'hide_empty' => true,
 ]);
 if (is_wp_error($cats)) {
