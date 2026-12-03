@@ -262,12 +262,59 @@ function nasim_woo_flatten_video_nodes($data): array
  *
  * @return array<int, array{title:string,lessons:array<int,array<string,mixed>>}>
  */
+/**
+ * Build lesson nodes from WooCommerce downloadable_files meta.
+ *
+ * @return array<int, array{title:string,duration:string,url:string,is_free:bool}>
+ */
+function nasim_woo_lessons_from_downloadable_files(WC_Product $product): array
+{
+    $files = $product->get_downloads();
+    if (!$files) {
+        $raw = get_post_meta($product->get_id(), '_downloadable_files', true);
+        if (is_string($raw)) {
+            $raw = maybe_unserialize($raw);
+        }
+        if (!is_array($raw)) {
+            return [];
+        }
+        $files = $raw;
+    }
+
+    $out = [];
+    foreach ($files as $file) {
+        if (is_object($file) && method_exists($file, 'get_name')) {
+            $title = (string) $file->get_name();
+            $url   = (string) $file->get_file();
+        } elseif (is_array($file)) {
+            $title = (string) ($file['name'] ?? $file['title'] ?? '');
+            $url   = (string) ($file['file'] ?? $file['url'] ?? '');
+        } else {
+            continue;
+        }
+        if ('' === $title && '' === $url) {
+            continue;
+        }
+        $out[] = [
+            'title'    => $title ?: __('جلسه', 'niloo-web'),
+            'duration' => '',
+            'url'      => $url,
+            'is_free'  => true,
+        ];
+    }
+
+    return $out;
+}
+
 function nasim_woo_build_curriculum_from_product(WC_Product $product): array
 {
     $product_id = $product->get_id();
-    $lessons    = [];
+    $lessons    = nasim_woo_lessons_from_downloadable_files($product);
 
     foreach (nasim_woo_amoozeshyar_video_meta_keys() as $key) {
+        if ($lessons) {
+            break;
+        }
         $raw = get_post_meta($product_id, $key, true);
         if (!$raw) {
             continue;

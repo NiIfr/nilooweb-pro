@@ -184,11 +184,25 @@ function nasim_render_newsletter_page()
       </h1>
       <p><?php echo esc_html(sprintf('%s مشترک', nasim_fa_digits(count($list)))); ?></p>
       <table class="widefat striped" style="max-width:640px">
-        <thead><tr><th><?php esc_html_e('ایمیل', 'niloo-web'); ?></th><th><?php esc_html_e('تاریخ عضویت', 'niloo-web'); ?></th></tr></thead>
+        <thead><tr><th><?php esc_html_e('ایمیل / موبایل', 'niloo-web'); ?></th><th><?php esc_html_e('تاریخ عضویت', 'niloo-web'); ?></th></tr></thead>
         <tbody>
         <?php if (!$list) : ?><tr><td colspan="2"><?php esc_html_e('هنوز مشترکی ندارید.', 'niloo-web'); ?></td></tr><?php endif; ?>
         <?php foreach ($list as $row) : ?>
-          <tr><td dir="ltr"><?php echo esc_html($row['email']); ?></td><td><?php echo esc_html(nasim_jdate((int) $row['time'], true)); ?></td></tr>
+          <tr>
+            <td dir="ltr">
+              <?php
+                if (!empty($row['phone'])) {
+                    echo esc_html((string) $row['phone']);
+                    if (!empty($row['email'])) {
+                        echo ' / ' . esc_html((string) $row['email']);
+                    }
+                } else {
+                    echo esc_html((string) ($row['email'] ?? ''));
+                }
+              ?>
+            </td>
+            <td><?php echo esc_html(nasim_jdate((int) ($row['time'] ?? 0), true)); ?></td>
+          </tr>
         <?php endforeach; ?>
         </tbody>
       </table>
@@ -211,9 +225,14 @@ function nasim_newsletter_export()
 
     $out = fopen('php://output', 'w');
     fwrite($out, "\xEF\xBB\xBF"); // UTF-8 BOM for Excel
-    fputcsv($out, ['email', 'subscribed_at']);
+    fputcsv($out, ['email', 'phone', 'subscribed_at', 'source']);
     foreach (nasim_newsletter_subscribers() as $row) {
-        fputcsv($out, [$row['email'], gmdate('Y-m-d H:i', (int) $row['time'])]);
+        fputcsv($out, [
+            (string) ($row['email'] ?? ''),
+            (string) ($row['phone'] ?? ''),
+            gmdate('Y-m-d H:i', (int) ($row['time'] ?? 0)),
+            (string) ($row['source'] ?? ''),
+        ]);
     }
     fclose($out);
     exit;

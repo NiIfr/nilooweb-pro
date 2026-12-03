@@ -38,6 +38,7 @@ include_once THEME_DIR . '/includes/lms/express-checkout.php';
 include_once THEME_DIR . '/includes/lms/ajax.php';
 include_once THEME_DIR . '/includes/lms/admin.php';
 include_once THEME_DIR . '/includes/lms/woo-import.php';
+include_once THEME_DIR . '/includes/lms/migration-toolkit.php';
 include_once THEME_DIR . '/includes/lms/niloo-course-seed.php';
 include_once THEME_DIR . '/includes/integrations/spotplayer.php';
 
