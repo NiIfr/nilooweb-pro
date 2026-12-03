@@ -80,8 +80,8 @@ $has_bundles    = !empty(get_posts(['post_type' => 'nasim_bundle', 'post_status'
 
   <div id="site-chrome">
   <?php if (nasim_mod('announcement_text') && (!function_exists('nasim_opt') || nasim_opt('announcement_enabled', true))) : ?>
-  <div class="bg-ink-950 text-cream border-b border-ink-800/80 text-xs sm:text-[13px] font-semibold">
-    <div class="container-site py-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
+  <div class="bg-ink-950 text-cream border-b border-ink-800/80 text-xs sm:text-[13px] font-semibold" data-announcement-bar data-announcement-key="<?php echo esc_attr(md5((string) nasim_mod('announcement_text') . '|' . (string) nasim_mod('announcement_link_url'))); ?>">
+    <div class="container-site py-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center relative pe-10">
       <span class="size-2 rounded-full bg-mint-300 shrink-0" aria-hidden="true"></span>
       <span><?php echo esc_html(nasim_mod('announcement_text')); ?></span>
       <?php if (nasim_mod('announcement_link_text')) : ?>
@@ -90,6 +90,7 @@ $has_bundles    = !empty(get_posts(['post_type' => 'nasim_bundle', 'post_status'
         <span aria-hidden="true">←</span>
       </a>
       <?php endif; ?>
+      <button type="button" class="absolute end-0 top-1/2 -translate-y-1/2 size-8 grid place-items-center rounded-full text-ink-300 hover:text-cream hover:bg-ink-800 transition-colors" data-announcement-dismiss aria-label="بستن اطلاع‌رسانی">×</button>
     </div>
   </div>
   <?php endif; ?>
@@ -197,6 +198,7 @@ $has_bundles    = !empty(get_posts(['post_type' => 'nasim_bundle', 'post_status'
           <?php endif; ?>
         </div>
 
+        <a href="<?php echo esc_url(function_exists('nasim_tv_url') ? nasim_tv_url() : home_url('/tv/')); ?>" class="<?php echo esc_attr($nav_cls(function_exists('is_post_type_archive') && (is_post_type_archive('nasim_tv') || is_singular('nasim_tv')))); ?>">تلویزیون</a>
         <a href="<?php echo esc_url($radio_url); ?>" class="<?php echo esc_attr($nav_cls($is_radio_nav)); ?>">رادیو نیل</a>
         <a href="<?php echo esc_url($blog_url); ?>" class="<?php echo esc_attr($nav_cls($is_blog_nav)); ?>">مقالات</a>
         <a href="<?php echo esc_url($about_url); ?>" class="<?php echo esc_attr($nav_cls($is_about_nav)); ?>">درباره نیلوفر</a>
@@ -240,8 +242,17 @@ $has_bundles    = !empty(get_posts(['post_type' => 'nasim_bundle', 'post_status'
 
     <!-- پنل جستجوی هدر -->
     <div id="searchPanel" class="border-t border-border bg-paper/95 backdrop-blur" hidden>
-      <form class="container-site py-3 flex items-center gap-2.5" role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>">
-        <input type="search" name="s" value="<?php echo esc_attr(get_search_query()); ?>" placeholder="جستجو در دوره‌ها، مقالات و رادیو نیل…" aria-label="جستجو در سایت" class="field flex-1" />
+      <form class="container-site py-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5" role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>">
+        <input type="search" name="s" value="<?php echo esc_attr(get_search_query()); ?>" placeholder="جستجو در دوره‌ها، مقالات و تلویزیون…" aria-label="جستجو در سایت" class="field flex-1" />
+        <?php
+        $scope_opts = function_exists('nasim_search_scope_options') ? nasim_search_scope_options() : ['all' => 'همه'];
+        $scope_cur  = isset($_GET['nasim_scope']) ? sanitize_key(wp_unslash((string) $_GET['nasim_scope'])) : 'all';
+        ?>
+        <select name="nasim_scope" class="field sm:max-w-[10rem]" aria-label="دامنه جستجو">
+          <?php foreach ($scope_opts as $val => $label) : ?>
+          <option value="<?php echo esc_attr($val); ?>" <?php selected($scope_cur, $val); ?>><?php echo esc_html($label); ?></option>
+          <?php endforeach; ?>
+        </select>
         <button type="submit" class="btn btn-violet rounded-xl">جستجو</button>
         <button type="button" id="searchClose" class="btn btn-outline rounded-xl">بستن</button>
       </form>
@@ -262,7 +273,12 @@ $has_bundles    = !empty(get_posts(['post_type' => 'nasim_bundle', 'post_status'
     <div class="mobile-drawer-body">
         <form role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>" class="mobile-search">
           <label class="sr-only" for="mobile-menu-search">جستجو</label>
-          <input id="mobile-menu-search" type="search" name="s" value="<?php echo esc_attr(get_search_query()); ?>" placeholder="جستجو در دوره‌ها، مقالات و رادیو…" aria-label="جستجو" class="field" />
+          <input id="mobile-menu-search" type="search" name="s" value="<?php echo esc_attr(get_search_query()); ?>" placeholder="جستجو در دوره‌ها، مقالات و تلویزیون…" aria-label="جستجو" class="field" />
+          <select name="nasim_scope" class="field" aria-label="دامنه جستجو">
+            <?php foreach ((function_exists('nasim_search_scope_options') ? nasim_search_scope_options() : ['all' => 'همه']) as $val => $label) : ?>
+            <option value="<?php echo esc_attr($val); ?>" <?php selected(isset($_GET['nasim_scope']) ? sanitize_key(wp_unslash((string) $_GET['nasim_scope'])) : 'all', $val); ?>><?php echo esc_html($label); ?></option>
+            <?php endforeach; ?>
+          </select>
           <button type="submit" class="btn btn-violet mobile-search-btn" aria-label="جستجو">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7.5"/><path d="m20.5 20.5-4.2-4.2"/></svg>
           </button>
@@ -290,8 +306,10 @@ $has_bundles    = !empty(get_posts(['post_type' => 'nasim_bundle', 'post_status'
         <?php else : ?>
         <a href="<?php echo esc_url($courses_url); ?>" class="<?php echo esc_attr($mob_cls($is_courses_nav)); ?>">دوره‌ها</a>
         <?php endif; ?>
+        <a href="<?php echo esc_url(function_exists('nasim_tv_url') ? nasim_tv_url() : home_url('/tv/')); ?>" class="<?php echo esc_attr($mob_cls(is_post_type_archive('nasim_tv') || is_singular('nasim_tv'))); ?>">تلویزیون</a>
         <a href="<?php echo esc_url($radio_url); ?>" class="<?php echo esc_attr($mob_cls($is_radio_nav)); ?>">رادیو نیل</a>
         <a href="<?php echo esc_url($blog_url); ?>" class="<?php echo esc_attr($mob_cls($is_blog_nav)); ?>">مقالات</a>
+        <a href="<?php echo esc_url(function_exists('nasim_student_works_url') ? nasim_student_works_url() : home_url('/student-works/')); ?>" class="<?php echo esc_attr($mob_cls(is_post_type_archive('nasim_student_work') || is_singular('nasim_student_work'))); ?>">نمونه‌کارها</a>
         <a href="<?php echo esc_url($about_url); ?>" class="<?php echo esc_attr($mob_cls($is_about_nav)); ?>">درباره نیلوفر</a>
         <a href="<?php echo esc_url($contact_url); ?>" class="<?php echo esc_attr($mob_cls($is_contact_nav)); ?>">تماس</a>
 

@@ -988,4 +988,78 @@
   else if (ct === "invalid") window.toast("لطفاً نام، ایمیل یا موبایل معتبر و متن پیام را کامل وارد کن.", "error");
   else if (ct === "limit") window.toast("تعداد پیام‌ها زیاد است؛ کمی بعد دوباره امتحان کن.", "error");
   else if (ct === "expired") window.toast("نشست فرم منقضی شد؛ لطفاً صفحه را تازه کن و دوباره بفرست.", "error");
+
+  /* ---------- Code block copy ---------- */
+  d.querySelectorAll("[data-code-block]").forEach(function (block) {
+    var btn = block.querySelector("[data-copy-code]");
+    var code = block.querySelector("code") || block.querySelector("pre");
+    if (!btn || !code) return;
+    btn.addEventListener("click", function () {
+      var text = code.textContent || "";
+      var done = function () {
+        var prev = btn.textContent;
+        btn.textContent = "کپی شد";
+        setTimeout(function () { btn.textContent = prev; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () {
+          window.toast("کپی نشد؛ دستی انتخاب کن.", "error");
+        });
+      } else {
+        var ta = d.createElement("textarea");
+        ta.value = text;
+        d.body.appendChild(ta);
+        ta.select();
+        try { d.execCommand("copy"); done(); } catch (e) {}
+        ta.remove();
+      }
+    });
+  });
+
+  /* ---------- Dismissible announcement bar ---------- */
+  var ann = d.querySelector("[data-announcement-bar]");
+  if (ann) {
+    var annKey = "nasim_ann_dismiss_" + (ann.getAttribute("data-announcement-key") || "default");
+    try {
+      if (window.localStorage.getItem(annKey) === "1") {
+        ann.hidden = true;
+        d.body.classList.remove("has-announcement");
+        syncChromeSpacer();
+      }
+    } catch (e) {}
+    var annBtn = ann.querySelector("[data-announcement-dismiss]");
+    if (annBtn) {
+      annBtn.addEventListener("click", function () {
+        ann.hidden = true;
+        d.body.classList.remove("has-announcement");
+        syncChromeSpacer();
+        try { window.localStorage.setItem(annKey, "1"); } catch (e) {}
+      });
+    }
+  }
+
+  /* ---------- Campaign popup ---------- */
+  var popup = d.querySelector("[data-campaign-popup]");
+  if (popup) {
+    var popupKey = "nasim_popup_" + (popup.getAttribute("data-popup-key") || "default");
+    var already = false;
+    try { already = window.localStorage.getItem(popupKey) === "1"; } catch (e) {}
+    if (!already) {
+      setTimeout(function () {
+        popup.hidden = false;
+      }, reduceMotion ? 200 : 900);
+    }
+    popup.querySelectorAll("[data-popup-close]").forEach(function (el) {
+      el.addEventListener("click", function () {
+        popup.hidden = true;
+        try { window.localStorage.setItem(popupKey, "1"); } catch (e) {}
+      });
+    });
+    d.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !popup.hidden) {
+        popup.hidden = true;
+        try { window.localStorage.setItem(popupKey, "1"); } catch (e2) {}
+      }
+    });
+  }
 })();

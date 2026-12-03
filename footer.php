@@ -92,8 +92,11 @@ $nl_status = isset($_GET['newsletter']) ? sanitize_key(wp_unslash($_GET['newslet
         <div class="md:col-span-2">
           <h3 class="text-cream font-bold text-[15px] mb-4">دسترسی سریع</h3>
           <ul class="space-y-1 text-sm font-medium">
+            <li><a href="<?php echo esc_url(function_exists('nasim_tv_url') ? nasim_tv_url() : home_url('/tv/')); ?>" class="block py-2 hover:text-violet-300 transition-colors">تلویزیون آموزشی</a></li>
             <li><a href="<?php echo esc_url($radio_url); ?>" class="block py-2 hover:text-violet-300 transition-colors">رادیو نیل</a></li>
             <li><a href="<?php echo esc_url($blog_url); ?>" class="block py-2 hover:text-violet-300 transition-colors">مقالات آموزشی</a></li>
+            <li><a href="<?php echo esc_url(function_exists('nasim_student_works_url') ? nasim_student_works_url() : home_url('/student-works/')); ?>" class="block py-2 hover:text-violet-300 transition-colors">نمونه‌کار دانشجویان</a></li>
+            <li><a href="<?php echo esc_url(function_exists('nasim_default_page_url') ? nasim_default_page_url('faq', home_url('/faq/')) : home_url('/faq/')); ?>" class="block py-2 hover:text-violet-300 transition-colors">سوالات متداول</a></li>
             <li><a href="<?php echo esc_url($about_url); ?>" class="block py-2 hover:text-violet-300 transition-colors">درباره نیلوفر</a></li>
             <li><a href="<?php echo esc_url($contact_url); ?>" class="block py-2 hover:text-violet-300 transition-colors">تماس و مشاوره</a></li>
             <li><a href="<?php echo esc_url(function_exists('nasim_account_url') ? nasim_account_url() : home_url('/subscription/')); ?>" class="block py-2 hover:text-violet-300 transition-colors">پنل کاربری</a></li>
