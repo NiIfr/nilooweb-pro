@@ -37,7 +37,10 @@ function nasim_render_payments_page() {
     $base_url = admin_url('edit.php?post_type=ultralearn_course&page=ultralearn-payments');
     ?>
     <div class="wrap">
-        <h1><?php esc_html_e('تراکنش‌ها', 'niloo-web'); ?></h1>
+        <h1><?php esc_html_e('تراکنش‌ها', 'niloo-web'); ?>
+          <span class="title-count theme-count"><?php echo esc_html(number_format_i18n((int) $result['total'])); ?></span>
+        </h1>
+        <p><?php echo esc_html(sprintf('مجموع %s تراکنش%s', number_format_i18n((int) $result['total']), $status ? ' با این فیلتر' : '')); ?></p>
 
         <ul class="subsubsub">
             <li><a href="<?php echo esc_url($base_url); ?>" class="<?php echo $status ? '' : 'current'; ?>"><?php esc_html_e('همه', 'niloo-web'); ?></a> | </li>

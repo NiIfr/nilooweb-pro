@@ -9,7 +9,8 @@ if (!defined('ABSPATH')) {
  * Every step is idempotent and can be re-run without duplicating rows.
  */
 
-define('NASIM_MIGRATION_BATCH', 200);
+define('NASIM_MIGRATION_BATCH', 500);
+define('NASIM_MIGRATION_TIME_BUDGET', 20);
 
 /**
  * Known free Woo course product IDs from production audit.
@@ -139,7 +140,9 @@ function nasim_migration_run_step(string $step, bool $dry_run = false): array
         case 'courses_paid':
             return nasim_migration_import_courses(false, $dry_run);
         case 'orders_access':
-            return nasim_migration_orders_and_payments($dry_run);
+            return nasim_migration_orders_and_payments($dry_run, false);
+        case 'orders_access_all':
+            return nasim_migration_orders_and_payments($dry_run, true);
         case 'tickets':
             return nasim_migration_tickets($dry_run);
         case 'newsletter':
@@ -377,11 +380,110 @@ function nasim_migration_dorna_curriculum_for_product(int $product_id): ?array
 }
 
 /**
- * Grant LMS access from completed WC orders and copy payments into nasim_payments.
- *
- * @return array{ok:bool,message:string,stats:array<string,int>}
+ * Total completed Woo line-items that should become LMS payment rows.
+ * Uses wc_order_stats (covers orders missing from HPOS wc_orders).
  */
-function nasim_migration_orders_and_payments(bool $dry_run): array
+function nasim_migration_completed_line_total(): int
+{
+    global $wpdb;
+
+    $stats  = $wpdb->prefix . 'wc_order_stats';
+    $lookup = $wpdb->prefix . 'wc_order_product_lookup';
+
+    if (nasim_migration_table_exists($stats) && nasim_migration_table_exists($lookup)) {
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        return (int) $wpdb->get_var(
+            "SELECT COUNT(*)
+             FROM {$lookup} l
+             INNER JOIN {$stats} s ON s.order_id = l.order_id
+             WHERE s.status IN ('wc-completed','completed')"
+        );
+    }
+
+    $orders = $wpdb->prefix . 'wc_orders';
+    if (nasim_migration_table_exists($orders) && nasim_migration_table_exists($lookup)) {
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        return (int) $wpdb->get_var(
+            "SELECT COUNT(*)
+             FROM {$lookup} l
+             INNER JOIN {$orders} o ON o.id = l.order_id
+             WHERE o.status IN ('wc-completed','completed')"
+        );
+    }
+
+    return 0;
+}
+
+/**
+ * @return object[]
+ */
+function nasim_migration_fetch_order_lines(int $offset, int $batch): array
+{
+    global $wpdb;
+
+    $stats  = $wpdb->prefix . 'wc_order_stats';
+    $lookup = $wpdb->prefix . 'wc_order_product_lookup';
+    $orders = $wpdb->prefix . 'wc_orders';
+
+    // Preferred: stats + lookup catches ~5.5k completed lines (including pre-HPOS orders).
+    if (nasim_migration_table_exists($stats) && nasim_migration_table_exists($lookup)) {
+        $tx_select = nasim_migration_table_exists($orders)
+            ? 'o.transaction_id, o.billing_email'
+            : "'' AS transaction_id, '' AS billing_email";
+        $tx_join = nasim_migration_table_exists($orders)
+            ? "LEFT JOIN {$orders} o ON o.id = s.order_id"
+            : '';
+
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        $rows = $wpdb->get_results($wpdb->prepare(
+            "SELECT s.order_id,
+                    COALESCE(NULLIF(l.customer_id, 0), s.customer_id) AS customer_id,
+                    s.total_sales AS total_amount,
+                    s.payment_method,
+                    s.date_created_gmt,
+                    l.order_item_id,
+                    l.product_id,
+                    l.product_gross_revenue,
+                    {$tx_select}
+             FROM {$stats} s
+             INNER JOIN {$lookup} l ON l.order_id = s.order_id
+             {$tx_join}
+             WHERE s.status IN ('wc-completed','completed')
+             ORDER BY s.order_id ASC, l.order_item_id ASC
+             LIMIT %d OFFSET %d",
+            $batch,
+            $offset
+        ));
+
+        return is_array($rows) ? $rows : [];
+    }
+
+    if (nasim_migration_table_exists($orders) && nasim_migration_table_exists($lookup)) {
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        $rows = $wpdb->get_results($wpdb->prepare(
+            "SELECT o.id AS order_id, o.customer_id, o.total_amount, o.payment_method, o.transaction_id,
+                    o.date_created_gmt, o.billing_email, l.order_item_id, l.product_id, l.product_gross_revenue
+             FROM {$orders} o
+             INNER JOIN {$lookup} l ON l.order_id = o.id
+             WHERE o.status IN ('wc-completed','completed')
+             ORDER BY o.id ASC, l.order_item_id ASC
+             LIMIT %d OFFSET %d",
+            $batch,
+            $offset
+        ));
+
+        return is_array($rows) ? $rows : [];
+    }
+
+    return [];
+}
+
+/**
+ * Grant LMS access from completed WC orders and copy ALL line payments into nasim_payments.
+ *
+ * @return array{ok:bool,message:string,stats:array<string,int>,continue?:bool}
+ */
+function nasim_migration_orders_and_payments(bool $dry_run, bool $run_all = false): array
 {
     global $wpdb;
 
@@ -396,197 +498,180 @@ function nasim_migration_orders_and_payments(bool $dry_run): array
     $state_key = 'nasim_migration_orders_offset';
     $offset    = absint(get_option($state_key, 0));
     $batch     = NASIM_MIGRATION_BATCH;
-
-    $orders_table = $wpdb->prefix . 'wc_orders';
-    $lookup       = $wpdb->prefix . 'wc_order_product_lookup';
-    $use_hpos     = nasim_migration_table_exists($orders_table) && nasim_migration_table_exists($lookup);
-
-    $granted   = 0;
-    $payments  = 0;
-    $skipped   = 0;
-    $processed = 0;
-
-    if ($use_hpos) {
-        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-        $rows = $wpdb->get_results($wpdb->prepare(
-            "SELECT o.id AS order_id, o.customer_id, o.total_amount, o.payment_method, o.transaction_id,
-                    o.date_created_gmt, o.billing_email, l.product_id, l.product_gross_revenue
-             FROM {$orders_table} o
-             INNER JOIN {$lookup} l ON l.order_id = o.id
-             WHERE o.status IN ('wc-completed','completed')
-               AND (o.type = 'shop_order' OR o.type IS NULL OR o.type = '')
-             ORDER BY o.id ASC
-             LIMIT %d OFFSET %d",
-            $batch,
-            $offset
-        ));
-    } else {
-        // Legacy shop_order posts fallback.
-        $order_ids = get_posts([
-            'post_type'      => 'shop_order',
-            'post_status'    => ['wc-completed'],
-            'posts_per_page' => $batch,
-            'offset'         => $offset,
-            'orderby'        => 'ID',
-            'order'          => 'ASC',
-            'fields'         => 'ids',
-        ]);
-        $rows = [];
-        foreach ($order_ids as $oid) {
-            $order = wc_get_order($oid);
-            if (!$order) {
-                continue;
-            }
-            foreach ($order->get_items() as $item) {
-                $pid = (int) $item->get_product_id();
-                $rows[] = (object) [
-                    'order_id'              => (int) $oid,
-                    'customer_id'           => (int) $order->get_customer_id(),
-                    'total_amount'          => (float) $order->get_total(),
-                    'payment_method'        => (string) $order->get_payment_method(),
-                    'transaction_id'        => (string) $order->get_transaction_id(),
-                    'date_created_gmt'      => $order->get_date_created() ? $order->get_date_created()->date('Y-m-d H:i:s') : current_time('mysql', true),
-                    'billing_email'         => (string) $order->get_billing_email(),
-                    'product_id'            => $pid,
-                    'product_gross_revenue' => (float) $item->get_total(),
-                ];
-            }
-        }
-    }
-
-    if (!$rows) {
-        if (!$dry_run) {
-            update_option($state_key, 0, false);
-        }
-        $course_count = (int) wp_count_posts('ultralearn_course')->publish + (int) (wp_count_posts('ultralearn_course')->draft ?? 0);
-        return [
-            'ok'      => $offset > 0,
-            'empty'   => $offset <= 0,
-            'dry_run' => $dry_run,
-            'message' => $offset > 0
-                ? 'همه سفارش‌ها پردازش شدند (آفست ریست شد).'
-                : ($course_count
-                    ? 'هیچ سفارش completed پیدا نشد. جدول wc_orders / lookup را در تشخیص وضعیت پایین صفحه چک کن.'
-                    : 'اول گام ۱ و ۲ را با «اجرای واقعی» بزن تا دوره‌ها ساخته شوند؛ الان سفارش‌ها چیزی برای نگاشت ندارند.'),
-            'stats'   => ['granted' => 0, 'payments' => 0, 'skipped' => 0, 'processed' => 0],
-        ];
-    }
-
+    $total     = nasim_migration_completed_line_total();
     $payments_table = nasim_payments_table();
 
-    foreach ($rows as $row) {
-        $processed++;
-        $product_id = (int) $row->product_id;
-        if (!nasim_migration_is_course_product($product_id)) {
-            $skipped++;
-            continue;
+    $granted = 0;
+    $payments = 0;
+    $skipped = 0;
+    $dupes = 0;
+    $processed = 0;
+    $started = time();
+    $done = false;
+
+    do {
+        $rows = nasim_migration_fetch_order_lines($offset, $batch);
+        if (!$rows) {
+            $done = true;
+            break;
         }
 
-        $course_id = nasim_migration_course_id_for_product($product_id);
-        if (!$course_id) {
-            $skipped++;
-            continue;
+        foreach ($rows as $row) {
+            $processed++;
+            $product_id = (int) $row->product_id;
+            $order_id   = (int) $row->order_id;
+            $item_id    = isset($row->order_item_id) ? (int) $row->order_item_id : 0;
+            $course_id  = $product_id ? nasim_migration_course_id_for_product($product_id) : 0;
+
+            $user_id = (int) ($row->customer_id ?? 0);
+            if ($user_id <= 0 && !empty($row->billing_email) && is_email($row->billing_email)) {
+                $u = get_user_by('email', $row->billing_email);
+                $user_id = $u ? (int) $u->ID : 0;
+            }
+
+            $note_marker = $item_id
+                ? 'wc_item:' . $item_id
+                : 'wc_order:' . $order_id . '|product:' . $product_id;
+
+            $title = '';
+            if ($course_id) {
+                $title = get_the_title($course_id);
+            }
+            if (!$title && function_exists('wc_get_product')) {
+                $product = wc_get_product($product_id);
+                $title = $product ? $product->get_name() : '';
+            }
+            if (!$title) {
+                $title = $product_id ? ('محصول #' . $product_id) : ('سفارش #' . $order_id);
+            }
+
+            $toman = (int) round((float) ($row->product_gross_revenue ?? 0));
+            // Keep free lines at 0; only fall back to order total when this is the sole unknown amount.
+            if ($toman < 0) {
+                $toman = 0;
+            }
+            $rial = $toman * 10;
+
+            if ($dry_run) {
+                $payments++;
+                if ($course_id && $user_id > 0) {
+                    $granted++;
+                }
+                continue;
+            }
+
+            if ($course_id && $user_id > 0 && function_exists('nasim_grant_course_access')) {
+                if (nasim_grant_course_access($user_id, $course_id)) {
+                    $granted++;
+                }
+            }
+
+            $legacy_marker = 'wc_order:' . $order_id . '|product:' . $product_id;
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+            $exists = (int) $wpdb->get_var($wpdb->prepare(
+                "SELECT id FROM {$payments_table} WHERE note LIKE %s OR note LIKE %s LIMIT 1",
+                '%' . $wpdb->esc_like($note_marker) . '%',
+                '%' . $wpdb->esc_like($legacy_marker) . '%'
+            ));
+            if ($exists) {
+                $dupes++;
+                continue;
+            }
+
+            $track        = $item_id ? 'wc-item-' . $item_id : 'wc-' . $order_id . '-' . $product_id;
+            $legacy_track = 'wc-' . $order_id . '-' . $product_id;
+
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+            if ($wpdb->get_var($wpdb->prepare(
+                "SELECT id FROM {$payments_table} WHERE track_id IN (%s,%s) LIMIT 1",
+                $track,
+                $legacy_track
+            ))) {
+                $dupes++;
+                continue;
+            }
+
+            $plan_id = $course_id ? (int) get_post_meta($course_id, '_nasim_linked_plan_id', true) : 0;
+            $created = !empty($row->date_created_gmt) ? (string) $row->date_created_gmt : current_time('mysql', true);
+            $gateway = sanitize_key((string) ($row->payment_method ?? '')) ?: 'woocommerce';
+            $ref     = sanitize_text_field((string) ($row->transaction_id ?? ''));
+
+            $wpdb->insert($payments_table, [
+                'user_id'       => max(0, $user_id),
+                'plan_id'       => $plan_id,
+                'plan_title'    => mb_substr($title, 0, 191),
+                'duration_days' => 0,
+                'amount'        => max(0, $rial),
+                'status'        => $rial > 0 ? 'paid' : 'manual',
+                'gateway'       => mb_substr($gateway, 0, 32),
+                'track_id'      => $track,
+                'ref_number'    => mb_substr($ref, 0, 64),
+                'card_number'   => '',
+                'note'          => mb_substr('مهاجرت ووکامرس ' . $note_marker . ' order:' . $order_id, 0, 255),
+                'created_at'    => $created,
+                'paid_at'       => $created,
+            ], ['%d', '%d', '%s', '%d', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s']);
+
+            if ($wpdb->insert_id) {
+                $payments++;
+            } else {
+                $skipped++;
+            }
         }
 
-        $user_id = (int) $row->customer_id;
-        if ($user_id <= 0 && !empty($row->billing_email) && is_email($row->billing_email)) {
-            $u = get_user_by('email', $row->billing_email);
-            $user_id = $u ? (int) $u->ID : 0;
-        }
-        if ($user_id <= 0) {
-            $skipped++;
-            continue;
+        $offset += $batch;
+        if (!$dry_run) {
+            update_option($state_key, $offset, false);
         }
 
-        $note_marker = 'wc_order:' . (int) $row->order_id . '|product:' . $product_id;
-
-        if ($dry_run) {
-            $granted++;
-            $payments++;
-            continue;
+        if (!$run_all || $dry_run) {
+            break;
         }
+    } while ((time() - $started) < NASIM_MIGRATION_TIME_BUDGET);
 
-        if (function_exists('nasim_grant_course_access')) {
-            nasim_grant_course_access($user_id, $course_id);
-            $granted++;
-        }
-
-        // Idempotent payment insert.
-        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-        $exists = (int) $wpdb->get_var($wpdb->prepare(
-            "SELECT id FROM {$payments_table} WHERE note LIKE %s LIMIT 1",
-            '%' . $wpdb->esc_like($note_marker) . '%'
-        ));
-
-        if ($exists) {
-            continue;
-        }
-
-        $toman  = (int) round((float) $row->product_gross_revenue);
-        if ($toman <= 0) {
-            $toman = (int) round((float) $row->total_amount);
-        }
-        $rial   = max(0, $toman * 10);
-        $plan_id = (int) get_post_meta($course_id, '_nasim_linked_plan_id', true);
-        $title   = get_the_title($course_id) ?: ('دوره #' . $course_id);
-        $created = $row->date_created_gmt ?: current_time('mysql', true);
-        $gateway = sanitize_key((string) $row->payment_method) ?: 'woocommerce';
-        $track   = 'wc-' . (int) $row->order_id . '-' . $product_id;
-        $ref     = sanitize_text_field((string) $row->transaction_id);
-
-        // Avoid unique track_id collisions on re-run variants.
-        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-        if ($wpdb->get_var($wpdb->prepare("SELECT id FROM {$payments_table} WHERE track_id = %s", $track))) {
-            continue;
-        }
-
-        $wpdb->insert($payments_table, [
-            'user_id'       => $user_id,
-            'plan_id'       => $plan_id,
-            'plan_title'    => mb_substr($title, 0, 191),
-            'duration_days' => 0,
-            'amount'        => $rial,
-            'status'        => $rial > 0 ? 'paid' : 'manual',
-            'gateway'       => mb_substr($gateway, 0, 32),
-            'track_id'      => $track,
-            'ref_number'    => mb_substr($ref, 0, 64),
-            'card_number'   => '',
-            'note'          => mb_substr('مهاجرت ووکامرس ' . $note_marker, 0, 255),
-            'created_at'    => $created,
-            'paid_at'       => $created,
-        ], ['%d', '%d', '%s', '%d', '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s']);
-
-        if ($wpdb->insert_id) {
-            $payments++;
-        } elseif ($wpdb->last_error) {
-            $skipped++;
-        }
+    if ($done && !$dry_run) {
+        update_option($state_key, 0, false);
     }
 
-    if (!$dry_run) {
-        update_option($state_key, $offset + $batch, false);
-    }
+    $migrated_now = function_exists('nasim_payments_table') && nasim_migration_table_exists(nasim_payments_table())
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        ? (int) $wpdb->get_var('SELECT COUNT(*) FROM ' . nasim_payments_table() . " WHERE note LIKE '%مهاجرت ووکامرس%'")
+        : 0;
 
-    $empty = ($granted + $payments) <= 0;
-    $msg   = sprintf(
-        '%s از آفست %d (بسته %d): دسترسی %d، تراکنش ثبت‌شده %d، رد/بدون دوره %d. برای ادامه دوباره «اجرای واقعی» را بزن.',
-        $dry_run ? 'شبیه‌سازی (ذخیره نشد)' : 'ذخیره شد',
-        $offset,
-        $batch,
-        $granted,
-        $payments,
-        $skipped
-    );
-    if ($empty && !$dry_run) {
-        $msg .= ' اگر ردها زیاد است، احتمالاً دوره‌ها هنوز ایمپورت نشده‌اند یا محصول غیرآموزشی است.';
+    $progress = $total > 0 ? min(100, (int) round(100 * min($offset, $total) / $total)) : 0;
+    $continue = !$done && !$dry_run && $offset < $total;
+
+    if ($done) {
+        $msg = sprintf(
+            'تمام شد. هدف حدود %s خط سفارش completed بود. الان %s تراکنش مهاجرت‌شده در جدول قالب است. این دور: +%s تراکنش، %s دسترسی، %s تکراری.',
+            number_format_i18n($total),
+            number_format_i18n($migrated_now),
+            number_format_i18n($payments),
+            number_format_i18n($granted),
+            number_format_i18n($dupes)
+        );
+    } else {
+        $msg = sprintf(
+            '%s پیشرفت %s٪ — آفست %s از %s. این دور: +%s تراکنش، %s دسترسی، %s تکراری، %s رد. %s',
+            $dry_run ? 'شبیه‌سازی (ذخیره نشد)' : 'ذخیره شد',
+            number_format_i18n($progress),
+            number_format_i18n(min($offset, $total)),
+            number_format_i18n($total),
+            number_format_i18n($payments),
+            number_format_i18n($granted),
+            number_format_i18n($dupes),
+            number_format_i18n($skipped),
+            $continue ? 'دوباره «اجرای واقعی / همه» را بزن تا ادامه پیدا کند.' : ''
+        );
     }
 
     return [
-        'ok'      => !$empty || $dry_run,
-        'empty'   => $empty,
-        'dry_run' => $dry_run,
-        'message' => $msg,
-        'stats'   => compact('granted', 'payments', 'skipped', 'processed'),
+        'ok'       => $payments > 0 || $dupes > 0 || $done || $dry_run,
+        'empty'    => ($payments + $dupes + $granted) <= 0 && !$done,
+        'dry_run'  => $dry_run,
+        'continue' => $continue,
+        'message'  => $msg,
+        'stats'    => compact('granted', 'payments', 'skipped', 'dupes', 'processed', 'total', 'offset', 'migrated_now'),
     ];
 }
 
@@ -983,16 +1068,28 @@ function nasim_migration_diagnostics(): array
 
     $completed_orders = 0;
     $orders_table = $prefix . 'wc_orders';
-    if (nasim_migration_table_exists($orders_table)) {
+    $stats_table  = $prefix . 'wc_order_stats';
+    if (nasim_migration_table_exists($stats_table)) {
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        $completed_orders = (int) $wpdb->get_var(
+            "SELECT COUNT(*) FROM {$stats_table} WHERE status IN ('wc-completed','completed')"
+        );
+    } elseif (nasim_migration_table_exists($orders_table)) {
         // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         $completed_orders = (int) $wpdb->get_var(
             "SELECT COUNT(*) FROM {$orders_table} WHERE status IN ('wc-completed','completed')"
         );
     }
 
+    $line_total = nasim_migration_completed_line_total();
+
     $pay_count = nasim_migration_table_exists($payments_table)
         // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         ? (int) $wpdb->get_var("SELECT COUNT(*) FROM {$payments_table}")
+        : 0;
+    $migrated_pay = nasim_migration_table_exists($payments_table)
+        // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        ? (int) $wpdb->get_var("SELECT COUNT(*) FROM {$payments_table} WHERE note LIKE '%مهاجرت ووکامرس%'")
         : 0;
     $wallet_count = nasim_migration_table_exists($wallet_table)
         // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
@@ -1016,8 +1113,10 @@ function nasim_migration_diagnostics(): array
         'woo_products'      => $woo_products,
         'free_products'     => $free_found,
         'completed_orders'  => $completed_orders,
+        'line_total'        => $line_total,
         'courses'           => (int) ($course_counts->publish ?? 0) + (int) ($course_counts->draft ?? 0),
         'payments'          => $pay_count,
+        'migrated_payments' => $migrated_pay,
         'wallet_rows'       => $wallet_count,
         'tickets'           => $ticket_count,
         'newsletter'        => count(function_exists('nasim_newsletter_subscribers') ? nasim_newsletter_subscribers() : []),
@@ -1025,6 +1124,7 @@ function nasim_migration_diagnostics(): array
         'amzshyar_news'     => nasim_migration_table_exists($prefix . 'amzshyar_newsletter'),
         'woo_wallet'        => nasim_migration_table_exists($prefix . 'woo_wallet_transactions'),
         'wc_orders'         => nasim_migration_table_exists($orders_table),
+        'wc_order_stats'    => nasim_migration_table_exists($stats_table),
         'orders_offset'     => absint(get_option('nasim_migration_orders_offset', 0)),
     ];
 }
@@ -1047,14 +1147,18 @@ function nasim_render_migration_page(): void
     }
 
     $diag  = nasim_migration_diagnostics();
+    $line_progress = ((int) $diag['line_total'] > 0)
+        ? min(100, (int) round(100 * min((int) $diag['orders_offset'], (int) $diag['line_total']) / (int) $diag['line_total']))
+        : 0;
     $steps = [
-        'courses_free'     => ['۱) دوره‌های رایگان → LMS', 'دیسکورد، فتوشاپ، مبتدی، چالش ۱۰روزه، کپسول اولترا'],
-        'courses_paid'     => ['۲) دوره‌های پولی → LMS', 'محصولات آموزشی پولی + پلن قیمت'],
-        'orders_access'    => ['۳) تراکنش‌ها + دسترسی', 'سفارش completed → ultralearn payments + grant (بسته ۲۰۰؛ آفست ' . (int) $diag['orders_offset'] . ')'],
-        'tickets'          => ['۴) تیکت‌ها', 'amzshyar_tickets → تیکت قالب'],
-        'newsletter'       => ['۵) خبرنامه', 'موبایل‌های amzshyar_newsletter'],
-        'wallet'           => ['۶) کیف پول', 'WooWallet → کیف پول قالب'],
-        'archive_products' => ['۷) آرشیو غیرآموزشی', 'پلاگین/قالب → private'],
+        'courses_free'      => ['۱) دوره‌های رایگان → LMS', 'دیسکورد، فتوشاپ، مبتدی، چالش ۱۰روزه، کپسول اولترا'],
+        'courses_paid'      => ['۲) دوره‌های پولی → LMS', 'محصولات آموزشی پولی + پلن قیمت'],
+        'orders_access'     => ['۳) تراکنش‌ها — یک بسته', sprintf('همه خطوط completed (هدف %s). آفست %s — پیشرفت %s٪', number_format_i18n((int) $diag['line_total']), number_format_i18n((int) $diag['orders_offset']), number_format_i18n($line_progress))],
+        'orders_access_all' => ['۳b) تراکنش‌ها — ادامه تا پر شدن زمان', 'چند بسته پشت‌سرهم (~۲۰ثانیه). چندبار بزن تا ۱۰۰٪'],
+        'tickets'           => ['۴) تیکت‌ها', 'amzshyar_tickets → تیکت قالب'],
+        'newsletter'        => ['۵) خبرنامه', 'موبایل‌های amzshyar_newsletter'],
+        'wallet'            => ['۶) کیف پول', 'WooWallet → کیف پول قالب'],
+        'archive_products'  => ['۷) آرشیو غیرآموزشی', 'پلاگین/قالب → private'],
     ];
 
     $notice = 'info';
@@ -1079,6 +1183,15 @@ function nasim_render_migration_page(): void
 
       <?php if (is_array($result)) : ?>
         <div class="notice notice-<?php echo esc_attr($notice); ?>"><p><?php echo esc_html($result['message'] ?? ''); ?></p></div>
+        <?php if (!empty($result['continue'])) : ?>
+          <form id="nasim-migration-auto-continue" method="post">
+            <?php wp_nonce_field('nasim_migration'); ?>
+            <input type="hidden" name="nasim_migration_step" value="orders_access_all" />
+            <input type="hidden" name="nasim_migration_mode" value="run" />
+            <p><button class="button button-primary" type="submit">ادامه خودکار تراکنش‌ها</button> <span class="description">۳ ثانیه دیگر خودش ادامه می‌دهد…</span></p>
+          </form>
+          <script>setTimeout(function(){var f=document.getElementById('nasim-migration-auto-continue'); if(f) f.submit();}, 3000);</script>
+        <?php endif; ?>
       <?php endif; ?>
 
       <h2>وضعیت الان (قبل از اجرا چک کن)</h2>
@@ -1086,9 +1199,10 @@ function nasim_render_migration_page(): void
         <tbody>
           <tr><th>Table prefix</th><td dir="ltr"><code><?php echo esc_html($diag['prefix']); ?></code></td></tr>
           <tr><th>WooCommerce</th><td><?php echo $diag['woocommerce'] ? 'فعال' : 'غیرفعال'; ?> — <?php echo (int) $diag['woo_products']; ?> محصول / <?php echo (int) $diag['free_products']; ?> از ۵ رایگان شناخته‌شده</td></tr>
-          <tr><th>سفارش completed</th><td><?php echo (int) $diag['completed_orders']; ?> <?php echo $diag['wc_orders'] ? '' : '(جدول wc_orders نیست)'; ?></td></tr>
+          <tr><th>سفارش completed</th><td><?php echo (int) $diag['completed_orders']; ?> سفارش — منبع: <?php echo $diag['wc_order_stats'] ? 'wc_order_stats' : ($diag['wc_orders'] ? 'wc_orders' : 'نامشخص'); ?></td></tr>
+          <tr><th>خطوط سفارش (هدف تراکنش)</th><td><strong><?php echo (int) $diag['line_total']; ?></strong> خط completed — پیشرفت آفست: <?php echo (int) $diag['orders_offset']; ?> (<?php echo (int) $line_progress; ?>٪)</td></tr>
           <tr><th>دوره‌های LMS</th><td><?php echo (int) $diag['courses']; ?> (ultralearn_course)</td></tr>
-          <tr><th>تراکنش‌های قالب</th><td><?php echo (int) $diag['payments']; ?></td></tr>
+          <tr><th>تراکنش‌های قالب</th><td><strong><?php echo (int) $diag['payments']; ?></strong> کل / <strong><?php echo (int) $diag['migrated_payments']; ?></strong> مهاجرت‌شده از ووکامرس</td></tr>
           <tr><th>تیکت قالب</th><td><?php echo (int) $diag['tickets']; ?> — منبع آموزشیار: <?php echo $diag['amzshyar_tickets'] ? 'جدول هست' : 'جدول نیست'; ?></td></tr>
           <tr><th>خبرنامه</th><td><?php echo (int) $diag['newsletter']; ?> — منبع: <?php echo $diag['amzshyar_news'] ? 'جدول هست' : 'جدول نیست'; ?></td></tr>
           <tr><th>کیف پول</th><td><?php echo (int) $diag['wallet_rows']; ?> ردیف — WooWallet: <?php echo $diag['woo_wallet'] ? 'جدول هست' : 'جدول نیست'; ?></td></tr>
