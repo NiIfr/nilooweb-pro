@@ -129,7 +129,7 @@ function nasim_course_review_save_extra($post_id): void
         update_post_meta($post_id, '_nasim_testimonial_instagram', sanitize_text_field(wp_unslash((string) $_POST['nasim_testimonial_instagram'])));
     }
 }
-add_action('save_post_nasim_testimonial', 'nasim_course_review_save_extra', 20);
+add_action('save_post_ultralearn_testimonial', 'nasim_course_review_save_extra', 20);
 
 /**
  * @return array<int, array<string,mixed>>

@@ -86,4 +86,4 @@ function nasim_save_testimonial_meta($post_id) {
         update_post_meta($post_id, '_nasim_testimonial_rating', $rating);
     }
 }
-add_action('save_post_nasim_testimonial', 'nasim_save_testimonial_meta');
+add_action('save_post_ultralearn_testimonial', 'nasim_save_testimonial_meta');

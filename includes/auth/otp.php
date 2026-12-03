@@ -33,9 +33,70 @@ function nasim_mask_mobile($mobile) {
 }
 
 
+/**
+ * Usermeta keys that may hold a mobile on legacy sites (Digits, LoginX, Woo, Amoozeshyar, Niloo).
+ *
+ * @return string[]
+ */
+function nasim_mobile_legacy_meta_keys() {
+
+    return apply_filters('nasim_mobile_legacy_meta_keys', [
+        'nasim_mobile',
+        '_niloo_phone_e164',
+        'digits_phone',
+        'digits_phone_no',
+        'loginx_phone',
+        'loginx_phone_no',
+        'loginx_mobile',
+        'mobile',
+        'phone',
+        'amzshyar_phone',
+        'billing_phone',
+        'shipping_phone',
+    ]);
+}
+
+
+/**
+ * Canonical mobile for LMS/auth: always 09xxxxxxxxx when known.
+ */
 function nasim_get_user_mobile($user_id) {
 
-    return (string) get_user_meta($user_id, 'nasim_mobile', true);
+    $user_id = (int) $user_id;
+    if ($user_id <= 0) {
+        return '';
+    }
+
+    foreach (nasim_mobile_legacy_meta_keys() as $key) {
+        $raw = get_user_meta($user_id, $key, true);
+        if (is_array($raw)) {
+            $raw = (string) reset($raw);
+        }
+        $mobile = nasim_normalize_mobile((string) $raw);
+        if ($mobile) {
+            return $mobile;
+        }
+    }
+
+    return '';
+}
+
+
+/**
+ * Persist the canonical mobile used for OTP login.
+ */
+function nasim_set_user_mobile($user_id, $mobile) {
+
+    $user_id = (int) $user_id;
+    $mobile  = nasim_normalize_mobile($mobile);
+
+    if ($user_id <= 0 || !$mobile) {
+        return false;
+    }
+
+    update_user_meta($user_id, 'nasim_mobile', $mobile);
+
+    return true;
 }
 
 
@@ -55,6 +116,50 @@ function nasim_get_user_by_mobile($mobile) {
         'meta_value'  => $mobile,
         'number'      => 1,
         'count_total' => false,
+    ]);
+
+    if ($users) {
+        return $users[0];
+    }
+
+    // Legacy installs before nasim_mobile was filled.
+    $variants = array_values(array_unique(array_filter([
+        $mobile,
+        '98' . substr($mobile, 1),
+        substr($mobile, 1),
+    ])));
+
+    $users = get_users([
+        'number'      => 1,
+        'count_total' => false,
+        'meta_query'  => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query
+            'relation' => 'OR',
+            [
+                'key'     => 'digits_phone',
+                'value'   => $variants,
+                'compare' => 'IN',
+            ],
+            [
+                'key'   => 'billing_phone',
+                'value' => $mobile,
+            ],
+            [
+                'key'   => 'mobile',
+                'value' => $mobile,
+            ],
+            [
+                'key'   => 'loginx_phone',
+                'value' => $mobile,
+            ],
+            [
+                'key'   => 'amzshyar_phone',
+                'value' => $mobile,
+            ],
+            [
+                'key'   => '_niloo_phone_e164',
+                'value' => '98' . substr($mobile, 1),
+            ],
+        ],
     ]);
 
     return $users ? $users[0] : false;

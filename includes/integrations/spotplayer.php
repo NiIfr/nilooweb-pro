@@ -83,10 +83,7 @@ function nasim_spot_license_payload(int $user_id, object $payment): array
         }
     }
 
-    $phone = get_user_meta($user_id, 'nasim_phone', true);
-    if (!$phone && function_exists('nasim_get_user_mobile')) {
-        $phone = nasim_get_user_mobile($user_id);
-    }
+    $phone = function_exists('nasim_get_user_mobile') ? nasim_get_user_mobile($user_id) : (string) get_user_meta($user_id, 'nasim_mobile', true);
 
     $label = $phone ?: $user->user_email;
 

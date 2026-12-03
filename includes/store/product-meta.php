@@ -254,7 +254,7 @@ function nasim_save_product_meta($post_id) {
 
     nasim_refresh_product_sort_meta($post_id);
 }
-add_action('save_post_nasim_product', 'nasim_save_product_meta');
+add_action('save_post_ultralearn_product', 'nasim_save_product_meta');
 
 
 /**
