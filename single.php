@@ -19,6 +19,9 @@ while (have_posts()) :
     $radio_slug  = nasim_mod('radio_cat') ?: 'radionil';
     $is_radio    = has_category($radio_slug, $pid);
     $related     = function_exists('nasim_related_posts') ? nasim_related_posts($pid, 3) : [];
+    $tools       = function_exists('nasim_article_tools_meta') ? nasim_article_tools_meta($pid) : ['pdf' => '', 'file' => '', 'file_label' => '', 'course_id' => 0];
+    $share       = function_exists('nasim_article_share_links') ? nasim_article_share_links($pid) : [];
+    $rel_course  = !empty($tools['course_id']) ? get_post((int) $tools['course_id']) : null;
 ?>
 
   <?php if ($is_radio) : ?>
@@ -76,12 +79,50 @@ while (have_posts()) :
           </div>
           <?php endif; ?>
 
+          <?php if (!empty($tools['pdf']) || !empty($tools['file']) || $share) : ?>
+          <div class="mt-6 flex flex-wrap gap-2.5">
+            <?php if (!empty($tools['pdf'])) : ?>
+            <a class="btn btn-outline rounded-full btn-sm font-bold" href="<?php echo esc_url($tools['pdf']); ?>" target="_blank" rel="noopener noreferrer">دانلود PDF مقاله</a>
+            <?php endif; ?>
+            <?php if (!empty($tools['file'])) : ?>
+            <a class="btn btn-outline rounded-full btn-sm font-bold" href="<?php echo esc_url($tools['file']); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html($tools['file_label'] ?: 'دانلود فایل ضمیمه'); ?></a>
+            <?php endif; ?>
+            <?php if (!empty($share['telegram'])) : ?>
+            <a class="btn btn-ghost rounded-full btn-sm font-bold" href="<?php echo esc_url($share['telegram']); ?>" target="_blank" rel="noopener noreferrer">تلگرام</a>
+            <?php endif; ?>
+            <?php if (!empty($share['whatsapp'])) : ?>
+            <a class="btn btn-ghost rounded-full btn-sm font-bold" href="<?php echo esc_url($share['whatsapp']); ?>" target="_blank" rel="noopener noreferrer">واتساپ</a>
+            <?php endif; ?>
+            <?php if (!empty($share['twitter'])) : ?>
+            <a class="btn btn-ghost rounded-full btn-sm font-bold" href="<?php echo esc_url($share['twitter']); ?>" target="_blank" rel="noopener noreferrer">X</a>
+            <?php endif; ?>
+            <?php if (!empty($share['linkedin'])) : ?>
+            <a class="btn btn-ghost rounded-full btn-sm font-bold" href="<?php echo esc_url($share['linkedin']); ?>" target="_blank" rel="noopener noreferrer">لینکدین</a>
+            <?php endif; ?>
+          </div>
+          <?php endif; ?>
+
           <div class="article-body article-prose mt-8">
             <?php the_content(); ?>
             <?php wp_link_pages(['before' => '<nav class="mt-6 flex gap-2">', 'after' => '</nav>']); ?>
           </div>
 
-          <!-- CTA گام بعدی -->
+          <!-- CTA دوره مرتبط یا عمومی -->
+          <?php if ($rel_course instanceof WP_Post && 'publish' === $rel_course->post_status) : ?>
+          <div class="reveal mt-10 rounded-3xl border border-violet-300 bg-violet-100/50 p-6 md:p-7 flex flex-col md:flex-row items-center gap-5 justify-between">
+            <div class="min-w-0">
+              <p class="text-[13px] font-black text-violet-900">دوره مرتبط با این مقاله</p>
+              <h3 class="mt-1.5 text-[16px] font-extrabold text-ink-950 truncate"><?php echo esc_html($rel_course->post_title); ?></h3>
+              <?php if ($rel_course->post_excerpt) : ?>
+              <p class="mt-1.5 fa-line text-[13px] text-ink-800/80 line-clamp-2"><?php echo esc_html(wp_strip_all_tags($rel_course->post_excerpt)); ?></p>
+              <?php endif; ?>
+            </div>
+            <a href="<?php echo esc_url(get_permalink($rel_course)); ?>" class="btn btn-violet rounded-full font-bold shrink-0">
+              مشاهده دوره
+              <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            </a>
+          </div>
+          <?php else : ?>
           <div class="reveal mt-10 rounded-3xl border border-violet-300 bg-violet-100/50 p-6 md:p-7 flex flex-col md:flex-row items-center gap-5 justify-between">
             <div>
               <p class="text-[13px] font-black text-violet-900">گام بعدی مسیر یادگیری</p>
@@ -92,6 +133,7 @@ while (have_posts()) :
               <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
             </a>
           </div>
+          <?php endif; ?>
 
           <!-- دیدگاه‌های واقعی وردپرس -->
           <?php if (comments_open() || get_comments_number()) : ?>

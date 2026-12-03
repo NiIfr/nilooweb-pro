@@ -2481,8 +2481,160 @@ html.js .course-slider__track .reveal {
   .ticket-reply .account-card-head h2 { font-size: 1rem; font-weight: 900; }
 }
 
+/* ---------- Blog code blocks ---------- */
+.code-block {
+  margin: 1.25rem 0;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  overflow: hidden;
+  background: #16131f;
+  color: #f4f1ff;
+}
+.code-block__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.55rem 0.85rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  background: rgb(255 255 255 / 0.03);
+}
+.code-block__lang {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #c4b5fd;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  direction: ltr;
+}
+.code-block__copy {
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  color: #eee8ff;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 0.3rem 0.75rem;
+  cursor: pointer;
+}
+.code-block__copy:hover { background: rgb(255 255 255 / 0.14); }
+.code-block pre {
+  margin: 0;
+  padding: 1rem 1rem 1.1rem;
+  overflow-x: auto;
+  max-width: 100%;
+  direction: ltr;
+  text-align: left;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.65;
+  background: transparent;
+}
+.code-block code {
+  font-family: inherit;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+}
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 1rem 0;
+}
+
+/* ---------- Floating chat + campaign popup ---------- */
+.chat-fab {
+  position: fixed;
+  z-index: 45;
+  inset-inline-end: 1rem;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+@media (max-width: 1023px) {
+  .chat-fab { bottom: calc(4.75rem + env(safe-area-inset-bottom, 0px)); }
+}
+.chat-fab__btn {
+  display: grid;
+  place-items: center;
+  width: 3.15rem;
+  height: 3.15rem;
+  border-radius: 1rem;
+  color: #fff;
+  box-shadow: 0 10px 28px -12px rgb(20 16 40 / 0.45);
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+.chat-fab__btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
+.chat-fab__btn--wa { background: #16a34a; }
+.chat-fab__btn--tg { background: #0ea5e9; }
+
+.campaign-popup {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+.campaign-popup[hidden] { display: none !important; }
+.campaign-popup__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgb(18 12 34 / 0.55);
+  backdrop-filter: blur(4px);
+}
+.campaign-popup__dialog {
+  position: relative;
+  z-index: 1;
+  width: min(420px, calc(100vw - 2rem));
+  border-radius: 1.5rem;
+  background: #fff;
+  border: 1px solid var(--border);
+  padding: 1.5rem 1.35rem 1.35rem;
+  text-align: center;
+}
+.campaign-popup__x {
+  position: absolute;
+  inset-inline-end: 0.65rem;
+  top: 0.55rem;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--muted-foreground, #6b657c);
+}
+.campaign-popup__title {
+  font-size: 1.15rem;
+  font-weight: 900;
+  margin: 0.25rem 0 0.65rem;
+}
+.campaign-popup__body {
+  font-size: 0.9rem;
+  line-height: 1.8;
+  color: var(--muted-foreground, #6b657c);
+  margin: 0 0 1rem;
+}
+.campaign-popup__cta { width: 100%; justify-content: center; }
+
+.review-card__play {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  color: inherit;
+}
+
 /* Print */
 @media print {
-  #site-chrome, #site-chrome-spacer, #site-header, #site-footer, .mobile-bottom-nav, .mobile-drawer, .mobile-backdrop, .no-print { display: none !important; }
+  #site-chrome, #site-chrome-spacer, #site-header, #site-footer, .mobile-bottom-nav, .mobile-drawer, .mobile-backdrop, .chat-fab, .campaign-popup, .no-print { display: none !important; }
   html.js .reveal { opacity: 1 !important; transform: none !important; }
 }

@@ -101,6 +101,12 @@ include_once THEME_DIR . '/includes/contact.php';
 
 
 /**
+ * Education brief extras: TV, course reviews, blog tools, student works, engagement
+ */
+include_once THEME_DIR . '/includes/education-features.php';
+
+
+/**
 * Include public profile data (About / Contact / author box)
 */
 include_once THEME_DIR . '/includes/profile.php';

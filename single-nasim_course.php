@@ -565,6 +565,12 @@ while (have_posts()) :
           </section>
 
           <!-- ۱۱) نظرات دانشجویان -->
+          <?php
+          $course_reviews = function_exists('nasim_get_course_reviews') ? nasim_get_course_reviews((int) get_the_ID(), 12) : [];
+          if ($course_reviews) {
+              get_template_part('template-parts/course/reviews', null, ['course_id' => (int) get_the_ID()]);
+          } else {
+              ?>
           <section aria-label="نظرات دانشجویان" class="reveal">
             <h2 class="text-xl md:text-2xl font-extrabold mb-2">نظرات دانشجویان</h2>
             <p class="text-[13px] text-muted-foreground mb-5">تجربه واقعی دانشجویان دوره‌های آکادمی نیلوفر وفایی:</p>
@@ -586,6 +592,9 @@ while (have_posts()) :
               <?php endforeach; ?>
             </div>
           </section>
+              <?php
+          }
+          ?>
 
           <section aria-label="ثبت نظر دوره" class="reveal">
             <?php
