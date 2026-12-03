@@ -139,6 +139,8 @@ function nasim_migration_run_step(string $step, bool $dry_run = false): array
             return nasim_migration_import_courses(true, $dry_run);
         case 'courses_paid':
             return nasim_migration_import_courses(false, $dry_run);
+        case 'user_phones':
+            return nasim_migration_user_phones($dry_run);
         case 'orders_access':
             return nasim_migration_orders_and_payments($dry_run, false);
         case 'orders_access_all':
@@ -676,6 +678,104 @@ function nasim_migration_orders_and_payments(bool $dry_run, bool $run_all = fals
 }
 
 /**
+ * Copy Digits / Woo / LoginX / Amoozeshyar phones into canonical nasim_mobile.
+ *
+ * @return array{ok:bool,empty?:bool,dry_run?:bool,message:string,stats:array<string,int>}
+ */
+function nasim_migration_user_phones(bool $dry_run): array
+{
+    if (!function_exists('nasim_normalize_mobile') || !function_exists('nasim_set_user_mobile')) {
+        return ['ok' => false, 'message' => 'توابع موبایل قالب در دسترس نیست.', 'stats' => []];
+    }
+
+    $keys = function_exists('nasim_mobile_legacy_meta_keys')
+        ? array_values(array_diff(nasim_mobile_legacy_meta_keys(), ['nasim_mobile']))
+        : ['digits_phone', 'billing_phone', 'mobile', 'phone', 'amzshyar_phone', '_niloo_phone_e164'];
+
+    $users = get_users([
+        'fields' => ['ID'],
+        'number' => -1,
+    ]);
+
+    $updated   = 0;
+    $already   = 0;
+    $missing   = 0;
+    $conflicts = 0;
+    $claimed   = [];
+
+    // Prefill claimed map from existing canonical mobiles to avoid duplicates.
+    foreach ($users as $user) {
+        $uid = (int) $user->ID;
+        $existing = nasim_normalize_mobile((string) get_user_meta($uid, 'nasim_mobile', true));
+        if ($existing) {
+            $claimed[$existing] = $uid;
+        }
+    }
+
+    foreach ($users as $user) {
+        $uid = (int) $user->ID;
+        $current = nasim_normalize_mobile((string) get_user_meta($uid, 'nasim_mobile', true));
+        if ($current) {
+            $already++;
+            continue;
+        }
+
+        $found = '';
+        foreach ($keys as $key) {
+            $raw = get_user_meta($uid, $key, true);
+            if (is_array($raw)) {
+                $raw = (string) reset($raw);
+            }
+            $found = nasim_normalize_mobile((string) $raw);
+            if ($found) {
+                break;
+            }
+        }
+
+        if (!$found) {
+            $missing++;
+            continue;
+        }
+
+        if (isset($claimed[$found]) && (int) $claimed[$found] !== $uid) {
+            $conflicts++;
+            continue;
+        }
+
+        if ($dry_run) {
+            $claimed[$found] = $uid;
+            $updated++;
+            continue;
+        }
+
+        if (nasim_set_user_mobile($uid, $found)) {
+            $claimed[$found] = $uid;
+            $updated++;
+        } else {
+            $missing++;
+        }
+    }
+
+    $empty = $updated <= 0 && $already <= 0;
+    $msg   = sprintf(
+        '%s موبایل کاربران: %s پر شد، %s از قبل داشت، %s بدون شماره معتبر، %s تداخل شماره تکراری.',
+        $dry_run ? 'شبیه‌سازی (ذخیره نشد)' : 'ذخیره شد',
+        number_format_i18n($updated),
+        number_format_i18n($already),
+        number_format_i18n($missing),
+        number_format_i18n($conflicts)
+    );
+
+    return [
+        'ok'      => !$empty || $dry_run || $already > 0,
+        'empty'   => $empty,
+        'dry_run' => $dry_run,
+        'message' => $msg,
+        'stats'   => compact('updated', 'already', 'missing', 'conflicts'),
+    ];
+}
+
+/**
  * @return array{ok:bool,message:string,stats:array<string,int>}
  */
 function nasim_migration_tickets(bool $dry_run): array
@@ -1107,6 +1207,16 @@ function nasim_migration_diagnostics(): array
         }
     }
 
+    $user_total = (int) count_users()['total_users'];
+    $with_nasim_mobile = (int) $wpdb->get_var($wpdb->prepare(
+        "SELECT COUNT(DISTINCT user_id) FROM {$wpdb->usermeta} WHERE meta_key = %s AND meta_value <> ''",
+        'nasim_mobile'
+    ));
+    $with_digits = (int) $wpdb->get_var($wpdb->prepare(
+        "SELECT COUNT(DISTINCT user_id) FROM {$wpdb->usermeta} WHERE meta_key = %s AND meta_value <> ''",
+        'digits_phone'
+    ));
+
     return [
         'prefix'            => $prefix,
         'woocommerce'       => class_exists('WooCommerce'),
@@ -1126,6 +1236,9 @@ function nasim_migration_diagnostics(): array
         'wc_orders'         => nasim_migration_table_exists($orders_table),
         'wc_order_stats'    => nasim_migration_table_exists($stats_table),
         'orders_offset'     => absint(get_option('nasim_migration_orders_offset', 0)),
+        'users_total'       => $user_total,
+        'users_nasim_mobile'=> $with_nasim_mobile,
+        'users_digits'      => $with_digits,
     ];
 }
 
@@ -1151,6 +1264,7 @@ function nasim_render_migration_page(): void
         ? min(100, (int) round(100 * min((int) $diag['orders_offset'], (int) $diag['line_total']) / (int) $diag['line_total']))
         : 0;
     $steps = [
+        'user_phones'       => ['۰) موبایل کاربران', sprintf('Digits/Woo/LoginX → nasim_mobile — الان %s/%s', number_format_i18n((int) $diag['users_nasim_mobile']), number_format_i18n((int) $diag['users_total']))],
         'courses_free'      => ['۱) دوره‌های رایگان → LMS', 'دیسکورد، فتوشاپ، مبتدی، چالش ۱۰روزه، کپسول اولترا'],
         'courses_paid'      => ['۲) دوره‌های پولی → LMS', 'محصولات آموزشی پولی + پلن قیمت'],
         'orders_access'     => ['۳) تراکنش‌ها — یک بسته', sprintf('همه خطوط completed (هدف %s). آفست %s — پیشرفت %s٪', number_format_i18n((int) $diag['line_total']), number_format_i18n((int) $diag['orders_offset']), number_format_i18n($line_progress))],
@@ -1178,7 +1292,7 @@ function nasim_render_migration_page(): void
       <div class="notice notice-warning"><p>
         <strong>مهم:</strong> دکمه «شبیه‌سازی» چیزی ذخیره نمی‌کند.
         برای انتقال واقعی حتماً <strong>اجرای واقعی</strong> را بزن.
-        ترتیب: ۱ → ۲ → ۳ (چندبار) → ۴ → ۵ → ۶ → ۷.
+        ترتیب: ۰ (موبایل) → ۱ → ۲ → ۳/۳b → ۴ → ۵ → ۶ → ۷.
       </p></div>
 
       <?php if (is_array($result)) : ?>
@@ -1198,6 +1312,7 @@ function nasim_render_migration_page(): void
       <table class="widefat striped" style="max-width:720px;margin-bottom:20px">
         <tbody>
           <tr><th>Table prefix</th><td dir="ltr"><code><?php echo esc_html($diag['prefix']); ?></code></td></tr>
+          <tr><th>موبایل کاربران</th><td><strong><?php echo (int) $diag['users_nasim_mobile']; ?></strong> با nasim_mobile از <?php echo (int) $diag['users_total']; ?> کاربر — Digits: <?php echo (int) $diag['users_digits']; ?></td></tr>
           <tr><th>WooCommerce</th><td><?php echo $diag['woocommerce'] ? 'فعال' : 'غیرفعال'; ?> — <?php echo (int) $diag['woo_products']; ?> محصول / <?php echo (int) $diag['free_products']; ?> از ۵ رایگان شناخته‌شده</td></tr>
           <tr><th>سفارش completed</th><td><?php echo (int) $diag['completed_orders']; ?> سفارش — منبع: <?php echo $diag['wc_order_stats'] ? 'wc_order_stats' : ($diag['wc_orders'] ? 'wc_orders' : 'نامشخص'); ?></td></tr>
           <tr><th>خطوط سفارش (هدف تراکنش)</th><td><strong><?php echo (int) $diag['line_total']; ?></strong> خط completed — پیشرفت آفست: <?php echo (int) $diag['orders_offset']; ?> (<?php echo (int) $line_progress; ?>٪)</td></tr>
@@ -1240,6 +1355,7 @@ function nasim_render_migration_page(): void
 
       <h2>بعد از اجرای واقعی کجا ببینی؟</h2>
       <ol style="line-height:1.9;max-width:820px">
+        <li>گام ۰: کاربران ← ویرایش یک کاربر قدیمی ← فیلد «شماره موبایل»</li>
         <li>دوره‌ها ← لیست ultralearn_course</li>
         <li>دوره‌ها ← تراکنش‌ها (<code>page=ultralearn-payments</code>)</li>
         <li>پنل کاربر خریدار قدیمی ← دوره‌های من</li>
